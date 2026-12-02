@@ -26,58 +26,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-st.markdown(
-    """
-    <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    html, body, [class*="css"] { font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; }
-    .stApp { background-color: #f8fafc; }
-    [data-testid="stSidebar"] {
-        background: #0f172a !important;
-        border-right: 1px solid #1e293b;
-    }
-    [data-testid="stSidebar"] * { color: #e2e8f0; }
-    [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: #ffffff !important; }
-    [data-testid="stSidebar"] div[data-baseweb="select"] > div,
-    [data-testid="stSidebar"] div[data-baseweb="select"] > div * {
-        background-color: #1e293b !important; color: #f8fafc !important; border-color: #334155 !important;
-    }
-    [data-testid="stSidebar"] div[role="radiogroup"] label {
-        background: linear-gradient(180deg, #162238 0%, #0f172a 100%);
-        border: 1px solid rgba(56, 189, 248, 0.25);
-        border-radius: 8px; padding: 9px 12px; margin-bottom: 6px;
-        box-shadow: 0 3px 0 #050a14, 0 0 8px rgba(56, 189, 248, 0.15);
-        transition: all 0.15s ease;
-    }
-    [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
-        background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%) !important;
-        border-color: #38bdf8 !important;
-        box-shadow: 0 4px 0 #0f2964, 0 0 16px rgba(56, 189, 248, 0.65) !important;
-    }
-    [data-testid="stSidebar"] div[role="radiogroup"] label,
-    [data-testid="stSidebar"] div[role="radiogroup"] label * {
-        color: #f8fafc !important;
-    }
-    [data-testid="stSidebar"] div[role="radiogroup"] label:hover {
-        border-color: #38bdf8;
-        box-shadow: 0 4px 0 #050a14, 0 0 14px rgba(56, 189, 248, 0.45);
-    }
-    .stTabs [data-baseweb="tab"] {
-        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-        color: #cbd5e1 !important; border: 1px solid rgba(56, 189, 248, 0.25);
-        border-radius: 8px; padding: 6px 14px; margin-right: 6px;
-        box-shadow: 0 3px 0 #020617;
-    }
-    .stTabs [aria-selected="true"] {
-        background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%) !important;
-        color: #ffffff !important; border-color: #7dd3fc !important;
-        box-shadow: 0 3px 0 #1e3a8a, 0 0 14px rgba(56, 189, 248, 0.65) !important;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
 
 @st.cache_resource
 def bootstrap_backend() -> Repository:
@@ -118,8 +66,12 @@ def has_perm(role: str, perm: str) -> bool:
 
 # --- Sidebar ---
 with st.sidebar:
+    from pathlib import Path as _Path
+    if _Path("assets/zeus_virtual_office_logo.jpg").exists():
+        st.image("assets/zeus_virtual_office_logo.jpg", use_container_width=True)
     st.title("MARKETING HQ")
     st.caption("Virtual AI Marketing Agency")
+    dark_mode = st.toggle("Dark Mode", value=False)
 
     companies = repo.list_companies()
     comp_map = {c["id"]: c for c in companies}
@@ -160,6 +112,72 @@ with st.sidebar:
     )
     st.code(f"Mode: {settings.execution_mode} ({settings.llm_provider})")
     st.caption("Conceived & Directed by Sireen Khemesh")
+
+# Apply unified Light / Dark Theme CSS + uniform tab sizing + crisp selectbox contrast
+_main_bg = "#0b1220" if dark_mode else "#f8fafc"
+_main_fg = "#f1f5f9" if dark_mode else "#0f172a"
+_card_bg = "#111827" if dark_mode else "#ffffff"
+_card_bd = "#1e293b" if dark_mode else "#e2e8f0"
+st.markdown(
+    f"""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    html, body, [class*="css"] {{ font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; }}
+    .stApp {{ background-color: {_main_bg} !important; color: {_main_fg} !important; }}
+    .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span {{ color: {_main_fg}; }}
+    [data-testid="stVerticalBlockBorderWrapper"] {{ background-color: {_card_bg}; border-color: {_card_bd}; border-radius: 10px; }}
+    [data-testid="stSidebar"] {{ background: #0f172a !important; border-right: 1px solid #1e293b; }}
+    [data-testid="stSidebar"] * {{ color: #e2e8f0; }}
+    [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 {{ color: #ffffff !important; }}
+    [data-testid="stSidebar"] [data-baseweb="select"] > div,
+    [data-testid="stSidebar"] [data-baseweb="select"] > div > div,
+    [data-testid="stSidebar"] [data-baseweb="select"] span {{
+        background-color: #1e293b !important; color: #f8fafc !important; border-color: #334155 !important;
+    }}
+    [data-testid="stSidebar"] [data-baseweb="select"] svg {{ fill: #f8fafc !important; }}
+    [data-testid="stSidebar"] code, [data-testid="stSidebar"] pre {{
+        background-color: #0b1220 !important; color: #93c5fd !important; border: 1px solid #1e293b !important;
+    }}
+    [data-testid="stSidebar"] div[role="radiogroup"] {{ width: 100% !important; }}
+    [data-testid="stSidebar"] div[role="radiogroup"] label {{
+        width: 100% !important; min-height: 42px; box-sizing: border-box;
+        display: flex !important; align-items: center !important;
+        background: linear-gradient(180deg, #162238 0%, #0f172a 100%);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 8px; padding: 9px 12px; margin-bottom: 6px;
+        box-shadow: 0 3px 0 #050a14, 0 0 8px rgba(56, 189, 248, 0.15);
+        transition: all 0.15s ease;
+    }}
+    [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {{
+        background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%) !important;
+        border-color: #38bdf8 !important;
+        box-shadow: 0 4px 0 #0f2964, 0 0 16px rgba(56, 189, 248, 0.65) !important;
+    }}
+    [data-testid="stSidebar"] div[role="radiogroup"] label,
+    [data-testid="stSidebar"] div[role="radiogroup"] label * {{ color: #f8fafc !important; }}
+    [data-testid="stSidebar"] div[role="radiogroup"] label:hover {{
+        border-color: #38bdf8;
+        box-shadow: 0 4px 0 #050a14, 0 0 14px rgba(56, 189, 248, 0.45);
+    }}
+    .stTabs [data-baseweb="tab"] {{
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        color: #cbd5e1 !important; border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 8px; padding: 6px 14px; margin-right: 6px;
+        box-shadow: 0 3px 0 #020617;
+    }}
+    .stTabs [aria-selected="true"] {{
+        background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%) !important;
+        color: #ffffff !important; border-color: #7dd3fc !important;
+        box-shadow: 0 3px 0 #1e3a8a, 0 0 14px rgba(56, 189, 248, 0.65) !important;
+    }}
+    .stButton > button {{
+        background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%) !important;
+        color: #ffffff !important; border: 1px solid #38bdf8 !important;
+    }}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 
 # --- Views ---
@@ -425,8 +443,23 @@ elif nav == "CEO Office":
                     marker=dict(size=12 if "Tier 3" in tier else 10, color=color),
                 )
             )
-        fig.update_geos(projection_type="orthographic", projection_rotation=dict(lon=35, lat=28), showcountries=True)
-        fig.update_layout(height=460, margin=dict(t=10, b=10, l=10, r=10))
+        fig.update_geos(
+            projection_type="orthographic",
+            projection_rotation=dict(lon=35, lat=28),
+            showcountries=True,
+            showland=True,
+            landcolor="#1e293b" if dark_mode else "#e2e8f0",
+            showocean=True,
+            oceancolor="#0b1220" if dark_mode else "#dbeafe",
+            countrycolor="#475569" if dark_mode else "#94a3b8",
+            bgcolor="rgba(0,0,0,0)",
+        )
+        fig.update_layout(
+            height=460,
+            margin=dict(t=10, b=10, l=10, r=10),
+            paper_bgcolor="rgba(0,0,0,0)",
+            font=dict(color="#f1f5f9" if dark_mode else "#0f172a"),
+        )
         st.plotly_chart(fig, use_container_width=True)
 
         weak = [p for p in portfolio if "Tier 3" in p["tier"] or "Tier 4" in p["tier"]]
@@ -451,8 +484,23 @@ elif nav == "Global Markets":
             pts = [p for p in portfolio if p["tier"] == tier]
             if pts:
                 fig.add_trace(go.Scattergeo(name=tier, lat=[p["lat"] for p in pts], lon=[p["lon"] for p in pts], text=[f"{p['country']}: ${p['revenue_usd']:,.2f} — {p['strategy']}" for p in pts], marker=dict(size=12 if "Tier 3" in tier else 10, color=color)))
-        fig.update_geos(projection_type="orthographic", projection_rotation=dict(lon=35, lat=28), showcountries=True)
-        fig.update_layout(height=460, margin=dict(t=10, b=10, l=10, r=10))
+        fig.update_geos(
+            projection_type="orthographic",
+            projection_rotation=dict(lon=35, lat=28),
+            showcountries=True,
+            showland=True,
+            landcolor="#1e293b" if dark_mode else "#e2e8f0",
+            showocean=True,
+            oceancolor="#0b1220" if dark_mode else "#dbeafe",
+            countrycolor="#475569" if dark_mode else "#94a3b8",
+            bgcolor="rgba(0,0,0,0)",
+        )
+        fig.update_layout(
+            height=460,
+            margin=dict(t=10, b=10, l=10, r=10),
+            paper_bgcolor="rgba(0,0,0,0)",
+            font=dict(color="#f1f5f9" if dark_mode else "#0f172a"),
+        )
         st.plotly_chart(fig, use_container_width=True)
 
     c1, c2 = st.columns(2)

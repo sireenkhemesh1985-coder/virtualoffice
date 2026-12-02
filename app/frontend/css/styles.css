@@ -47,7 +47,7 @@ body { font-family: var(--font-sans); background: var(--bg-page); color: var(--n
   background: linear-gradient(180deg, #162238 0%, #0f172a 100%);
   border: 1px solid rgba(56, 189, 248, 0.22);
   color: #cbd5e1; padding: 10px 13px; border-radius: 8px; cursor: pointer;
-  font-size: 13px; font-weight: 500; text-align: left; width: 100%;
+  font-size: 13px; font-weight: 500; text-align: left; width: 100%; min-height: 40px; box-sizing: border-box;
   box-shadow: 0 3px 0 #050a14, inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
