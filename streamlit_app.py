@@ -142,25 +142,38 @@ st.markdown(
     [data-testid="stMain"] [data-baseweb="select"] > div > div,
     [data-testid="stMain"] [data-baseweb="select"] span,
     [data-testid="stMain"] [data-baseweb="select"] input,
+    [data-testid="stMain"] .react-aria-ComboBox [role="group"],
+    [data-testid="stMain"] .react-aria-ComboBox input,
+    [data-testid="stMain"] .react-aria-ComboBox button,
     [data-testid="stMain"] input,
     [data-testid="stMain"] textarea {{
         background-color: {_card_bg} !important;
         color: {_main_fg} !important;
         border-color: {_card_bd} !important;
     }}
-    [data-testid="stMain"] [data-baseweb="select"] svg {{ fill: {_main_fg} !important; }}
+    [data-testid="stMain"] [data-baseweb="select"] svg,
+    [data-testid="stMain"] .react-aria-ComboBox svg {{ fill: {_main_fg} !important; color: {_main_fg} !important; }}
     [data-testid="stMain"] [data-testid="stExpander"] details,
     [data-testid="stMain"] [data-testid="stExpander"] summary {{
         background-color: {_card_bg} !important;
         color: {_main_fg} !important;
         border-color: {_card_bd} !important;
     }}
+    [data-testid="stMain"] [data-testid="stButtonGroup"] button[data-variant="segmented_control"],
     [data-testid="stMain"] [data-testid="stSegmentedControl"] button,
     [data-testid="stMain"] [data-testid="stBaseButton-segmented_control"],
     [data-testid="stMain"] [data-testid="stBaseButton-segmented_controlActive"] {{
         background-color: {_card_bg} !important;
         color: {_main_fg} !important;
         border-color: {_card_bd} !important;
+    }}
+    [data-testid="stMain"] [data-testid="stButtonGroup"] button[data-variant="segmented_control"][aria-checked="true"] {{
+        background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%) !important;
+        color: #ffffff !important;
+        border-color: #38bdf8 !important;
+    }}
+    [data-testid="stMain"] [data-testid="stButtonGroup"] button[data-variant="segmented_control"][aria-checked="true"] * {{
+        color: #ffffff !important;
     }}
     [data-testid="stBottom"],
     [data-testid="stBottom"] > div,
@@ -194,6 +207,8 @@ st.markdown(
     section[data-testid="stSidebar"] h1,
     section[data-testid="stSidebar"] h2,
     section[data-testid="stSidebar"] h3 {{ color: #ffffff !important; }}
+    section[data-testid="stSidebar"] .stSelectbox .react-aria-ComboBox [role="group"],
+    section[data-testid="stSidebar"] [data-testid="stSelectbox"] .react-aria-ComboBox [role="group"],
     section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"],
     section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] > div,
     [data-testid="stSidebar"] div[data-baseweb="select"],
@@ -202,13 +217,17 @@ st.markdown(
         background-color: #1e293b !important;
         border-color: #334155 !important;
     }}
+    section[data-testid="stSidebar"] .stSelectbox .react-aria-ComboBox input,
+    section[data-testid="stSidebar"] .stSelectbox .react-aria-ComboBox button,
+    section[data-testid="stSidebar"] .stSelectbox .react-aria-ComboBox *,
     section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] > div *,
     [data-testid="stSidebar"] div[data-baseweb="select"] > div * {{
         color: #f8fafc !important;
+        -webkit-text-fill-color: #f8fafc !important;
         background-color: transparent !important;
     }}
     section[data-testid="stSidebar"] .stSelectbox svg,
-    [data-testid="stSidebar"] div[data-baseweb="select"] svg {{ fill: #f8fafc !important; }}
+    [data-testid="stSidebar"] div[data-baseweb="select"] svg {{ fill: #f8fafc !important; color: #f8fafc !important; }}
     section[data-testid="stSidebar"] code, section[data-testid="stSidebar"] pre {{
         background-color: #0b1220 !important; color: #93c5fd !important; border: 1px solid #1e293b !important;
     }}
