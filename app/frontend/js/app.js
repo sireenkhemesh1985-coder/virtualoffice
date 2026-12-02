@@ -817,6 +817,14 @@ async function renderGlobalMarkets(el) {
     return "emp_ethan";
   };
 
+  const extraGlobal = [
+    "Germany", "France", "Italy", "Spain", "Poland", "Netherlands", "Switzerland", "Austria",
+    "Egypt", "Morocco", "Tunisia", "Lebanon", "Bahrain", "Kenya", "South Africa",
+    "India", "Malaysia", "Indonesia", "Thailand", "Vietnam", "Japan", "Australia",
+    "Brazil", "Mexico", "Colombia", "Argentina", "United States", "Canada"
+  ];
+  const allCountries = Array.from(new Set([...portfolio.map((p) => p.country), ...extraGlobal])).sort();
+
   el.innerHTML = `
     <div class="card">
       <div class="card-header">
@@ -830,15 +838,13 @@ async function renderGlobalMarkets(el) {
       <div class="card">
         <div class="card-header"><span class="card-title">Finding New Customers (AI Lead Gen &amp; Expansion)</span></div>
         <form id="findCustForm" class="form-grid">
-          <div class="form-row"><label>Target Market / Segment</label>
+          <div class="form-row"><label>Target Country / Market (All Countries)</label>
             <select id="custRegion">
-              <option value="Algeria (32 licensed IVF clinics, ~14,000 cycles)">Algeria — 32 IVF Clinics (~14,000 cycles)</option>
-              <option value="UAE (Reconcile 3 devices &amp; target GCC IVF clinics)">UAE — GCC IVF Clinics &amp; 3-Device Pull-Through</option>
-              <option value="Azerbaijan (20 consumable invoices — ZPS 26 hardware upsell)">Azerbaijan — Consumable-to-Hardware Upsell</option>
-              <option value="United Kingdom (UKCA/MHRA &amp; Embryology KOLs)">United Kingdom — UKCA/MHRA &amp; KOLs</option>
-              <option value="Saudi Arabia (AMS 2027 remediation &amp; new clinics)">Saudi Arabia — KSA Remediation &amp; Clinics</option>
-              <option value="Bulgaria &amp; Slovakia (EU MDR 0% tariff clinics)">Bulgaria &amp; Slovakia — EU MDR Clinics</option>
+              ${allCountries.map((c) => `<option value="${escapeHtml(c)}" ${c === "Algeria" ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}
             </select>
+          </div>
+          <div class="form-row"><label>Or Enter Any Custom Country / City</label>
+            <input id="custCustom" placeholder="Optional: type any other country or region..." />
           </div>
           <div class="form-row"><label>Discovery Focus</label>
             <input id="custFocus" value="Identify qualified IVF clinics &amp; distributors, score Fit + Intent, and stage outreach (Approval-Gated)." />
@@ -887,7 +893,7 @@ async function renderGlobalMarkets(el) {
     const btn = e.target.querySelector("button");
     btn.disabled = true; btn.textContent = "Running Discovery...";
     try {
-      const region = document.getElementById("custRegion").value;
+      const region = document.getElementById("custCustom").value.trim() || document.getElementById("custRegion").value;
       const focus = document.getElementById("custFocus").value;
       const res = await api("/api/employees/emp_emma/assign", {
         method: "POST",

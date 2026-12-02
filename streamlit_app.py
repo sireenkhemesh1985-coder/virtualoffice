@@ -126,6 +126,13 @@ st.markdown(
     html, body, [class*="css"] {{ font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; }}
     .stApp {{ background-color: {_main_bg} !important; color: {_main_fg} !important; }}
     .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span {{ color: {_main_fg}; }}
+    .stApp [data-baseweb="select"] > div,
+    .stApp [data-baseweb="select"] > div > div,
+    .stApp [data-baseweb="select"] span,
+    .stApp input, .stApp textarea {{
+        background-color: {_card_bg} !important; color: {_main_fg} !important; border: 1px solid {_card_bd} !important;
+    }}
+    .stApp [data-baseweb="select"] svg {{ fill: {_main_fg} !important; }}
     [data-testid="stVerticalBlockBorderWrapper"] {{ background-color: {_card_bg}; border-color: {_card_bd}; border-radius: 10px; }}
     [data-testid="stSidebar"] {{ background: #0f172a !important; border-right: 1px solid #1e293b; }}
     [data-testid="stSidebar"] * {{ color: #e2e8f0; }}
@@ -522,10 +529,20 @@ elif nav == "Global Markets":
     c1, c2 = st.columns(2)
     with c1:
         st.subheader("Finding New Customers (AI Lead Gen)")
-        target_mkt = st.selectbox("Target Region", ["Algeria (32 IVF Clinics)", "UAE (3-Device Pull-Through)", "Azerbaijan (Hardware Upsell)", "United Kingdom (UKCA + KOLs)"])
+        extra_global = [
+            "Germany", "France", "Italy", "Spain", "Poland", "Netherlands", "Switzerland", "Austria",
+            "Egypt", "Morocco", "Tunisia", "Lebanon", "Bahrain", "Kenya", "South Africa",
+            "India", "Malaysia", "Indonesia", "Thailand", "Vietnam", "Japan", "Australia",
+            "Brazil", "Mexico", "Colombia", "Argentina", "United States", "Canada",
+        ]
+        all_countries = sorted({p["country"] for p in portfolio} | set(extra_global))
+        default_c_idx = all_countries.index("Algeria") if "Algeria" in all_countries else 0
+        target_mkt = st.selectbox("Target Country / Region (All Countries)", all_countries, index=default_c_idx)
+        custom_mkt = st.text_input("Or Enter Any Custom Country / City", "")
+        final_target = custom_mkt.strip() or target_mkt
         if st.button("Run AI Customer Discovery (Emma)") and has_perm(role, "missions:create"):
             cid_t = "comp_zeus" if active_cid == "global" else active_cid
-            res = run_async(execute_employee_assignment(repo, cid_t, "emp_emma", f"Customer Discovery: {target_mkt}", f"Discover and score new B2B customers/distributors in {target_mkt}."))
+            res = run_async(execute_employee_assignment(repo, cid_t, "emp_emma", f"Customer Discovery: {final_target}", f"Discover and score new B2B customers/distributors in {final_target}."))
             st.success(res.get("deliverable_json", {}).get("summary", "Completed"))
     with c2:
         st.subheader("Solving Weak Markets (Recovery Playbook)")
