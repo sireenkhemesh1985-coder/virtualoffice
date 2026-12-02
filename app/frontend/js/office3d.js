@@ -14,8 +14,8 @@ const ROOM_PRESETS = {
 };
 
 const EMPLOYEE_3D_POS = {
-  emp_alex: [-9.5, -6.5],
-  emp_morgan: [-5.5, -6.5],
+  emp_alex: [0.0, 0.2],     // Sireen (Head Manager) alone in central command pod
+  emp_morgan: [-6.5, -6.5], // Project Manager in Executive Suite
   emp_daniel: [-10.5, 0.2],
   emp_victoria: [-6.0, 0.2],
   emp_adrian: [-10.5, 3.6],
@@ -31,7 +31,7 @@ const EMPLOYEE_3D_POS = {
   emp_ethan: [11.6, 7.6],
 };
 
-export function mount3DOffice(canvas, labelLayer, employees, statusColors, onSelectEmployee) {
+export function mount3DOffice(canvas, labelLayer, employees, statusColors, onSelectEmployee, huddleTranscript = []) {
   if (activeAnimFrame) cancelAnimationFrame(activeAnimFrame);
   if (!window.THREE || !canvas) return false;
 
@@ -151,14 +151,30 @@ export function mount3DOffice(canvas, labelLayer, employees, statusColors, onSel
   addZoneFloor(-7.5, 8.0, 11.5, 4.6, 0xeff6ff); // Operations & Quality
   addZoneFloor(7.5, 8.0, 12.2, 4.6, 0xfdf2f8);  // Digital Marketing & Lounge
 
-  // Outer Perimeter & Glass Partitions
+  // Central Elevated Head Manager Pod for Sireen (alone in center)
+  const podPlatform = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.3, 2.5, 0.16, 32),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+  );
+  podPlatform.position.set(0.0, 0.08, 0.2);
+  podPlatform.receiveShadow = true;
+  scene.add(podPlatform);
+
+  const podRing = new THREE.Mesh(
+    new THREE.TorusGeometry(2.35, 0.05, 12, 48),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6 })
+  );
+  podRing.rotation.x = Math.PI / 2;
+  podRing.position.set(0.0, 0.17, 0.2);
+  scene.add(podRing);
+
+  // Outer Perimeter & Glass Partitions (open around central Head Manager pod)
   addWall(0, -10.8, 28, 0.25, 2.8, false);
   addWall(-13.8, 0, 0.25, 21.6, 2.8, false);
   addWall(13.8, 0, 0.25, 21.6, 2.8, false);
   addWall(-1.8, -6.5, 0.14, 6.2, 2.4, true);
   addWall(2.8, -6.5, 0.14, 6.2, 2.4, true);
   addWall(0, -3.2, 27.4, 0.14, 2.2, true);
-  addWall(0, 1.8, 0.14, 7.6, 2.0, true);
   addWall(0, 5.7, 27.4, 0.14, 2.0, true);
 
   // Conference Table & Screen
@@ -280,16 +296,39 @@ export function mount3DOffice(canvas, labelLayer, employees, statusColors, onSel
       onSelectEmployee(emp.id);
     });
     labelLayer.appendChild(pin);
-    labelEntries.push({ el: pin, worldPos: new THREE.Vector3(gx, 1.95, gz + 0.65) });
+
+    // Real speech bubble (from latest huddle/meeting or role collaboration)
+    const huddleItem = (huddleTranscript || []).find((h) => h.employee_id === emp.id);
+    const bubbleText = huddleItem
+      ? huddleItem.statement.slice(0, 58) + "..."
+      : `Syncing: ${emp.role.split(" ")[0]} strategy`;
+    const bubble = document.createElement("div");
+    bubble.style.cssText =
+      "position:absolute;transform:translate(-50%,-100%);pointer-events:none;background:rgba(255,255,255,0.95);color:#0f172a;border:1px solid #38bdf8;border-radius:8px;padding:3px 8px;font-size:10px;font-weight:500;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 10px rgba(15,23,42,0.2);display:none;";
+    bubble.textContent = bubbleText;
+    labelLayer.appendChild(bubble);
+
+    labelEntries.push({
+      id: emp.id,
+      group,
+      home: new THREE.Vector3(gx, 0, gz + 0.65),
+      target: new THREE.Vector3(gx, 0, gz + 0.65),
+      phase: idx * 1.7,
+      isHead: emp.id === "emp_alex",
+      el: pin,
+      bubble,
+      worldPos: new THREE.Vector3(gx, 1.95, gz + 0.65),
+    });
   });
 
   // Department 3D Floating Tags
   const deptTags = [
+    { text: "SIREEN — HEAD MANAGER", pos: [0.0, 2.7, 0.2] },
     { text: "EXECUTIVE SUITE", pos: [-7.5, 2.9, -9.2] },
     { text: "CONFERENCE ROOM", pos: [0.5, 2.9, -9.2] },
     { text: "MISSION CONTROL", pos: [7.8, 2.9, -9.2] },
-    { text: "INTELLIGENCE & GROWTH", pos: [-7.5, 2.6, -1.6] },
-    { text: "CREATIVE STUDIO", pos: [7.5, 2.6, -1.6] },
+    { text: "INTELLIGENCE & GROWTH", pos: [-8.5, 2.6, -1.6] },
+    { text: "CREATIVE STUDIO", pos: [8.5, 2.6, -1.6] },
     { text: "OPS & COMPLIANCE", pos: [-7.5, 2.4, 6.2] },
     { text: "DIGITAL MARKETING", pos: [7.5, 2.4, 6.2] },
   ];
@@ -328,8 +367,19 @@ export function mount3DOffice(canvas, labelLayer, employees, statusColors, onSel
     return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, visible: v.z < 1 };
   };
 
+  const meetingSpots = [
+    new THREE.Vector3(-1.4, 0, -5.6),
+    new THREE.Vector3(2.2, 0, -5.6),
+    new THREE.Vector3(-2.6, 0, 0.2),
+    new THREE.Vector3(2.6, 0, 0.2),
+    new THREE.Vector3(0.0, 0, 3.2),
+  ];
+  const clockStart = performance.now();
+
   const animate = () => {
     activeAnimFrame = requestAnimationFrame(animate);
+    const tSec = (performance.now() - clockStart) * 0.001;
+
     if (activeCameraPreset) {
       camera.position.lerp(activeCameraPreset.pos, 0.08);
       controls.target.lerp(activeCameraPreset.target, 0.08);
@@ -342,6 +392,44 @@ export function mount3DOffice(canvas, labelLayer, employees, statusColors, onSel
       camera.aspect = cw / ch;
       camera.updateProjectionMatrix();
     }
+
+    // Natural office walking & collaboration cycle
+    for (let i = 0; i < labelEntries.length; i++) {
+      const item = labelEntries[i];
+      if (!item.isHead) {
+        const cycle = (tSec + item.phase) % 16;
+        if (cycle < 6) {
+          item.target.copy(item.home);
+        } else if (cycle < 11) {
+          const spot = meetingSpots[(i + Math.floor(tSec / 16)) % meetingSpots.length];
+          item.target.set(spot.x + ((i % 3) - 1) * 0.8, 0, spot.z + ((i % 2) - 0.5) * 0.6);
+        } else {
+          item.target.copy(item.home);
+        }
+        const dist = item.group.position.distanceTo(item.target);
+        if (dist > 0.08) {
+          const dir = item.target.clone().sub(item.group.position).normalize();
+          item.group.position.addScaledVector(dir, Math.min(dist, 0.032));
+          item.group.position.y = Math.abs(Math.sin(tSec * 8 + i)) * 0.06;
+          item.group.rotation.y = Math.atan2(dir.x, dir.z);
+          item.bubble.style.display = "none";
+        } else {
+          item.group.position.y = 0;
+          const isCollaborating = cycle >= 6 && cycle < 11;
+          item.bubble.style.display = isCollaborating ? "block" : "none";
+          if (isCollaborating) {
+            item.group.lookAt(0, 0, 0.2);
+          } else {
+            item.group.rotation.y = Math.PI;
+          }
+        }
+      } else {
+        // Head Manager Sireen gently surveys the central floor
+        item.group.rotation.y = Math.sin(tSec * 0.5) * 0.6;
+      }
+      item.worldPos.set(item.group.position.x, 1.95 + item.group.position.y, item.group.position.z);
+    }
+
     renderer.render(scene, camera);
 
     for (const item of labelEntries) {
@@ -349,6 +437,10 @@ export function mount3DOffice(canvas, labelLayer, employees, statusColors, onSel
       item.el.style.display = p.visible ? "inline-flex" : "none";
       item.el.style.left = `${p.x}px`;
       item.el.style.top = `${p.y}px`;
+      if (item.bubble && item.bubble.style.display !== "none") {
+        item.bubble.style.left = `${p.x}px`;
+        item.bubble.style.top = `${p.y - 26}px`;
+      }
     }
     for (const d of deptTagEls) {
       const p = projectTo2D(d.worldPos, cw, ch);

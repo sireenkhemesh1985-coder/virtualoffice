@@ -265,11 +265,13 @@ if nav == "Virtual Office":
           addZone(-7.5,8.0,11.5,4.6,0xeff6ff); addZone(7.5,8.0,12.2,4.6,0xfdf2f8);
           addWall(0,-10.8,28,0.25,2.8,false); addWall(-13.8,0,0.25,21.6,2.8,false); addWall(13.8,0,0.25,21.6,2.8,false);
           addWall(-1.8,-6.5,0.14,6.2,2.4,true); addWall(2.8,-6.5,0.14,6.2,2.4,true); addWall(0,-3.2,27.4,0.14,2.2,true);
-          addWall(0,1.8,0.14,7.6,2.0,true); addWall(0,5.7,27.4,0.14,2.0,true);
+          addWall(0,5.7,27.4,0.14,2.0,true);
+          const pod=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.5,0.16,32),new THREE.MeshStandardMaterial({{color:0x1e293b}})); pod.position.set(0,0.08,0.2); scene.add(pod);
+          const pr=new THREE.Mesh(new THREE.TorusGeometry(2.35,0.05,12,48),new THREE.MeshStandardMaterial({{color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:0.6}})); pr.rotation.x=Math.PI/2; pr.position.set(0,0.17,0.2); scene.add(pr);
           const ct=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,0.1,24),new THREE.MeshStandardMaterial({{color:0xf8fafc}})); ct.scale.set(1,1,1.5); ct.position.set(0.5,0.78,-6.6); scene.add(ct);
           const ws=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.4,0.08),new THREE.MeshStandardMaterial({{color:0x0f172a,emissive:0x1d4ed8,emissiveIntensity:0.4}})); ws.position.set(0.5,1.7,-10.55); scene.add(ws);
 
-          const posMap = {{emp_alex:[-9.5,-6.5],emp_morgan:[-5.5,-6.5],emp_daniel:[-10.5,0.2],emp_victoria:[-6,0.2],emp_adrian:[-10.5,3.6],emp_emma:[-6,3.6],emp_sophia:[5.8,0.2],emp_olivia:[10.3,0.2],emp_mia:[5.8,3.6],emp_lucas:[10.3,3.6],emp_james:[-9.5,7.6],emp_charlotte:[-5.2,7.6],emp_isabella:[4.2,7.6],emp_noah:[8,7.6],emp_ethan:[11.6,7.6]}};
+          const posMap = {{emp_alex:[0.0,0.2],emp_morgan:[-6.5,-6.5],emp_daniel:[-10.5,0.2],emp_victoria:[-6,0.2],emp_adrian:[-10.5,3.6],emp_emma:[-6,3.6],emp_sophia:[5.8,0.2],emp_olivia:[10.3,0.2],emp_mia:[5.8,3.6],emp_lucas:[10.3,3.6],emp_james:[-9.5,7.6],emp_charlotte:[-5.2,7.6],emp_isabella:[4.2,7.6],emp_noah:[8,7.6],emp_ethan:[11.6,7.6]}};
           const hairs = [0x1e293b, 0x92400e, 0xd97706, 0x451a03, 0x334155, 0xb45309];
           const ties = [0xfca5a5, 0x93c5fd, 0x86efac, 0xfde047, 0xc4b5fd];
           const fem = new Set(['emp_alex','emp_victoria','emp_emma','emp_sophia','emp_olivia','emp_mia','emp_isabella','emp_charlotte']);
@@ -295,20 +297,24 @@ if nav == "Virtual Office":
             scene.add(g);
             const tag = document.createElement('div');
             const dc = sCols[(e.status||'available').toLowerCase()] || '#16a34a';
-            tag.style.cssText = 'position:absolute;transform:translate(-50%,-100%);background:rgba(15,23,42,0.92);color:#fff;padding:3px 9px 3px 6px;border-radius:999px;font:600 11px Inter,sans-serif;border:1px solid rgba(148,163,184,0.45);white-space:nowrap;display:inline-flex;align-items:center;gap:5px;';
-            tag.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:'+dc+'"></span><span>'+e.name+'</span>';
+            const bCol = e.id==='emp_alex' ? '#f59e0b' : 'rgba(148,163,184,0.45)';
+            const nm = e.id==='emp_alex' ? e.name+' (Head Mgr)' : e.name;
+            tag.style.cssText = 'position:absolute;transform:translate(-50%,-100%);background:rgba(15,23,42,0.92);color:#fff;padding:3px 9px 3px 6px;border-radius:999px;font:600 11px Inter,sans-serif;border:1px solid '+bCol+';white-space:nowrap;display:inline-flex;align-items:center;gap:5px;';
+            tag.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:'+dc+'"></span><span>'+nm+'</span>';
             lbls.appendChild(tag);
-            items.push({{el:tag, v:new THREE.Vector3(gx,1.95,gz+0.65)}});
+            items.push({{el:tag, g:g, home:new THREE.Vector3(gx,0,gz+0.65), tgt:new THREE.Vector3(gx,0,gz+0.65), ph:i*1.7, head:e.id==='emp_alex', v:new THREE.Vector3(gx,1.95,gz+0.65)}});
           }});
           const depts = [
-            ['EXECUTIVE SUITE',-7.5,2.9,-9.2],['CONFERENCE ROOM',0.5,2.9,-9.2],['MISSION CONTROL',7.8,2.9,-9.2],
-            ['INTELLIGENCE & GROWTH',-7.5,2.6,-1.6],['CREATIVE STUDIO',7.5,2.6,-1.6],
+            ['SIREEN — HEAD MANAGER',0.0,2.7,0.2],['EXECUTIVE SUITE',-7.5,2.9,-9.2],['CONFERENCE ROOM',0.5,2.9,-9.2],['MISSION CONTROL',7.8,2.9,-9.2],
+            ['INTELLIGENCE & GROWTH',-8.5,2.6,-1.6],['CREATIVE STUDIO',8.5,2.6,-1.6],
             ['OPS & COMPLIANCE',-7.5,2.4,6.2],['DIGITAL MARKETING',7.5,2.4,6.2]
           ];
           depts.forEach(d=>{{
             const el=document.createElement('div'); el.className='dtag'; el.textContent=d[0]; lbls.appendChild(el);
             items.push({{el, v:new THREE.Vector3(d[1],d[2],d[3])}});
           }});
+          const spots = [new THREE.Vector3(-1.4,0,-5.6),new THREE.Vector3(2.2,0,-5.6),new THREE.Vector3(-2.6,0,0.2),new THREE.Vector3(2.6,0,0.2),new THREE.Vector3(0,0,3.2)];
+          const t0 = performance.now();
           const presets = {{full:[[0,22,26],[0,0,0]],exec:[[-9,10,4],[-8,1,-6]],conf:[[0,10,4],[0,1,-7]],intel:[[-12,11,10],[-8,1,1]],creative:[[12,11,10],[8,1,1]],digital:[[11,11,16],[6,1,7]],ops:[[-11,11,16],[-6,1,7]]}};
           let flyTo = null;
           window.fly = (k, btn)=>{{
@@ -319,6 +325,19 @@ if nav == "Virtual Office":
           }};
           function anim(){{
             requestAnimationFrame(anim);
+            const ts = (performance.now()-t0)*0.001;
+            items.forEach((it, idx)=>{{
+              if(!it.g) return;
+              if(!it.head){{
+                const cyc = (ts+it.ph)%16;
+                if(cyc>=6 && cyc<11){{ const sp=spots[(idx+Math.floor(ts/16))%spots.length]; it.tgt.set(sp.x+((idx%3)-1)*0.8,0,sp.z+((idx%2)-0.5)*0.6); }}
+                else {{ it.tgt.copy(it.home); }}
+                const dist = it.g.position.distanceTo(it.tgt);
+                if(dist>0.08){{ const dir=it.tgt.clone().sub(it.g.position).normalize(); it.g.position.addScaledVector(dir,Math.min(dist,0.032)); it.g.position.y=Math.abs(Math.sin(ts*8+idx))*0.06; it.g.rotation.y=Math.atan2(dir.x,dir.z); }}
+                else {{ it.g.position.y=0; if(cyc>=6 && cyc<11) it.g.lookAt(0,0,0.2); else it.g.rotation.y=Math.PI; }}
+              }} else {{ it.g.rotation.y = Math.sin(ts*0.5)*0.6; }}
+              it.v.set(it.g.position.x, 1.95+it.g.position.y, it.g.position.z);
+            }});
             if(flyTo){{
               camera.position.lerp(flyTo.pos,0.08); controls.target.lerp(flyTo.tgt,0.08);
               if(camera.position.distanceTo(flyTo.pos)<0.15) flyTo=null;

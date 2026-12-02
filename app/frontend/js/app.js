@@ -458,7 +458,7 @@ async function renderVirtualOffice(el) {
 
   const canvas3d = document.getElementById("office3dCanvas");
   const labels3d = document.getElementById("labels3dLayer");
-  const ok3d = mount3DOffice(canvas3d, labels3d, employees, STATUS_DOT_COLOR, (empId) => window.openEmployeeCard(empId));
+  const ok3d = mount3DOffice(canvas3d, labels3d, employees, STATUS_DOT_COLOR, (empId) => window.openEmployeeCard(empId), latestHuddle?.transcript_json || []);
   if (!ok3d) {
     // Graceful 2.5D SVG fallback if WebGL is unavailable
     document.getElementById("office3dWrap").outerHTML = `
