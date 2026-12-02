@@ -118,43 +118,97 @@ with st.sidebar:
 _main_bg = "#0b1220" if dark_mode else "#f8fafc"
 _main_fg = "#f1f5f9" if dark_mode else "#0f172a"
 _card_bg = "#111827" if dark_mode else "#ffffff"
-_card_bd = "#1e293b" if dark_mode else "#e2e8f0"
+_card_bd = "#1e293b" if dark_mode else "#cbd5e1"
 st.markdown(
     f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     html, body, [class*="css"] {{ font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; }}
     .stApp {{ background-color: {_main_bg} !important; color: {_main_fg} !important; }}
-    .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span {{ color: {_main_fg}; }}
-    .stApp [data-baseweb="select"] > div,
-    .stApp [data-baseweb="select"] > div > div,
-    .stApp [data-baseweb="select"] span,
-    .stApp input, .stApp textarea {{
-        background-color: {_card_bg} !important; color: {_main_fg} !important; border: 1px solid {_card_bd} !important;
+    [data-testid="stMain"] h1,
+    [data-testid="stMain"] h2,
+    [data-testid="stMain"] h3,
+    [data-testid="stMain"] h4,
+    [data-testid="stMain"] p,
+    [data-testid="stMain"] label,
+    [data-testid="stMain"] span,
+    [data-testid="stMain"] li {{ color: {_main_fg}; }}
+    [data-testid="stMain"] [data-baseweb="select"] > div,
+    [data-testid="stMain"] [data-baseweb="select"] > div > div,
+    [data-testid="stMain"] [data-baseweb="select"] span,
+    [data-testid="stMain"] [data-baseweb="select"] input,
+    [data-testid="stMain"] input,
+    [data-testid="stMain"] textarea {{
+        background-color: {_card_bg} !important;
+        color: {_main_fg} !important;
+        border-color: {_card_bd} !important;
     }}
-    .stApp [data-baseweb="select"] svg {{ fill: {_main_fg} !important; }}
-    [data-testid="stVerticalBlockBorderWrapper"] {{ background-color: {_card_bg}; border-color: {_card_bd}; border-radius: 10px; }}
+    [data-testid="stMain"] [data-baseweb="select"] svg {{ fill: {_main_fg} !important; }}
+    [data-baseweb="popover"] [data-baseweb="menu"],
+    [data-baseweb="popover"] ul[role="listbox"],
+    [data-baseweb="popover"] ul[role="listbox"] li {{
+        background-color: {_card_bg} !important;
+        color: {_main_fg} !important;
+    }}
+    [data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] {{
+        background-color: {_card_bg};
+        border-color: {_card_bd};
+        border-radius: 10px;
+    }}
     [data-testid="stSidebar"] {{ background: #0f172a !important; border-right: 1px solid #1e293b; }}
     [data-testid="stSidebar"] * {{ color: #e2e8f0; }}
     [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 {{ color: #ffffff !important; }}
     [data-testid="stSidebar"] [data-baseweb="select"] > div,
     [data-testid="stSidebar"] [data-baseweb="select"] > div > div,
-    [data-testid="stSidebar"] [data-baseweb="select"] span {{
-        background-color: #1e293b !important; color: #f8fafc !important; border-color: #334155 !important;
+    [data-testid="stSidebar"] [data-baseweb="select"] span,
+    [data-testid="stSidebar"] [data-baseweb="select"] input {{
+        background-color: #1e293b !important;
+        color: #f8fafc !important;
+        border-color: #334155 !important;
     }}
     [data-testid="stSidebar"] [data-baseweb="select"] svg {{ fill: #f8fafc !important; }}
+    [data-testid="stSidebar"] [data-testid="stAlert"] {{
+        background-color: rgba(245, 158, 11, 0.18) !important;
+        border: 1px solid rgba(245, 158, 11, 0.5) !important;
+    }}
+    [data-testid="stSidebar"] [data-testid="stAlert"] * {{
+        color: #fef3c7 !important;
+    }}
     [data-testid="stSidebar"] code, [data-testid="stSidebar"] pre {{
         background-color: #0b1220 !important; color: #93c5fd !important; border: 1px solid #1e293b !important;
     }}
-    [data-testid="stSidebar"] div[role="radiogroup"] {{ width: 100% !important; }}
-    [data-testid="stSidebar"] div[role="radiogroup"] label {{
-        width: 100% !important; min-height: 42px; box-sizing: border-box;
-        display: flex !important; align-items: center !important;
+    [data-testid="stSidebar"] [data-testid="stRadio"],
+    [data-testid="stSidebar"] [data-testid="stRadio"] > div,
+    [data-testid="stSidebar"] div[role="radiogroup"] {{
+        width: 100% !important;
+        min-width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }}
+    [data-testid="stSidebar"] div[role="radiogroup"] > label {{
+        width: 100% !important;
+        min-width: 100% !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        max-height: 44px !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        align-items: center !important;
+        flex: 0 0 44px !important;
         background: linear-gradient(180deg, #162238 0%, #0f172a 100%);
         border: 1px solid rgba(56, 189, 248, 0.25);
-        border-radius: 8px; padding: 9px 12px; margin-bottom: 6px;
+        border-radius: 8px;
+        padding: 0 12px !important;
+        margin-bottom: 6px !important;
         box-shadow: 0 3px 0 #050a14, 0 0 8px rgba(56, 189, 248, 0.15);
         transition: all 0.15s ease;
+    }}
+    [data-testid="stSidebar"] div[role="radiogroup"] > label > div:last-child {{
+        flex: 1 1 auto !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
     }}
     [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {{
         background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%) !important;
