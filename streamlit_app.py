@@ -113,75 +113,73 @@ if nav == "Virtual Office":
     st.header("Virtual Office — 15 AI Employees")
     employees = repo.list_employees()
 
-    view_mode = st.segmented_control("Office View", ["2.5D Isometric Map", "Department Directory"], default="2.5D Isometric Map")
-    if view_mode == "2.5D Isometric Map":
-        ox, oy, sx, sy = 560, 110, 24, 12
+    view_mode = st.segmented_control("Office View", ["3D WebGL Office", "Department Directory"], default="3D WebGL Office")
+    if view_mode == "3D WebGL Office":
+        import json as _json
 
-        def iso(x: float, y: float, z: float = 0.0) -> tuple[int, int]:
-            return round(ox + (x - y) * sx), round(oy + (x + y) * sy - z * 20)
-
-        def poly(pts, fill, stroke="#cbd5e1", sw=1, op=1.0) -> str:
-            pstr = " ".join(f"{p[0]},{p[1]}" for p in pts)
-            return f'<polygon points="{pstr}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" opacity="{op}"/>'
-
-        def wall_box(x1, y1, x2, y2, h=2.6, top="#f1f5f9", left="#e2e8f0", right="#cbd5e1") -> str:
-            p2, p3, p4 = iso(x2, y1, 0), iso(x2, y2, 0), iso(x1, y2, 0)
-            t1, t2, t3, t4 = iso(x1, y1, h), iso(x2, y1, h), iso(x2, y2, h), iso(x1, y2, h)
-            return poly([p4, p3, t3, t4], left, "#94a3b8", 0.8) + poly([p3, p2, t2, t3], right, "#94a3b8", 0.8) + poly([t1, t2, t3, t4], top, "#94a3b8", 0.8)
-
-        def desk_svg(x, y) -> str:
-            top = poly([iso(x - 0.7, y - 0.4, 0.7), iso(x + 0.7, y - 0.4, 0.7), iso(x + 0.7, y + 0.4, 0.7), iso(x - 0.7, y + 0.4, 0.7)], "#e2c49f", "#b08968", 0.9)
-            front = poly([iso(x - 0.7, y + 0.4, 0), iso(x + 0.7, y + 0.4, 0), iso(x + 0.7, y + 0.4, 0.7), iso(x - 0.7, y + 0.4, 0.7)], "#c8a27a", "#9c744f", 0.8)
-            mon = poly([iso(x - 0.3, y - 0.1, 0.75), iso(x + 0.3, y - 0.1, 0.75), iso(x + 0.3, y - 0.1, 1.25), iso(x - 0.3, y - 0.1, 1.25)], "#1e293b", "#0f172a", 0.8)
-            return front + top + mon
-
-        rooms = "".join([
-            poly([iso(0, 0, -0.2), iso(21, 0, -0.2), iso(21, 19, -0.2), iso(0, 19, -0.2)], "#cbd5e1", "none", 0, 0.5),
-            poly([iso(1, 1), iso(8, 1), iso(8, 6.5), iso(1, 6.5)], "#f3ede2", "#94a3b8", 1.2),
-            poly([iso(8.2, 1), iso(14.5, 1), iso(14.5, 6.5), iso(8.2, 6.5)], "#f8fafc", "#94a3b8", 1.2),
-            poly([iso(14.7, 1), iso(20, 1), iso(20, 7.5), iso(14.7, 7.5)], "#eef2ff", "#94a3b8", 1.2),
-            poly([iso(1, 6.7), iso(9.5, 6.7), iso(9.5, 13), iso(1, 13)], "#f1f5f9", "#94a3b8", 1.2),
-            poly([iso(9.7, 6.7), iso(20, 6.7), iso(20, 13), iso(9.7, 13)], "#f5f3ff", "#94a3b8", 1.2),
-            poly([iso(1, 13.2), iso(10.5, 13.2), iso(10.5, 18.5), iso(1, 18.5)], "#dbeafe", "#94a3b8", 1.2),
-            poly([iso(10.7, 13.2), iso(20, 13.2), iso(20, 18.5), iso(10.7, 18.5)], "#fee2e2", "#94a3b8", 1.2),
-            wall_box(1, 0.8, 20, 1, 2.7),
-            wall_box(0.8, 1, 1, 18.5, 2.7),
-            f'<ellipse cx="{iso(11.3, 3.8, 0.65)[0]}" cy="{iso(11.3, 3.8, 0.65)[1]}" rx="54" ry="26" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>',
+        emp_json = _json.dumps([
+            {"id": e["id"], "name": e["name"], "status": e["status"], "color": e.get("avatar_color", "#1d4ed8")}
+            for e in employees
         ])
-
-        grid_pos = {
-            "emp_alex": (3.2, 3.6), "emp_morgan": (6.0, 4.4), "emp_daniel": (2.8, 8.6),
-            "emp_victoria": (5.4, 8.6), "emp_adrian": (3.4, 11.2), "emp_emma": (6.4, 11.2),
-            "emp_sophia": (11.5, 8.8), "emp_olivia": (14.6, 8.8), "emp_mia": (12.0, 11.4),
-            "emp_lucas": (15.2, 11.4), "emp_james": (3.2, 15.6), "emp_charlotte": (6.8, 15.6),
-            "emp_isabella": (12.2, 15.6), "emp_noah": (15.4, 15.6), "emp_ethan": (18.2, 11.4),
-        }
-        pins_list = []
-        for idx, e in enumerate(employees):
-            gx, gy = grid_pos.get(e["id"], (10.0, 8.0))
-            px, py = iso(gx, gy, 0.7)
-            col = e.get("avatar_color", "#1d4ed8")
-            pins_list.append(
-                desk_svg(gx, gy)
-                + f'<g transform="translate({px},{py - 8})">'
-                + '<path d="M 0,4 C -14,-8 -18,-20 -18,-28 A 18,18 0 1,1 18,-28 C 18,-20 14,-8 0,4 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>'
-                + '<circle cx="0" cy="-28" r="14.5" fill="#e2e8f0"/>'
-                + f'<path d="M -10,-18 C -10,-24 10,-24 10,-18 Z" fill="{col}"/>'
-                + '<circle cx="0" cy="-30" r="6.5" fill="#fde68a"/>'
-                + '<circle cx="13" cy="-41" r="5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5"/>'
-                + '<rect x="-32" y="8" width="64" height="14" rx="3" fill="#0f172a"/>'
-                + f'<text x="0" y="18" text-anchor="middle" fill="#f8fafc" font-size="8.5" font-weight="600" font-family="sans-serif">{e["name"]}</text>'
-                + "</g>"
-            )
-        pins = "".join(pins_list)
-        labels = "".join([
-            f'<rect x="{iso(4.2,0.7,2.75)[0]-75}" y="{iso(4.2,0.7,2.75)[1]-11}" width="150" height="20" rx="5" fill="#fff" stroke="#94a3b8"/><text x="{iso(4.2,0.7,2.75)[0]}" y="{iso(4.2,0.7,2.75)[1]+3}" text-anchor="middle" fill="#1e293b" font-size="9.5" font-weight="700" font-family="sans-serif">EXECUTIVE MANAGEMENT</text>',
-            f'<rect x="{iso(11.3,0.7,2.75)[0]-65}" y="{iso(11.3,0.7,2.75)[1]-11}" width="130" height="20" rx="5" fill="#fff" stroke="#94a3b8"/><text x="{iso(11.3,0.7,2.75)[0]}" y="{iso(11.3,0.7,2.75)[1]+3}" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="700" font-family="sans-serif">CONFERENCE ROOM</text>',
-            f'<rect x="{iso(1.2,9.8,2.75)[0]-75}" y="{iso(1.2,9.8,2.75)[1]-11}" width="150" height="20" rx="5" fill="#fff" stroke="#94a3b8"/><text x="{iso(1.2,9.8,2.75)[0]}" y="{iso(1.2,9.8,2.75)[1]+3}" text-anchor="middle" fill="#0f766e" font-size="9.5" font-weight="700" font-family="sans-serif">INTELLIGENCE &amp; GROWTH</text>',
-            f'<rect x="{iso(19.2,7.2,2.75)[0]-85}" y="{iso(19.2,7.2,2.75)[1]-11}" width="170" height="20" rx="5" fill="#fff" stroke="#94a3b8"/><text x="{iso(19.2,7.2,2.75)[0]}" y="{iso(19.2,7.2,2.75)[1]+3}" text-anchor="middle" fill="#6d28d9" font-size="9.5" font-weight="700" font-family="sans-serif">CREATIVE &amp; COMMUNICATIONS</text>',
-        ])
-        svg_html = f'<div style="background:#dce8ee;border-radius:10px;border:1px solid #cbd5e1;overflow:hidden;"><svg viewBox="0 20 1120 660" style="width:100%;height:580px;display:block;">{rooms}{pins}{labels}</svg></div>'
-        components.html(svg_html, height=600)
+        three_html = f"""
+        <div style="position:relative;width:100%;height:580px;border-radius:12px;overflow:hidden;background:#0f172a;border:1px solid #334155;">
+          <canvas id="c3d" style="width:100%;height:100%;display:block;"></canvas>
+          <div id="lbls" style="position:absolute;inset:0;pointer-events:none;"></div>
+          <div style="position:absolute;bottom:10px;left:12px;background:rgba(15,23,42,0.8);color:#cbd5e1;font-family:sans-serif;font-size:11px;padding:4px 10px;border-radius:6px;">Drag to rotate 360° &bull; Scroll to zoom</div>
+        </div>
+        <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+        <script>
+        (function(){{
+          const emps = {emp_json};
+          const canvas = document.getElementById('c3d');
+          const lbls = document.getElementById('lbls');
+          const renderer = new THREE.WebGLRenderer({{canvas, antialias:true}});
+          renderer.setSize(canvas.clientWidth||960, 580, false);
+          renderer.shadowMap.enabled = true;
+          const scene = new THREE.Scene();
+          scene.background = new THREE.Color(0x0f172a);
+          const camera = new THREE.PerspectiveCamera(44, (canvas.clientWidth||960)/580, 0.1, 150);
+          camera.position.set(0, 21, 25);
+          const controls = new THREE.OrbitControls(camera, canvas);
+          controls.enableDamping = true; controls.maxPolarAngle = Math.PI/2.15;
+          scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.9));
+          const dl = new THREE.DirectionalLight(0xffffff, 1.0); dl.position.set(16,26,18); dl.castShadow=true; scene.add(dl);
+          const fl = new THREE.Mesh(new THREE.BoxGeometry(28,0.4,22), new THREE.MeshStandardMaterial({{color:0xe2e8f0}}));
+          fl.position.y=-0.2; fl.receiveShadow=true; scene.add(fl);
+          scene.add(new THREE.GridHelper(28,28,0xcbd5e1,0xcbd5e1));
+          const posMap = {{emp_alex:[-9.5,-6.5],emp_morgan:[-5.5,-6.5],emp_daniel:[-10.5,0.2],emp_victoria:[-6,0.2],emp_adrian:[-10.5,3.6],emp_emma:[-6,3.6],emp_sophia:[5.8,0.2],emp_olivia:[10.3,0.2],emp_mia:[5.8,3.6],emp_lucas:[10.3,3.6],emp_james:[-9.5,7.6],emp_charlotte:[-5.2,7.6],emp_isabella:[4.2,7.6],emp_noah:[8,7.6],emp_ethan:[11.6,7.6]}};
+          const items = [];
+          emps.forEach((e,i)=>{{
+            const [gx,gz] = posMap[e.id] || [-8+(i%5)*4, 2+Math.floor(i/5)*3];
+            const d = new THREE.Mesh(new THREE.BoxGeometry(2.1,0.1,1.05), new THREE.MeshStandardMaterial({{color:0xd6b088}}));
+            d.position.set(gx,0.75,gz); d.castShadow=true; scene.add(d);
+            const m = new THREE.Mesh(new THREE.BoxGeometry(1.15,0.58,0.06), new THREE.MeshStandardMaterial({{color:0x0f172a,emissive:0x1e3a8a,emissiveIntensity:0.5}}));
+            m.position.set(gx,1.12,gz-0.2); scene.add(m);
+            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.3,0.85,16), new THREE.MeshStandardMaterial({{color:parseInt(e.color.replace('#',''),16)}}));
+            body.position.set(gx,0.75,gz+0.65); scene.add(body);
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.22,16,16), new THREE.MeshStandardMaterial({{color:0xfde68a}}));
+            head.position.set(gx,1.38,gz+0.65); scene.add(head);
+            const tag = document.createElement('div');
+            tag.style.cssText = 'position:absolute;transform:translate(-50%,-100%);background:rgba(15,23,42,0.9);color:#fff;padding:2px 8px;border-radius:999px;font:600 11px sans-serif;border:1px solid #64748b;white-space:nowrap;';
+            tag.textContent = e.name;
+            lbls.appendChild(tag);
+            items.push({{el:tag, v:new THREE.Vector3(gx,1.95,gz+0.65)}});
+          }});
+          function anim(){{
+            requestAnimationFrame(anim); controls.update(); renderer.render(scene,camera);
+            const cw = canvas.clientWidth||960, ch = 580;
+            items.forEach(it=>{{
+              const p = it.v.clone().project(camera);
+              it.el.style.left = ((p.x*0.5+0.5)*cw)+'px';
+              it.el.style.top = ((-p.y*0.5+0.5)*ch)+'px';
+            }});
+          }}
+          anim();
+        }})();
+        </script>
+        """
+        components.html(three_html, height=600)
     else:
         st.dataframe(
             [

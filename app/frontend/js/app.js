@@ -1,3 +1,5 @@
+import { mount3DOffice } from "/static/js/office3d.js";
+
 const state = {
   companies: [],
   activeCompanyId: null,
@@ -171,21 +173,17 @@ async function renderVirtualOffice(el) {
   const toolbar = `
     <div class="iso-toolbar">
       <div class="room-pills">
-        <button class="room-pill" onclick="window.focusRoom(0,0,1)">Full HQ</button>
-        <button class="room-pill" onclick="window.focusRoom(90,90,1.25)">CEO &amp; Exec</button>
-        <button class="room-pill" onclick="window.focusRoom(140,-40,1.25)">Intel &amp; Growth</button>
-        <button class="room-pill" onclick="window.focusRoom(-120,0,1.25)">Creative Studio</button>
-        <button class="room-pill" onclick="window.focusRoom(-100,-120,1.25)">Digital &amp; Ops</button>
+        <button class="room-pill" onclick="window.focus3DRoom ? window.focus3DRoom('full') : window.focusRoom(0,0,1)">Full 3D HQ</button>
+        <button class="room-pill" onclick="window.focus3DRoom ? window.focus3DRoom('exec') : window.focusRoom(90,90,1.25)">Executive Suite</button>
+        <button class="room-pill" onclick="window.focus3DRoom ? window.focus3DRoom('intel') : window.focusRoom(140,-40,1.25)">Intel &amp; Growth</button>
+        <button class="room-pill" onclick="window.focus3DRoom ? window.focus3DRoom('creative') : window.focusRoom(-120,0,1.25)">Creative Studio</button>
+        <button class="room-pill" onclick="window.focus3DRoom ? window.focus3DRoom('digital') : window.focusRoom(-100,-120,1.25)">Digital Marketing</button>
+        <button class="room-pill" onclick="window.focus3DRoom ? window.focus3DRoom('ops') : window.focusRoom(-100,-120,1.25)">Ops &amp; Compliance</button>
         <button class="room-pill" onclick="window.goView('meetings')">Conference Room</button>
       </div>
       <div class="topbar-actions">
-        ${!isList ? `
-          <button class="btn btn-secondary btn-sm" onclick="window.zoomOffice(0.15)"><i data-lucide="zoom-in"></i></button>
-          <button class="btn btn-secondary btn-sm" onclick="window.zoomOffice(-0.15)"><i data-lucide="zoom-out"></i></button>
-          <button class="btn btn-secondary btn-sm" onclick="window.focusRoom(0,0,1)">Reset</button>
-        ` : ""}
         <button class="btn btn-primary btn-sm" onclick="window.toggleOfficeMode()">
-          <i data-lucide="${isList ? "box" : "list"}"></i>${isList ? "2.5D Office" : "List View"}
+          <i data-lucide="${isList ? "box" : "list"}"></i>${isList ? "3D Office" : "List View"}
         </button>
       </div>
     </div>
@@ -406,33 +404,33 @@ async function renderVirtualOffice(el) {
     `).join("");
 
   el.innerHTML = toolbar + `
-    <div class="iso-viewport" id="isoViewport">
-      <div class="iso-stage" id="isoStage" style="transform: translate(${state.panX}px, ${state.panY}px) scale(${state.zoom});">
-        <svg class="iso-svg" viewBox="0 20 1120 660" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
-          ${roomsSvg}
-          ${pinsSvg}
-          ${roomLabelsSvg}
-        </svg>
-      </div>
-      <div id="empPopover" class="hidden" style="position:absolute; top:16px; right:16px; width:260px; background:var(--white); border:1px solid var(--slate-200); border-radius:10px; padding:14px; box-shadow:0 10px 25px rgba(15,23,42,0.15); z-index:20;"></div>
+    <div class="office-3d-wrap" id="office3dWrap">
+      <canvas id="office3dCanvas"></canvas>
+      <div class="labels-3d-layer" id="labels3dLayer"></div>
+      <div class="hud-3d-hint">Drag to rotate 360° &bull; Scroll to zoom &bull; Click any AI employee to chat or assign tasks</div>
+      <div id="empPopover" class="hidden" style="position:absolute; top:16px; right:16px; width:265px; background:var(--white); border:1px solid var(--slate-200); border-radius:10px; padding:14px; box-shadow:0 12px 28px rgba(15,23,42,0.22); z-index:20;"></div>
     </div>
     ${deptDirectoryHtml}
   `;
 
-  // Enable drag-to-pan on viewport
-  const vp = document.getElementById("isoViewport");
-  let dragging = false, startX = 0, startY = 0;
-  vp.addEventListener("mousedown", (e) => {
-    if (e.target.closest(".emp-pin") || e.target.closest(".room-click")) return;
-    dragging = true; startX = e.clientX - state.panX; startY = e.clientY - state.panY;
-  });
-  window.addEventListener("mousemove", (e) => {
-    if (!dragging) return;
-    state.panX = e.clientX - startX; state.panY = e.clientY - startY;
-    const st = document.getElementById("isoStage");
-    if (st) st.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
-  });
-  window.addEventListener("mouseup", () => { dragging = false; });
+  const canvas3d = document.getElementById("office3dCanvas");
+  const labels3d = document.getElementById("labels3dLayer");
+  const ok3d = mount3DOffice(canvas3d, labels3d, employees, STATUS_DOT_COLOR, (empId) => window.openEmployeeCard(empId));
+  if (!ok3d) {
+    // Graceful 2.5D SVG fallback if WebGL is unavailable
+    document.getElementById("office3dWrap").outerHTML = `
+      <div class="iso-viewport" id="isoViewport">
+        <div class="iso-stage" id="isoStage" style="transform: translate(${state.panX}px, ${state.panY}px) scale(${state.zoom});">
+          <svg class="iso-svg" viewBox="0 20 1120 660" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+            ${roomsSvg}
+            ${pinsSvg}
+            ${roomLabelsSvg}
+          </svg>
+        </div>
+        <div id="empPopover" class="hidden" style="position:absolute; top:16px; right:16px; width:260px; background:var(--white); border:1px solid var(--slate-200); border-radius:10px; padding:14px; box-shadow:0 10px 25px rgba(15,23,42,0.15); z-index:20;"></div>
+      </div>
+    `;
+  }
 }
 
 window.toggleOfficeMode = () => { state.officeMode = state.officeMode === "isometric" ? "list" : "isometric"; renderView(); };

@@ -18,7 +18,7 @@
   --warn-bg: #fef3c7;
   --danger: #b91c1c;
   --danger-bg: #fee2e2;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -68,7 +68,7 @@ body { font-family: var(--font-sans); background: var(--bg-page); color: var(--n
 /* Cards & Grids */
 .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }
-.card { background: var(--white); border: 1px solid var(--slate-200); border-radius: 8px; padding: 18px; }
+.card { background: var(--white); border: 1px solid var(--slate-200); border-radius: 10px; padding: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); overflow-x: auto; }
 .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .card-title { font-size: 14px; font-weight: 600; color: var(--navy-900); }
 .kpi-label { font-size: 12px; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.04em; }
@@ -192,3 +192,32 @@ body.dark-mode .iso-viewport { background: #0f172a; }
 .chat-bubble { padding: 10px 12px; border-radius: 8px; font-size: 13px; white-space: pre-line; text-align: left; line-height: 1.5; }
 .chat-ceo { background: #1d4ed8; color: #ffffff; align-self: flex-end; max-width: 85%; }
 .chat-emp { background: var(--slate-100); color: var(--navy-900); align-self: flex-start; max-width: 92%; border: 1px solid var(--slate-200); }
+
+/* 3D WebGL Office Container & Floating Nameplates */
+.office-3d-wrap {
+  position: relative; width: 100%; height: 600px; border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--slate-200); background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+}
+#office3dCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
+#office3dCanvas:active { cursor: grabbing; }
+.labels-3d-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.label-3d-pin {
+  position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer;
+  background: rgba(15, 23, 42, 0.9); color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 999px; padding: 3px 9px 3px 6px; font-size: 11px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.label-3d-pin:hover { transform: translate(-50%, -106%) scale(1.05); border-color: #60a5fa; }
+.label-3d-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dept-3d-tag {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: none;
+  background: rgba(255, 255, 255, 0.9); color: #0f172a; border: 1px solid #cbd5e1;
+  border-radius: 5px; padding: 2px 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+}
+.hud-3d-hint {
+  position: absolute; bottom: 12px; left: 14px; background: rgba(15, 23, 42, 0.78); color: #cbd5e1;
+  font-size: 11px; padding: 5px 10px; border-radius: 6px; pointer-events: none;
+}
