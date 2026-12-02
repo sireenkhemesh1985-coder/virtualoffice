@@ -294,28 +294,29 @@ async function renderVirtualOffice(el) {
     wallBox(14.5, 15.2, 16.5, 16.2, 0.8, "#fca5a5", "#f87171", "#ef4444"),
     wallBox(17.2, 14.5, 18.2, 16.5, 0.8, "#fca5a5", "#f87171", "#ef4444"),
 
-    // Room Labels (unobstructed pill badges)
-    (() => {
-      const lbl = (gx, gy, text, bg, fg, clickView = null) => {
-        const [lx, ly] = iso(gx, gy, 0.05);
-        const w = text.length * 6.2 + 14;
-        const inner = `
-          <rect x="${lx - w / 2}" y="${ly - 10}" width="${w}" height="18" rx="4" fill="${bg}" opacity="0.94" stroke="#cbd5e1" stroke-width="0.8"/>
-          <text x="${lx}" y="${ly + 2}" text-anchor="middle" fill="${fg}" font-size="9" font-weight="700" font-family="sans-serif">${text}</text>
-        `;
-        return clickView ? `<g class="room-click" onclick="window.goView('${clickView}')">${inner}</g>` : inner;
-      };
-      return (
-        lbl(4.5, 1.5, "EXECUTIVE MANAGEMENT", "#ffffff", "#1e293b") +
-        lbl(11.3, 1.5, "CONFERENCE ROOM", "#ffffff", "#0f172a", "meetings") +
-        lbl(17.3, 1.5, "MISSION CONTROL", "#1d4ed8", "#ffffff", "mission-control") +
-        lbl(4.8, 7.1, "INTELLIGENCE & GROWTH", "#ffffff", "#0f766e") +
-        lbl(14.8, 7.1, "CREATIVE & COMMUNICATIONS", "#ffffff", "#6d28d9") +
-        lbl(5.2, 13.6, "OPERATIONS & QUALITY (KB)", "#ffffff", "#1e40af", "knowledge") +
-        lbl(15.2, 13.6, "DIGITAL MARKETING & LOUNGE", "#ffffff", "#991b1b")
-      );
-    })(),
   ].join("");
+
+  // Room Labels rendered AFTER pins so they are never obstructed
+  const roomLabelsSvg = (() => {
+    const lbl = (gx, gy, text, bg, fg, clickView = null) => {
+      const [lx, ly] = iso(gx, gy, 2.75);
+      const w = text.length * 6.8 + 16;
+      const inner = `
+        <rect x="${lx - w / 2}" y="${ly - 11}" width="${w}" height="20" rx="5" fill="${bg}" opacity="0.96" stroke="#94a3b8" stroke-width="1"/>
+        <text x="${lx}" y="${ly + 3}" text-anchor="middle" fill="${fg}" font-size="10" font-weight="700" font-family="sans-serif">${text}</text>
+      `;
+      return clickView ? `<g class="room-click" onclick="window.goView('${clickView}')">${inner}</g>` : inner;
+    };
+    return (
+      lbl(4.2, 0.7, "EXECUTIVE MANAGEMENT", "#ffffff", "#1e293b") +
+      lbl(11.3, 0.7, "CONFERENCE ROOM", "#ffffff", "#0f172a", "meetings") +
+      lbl(17.5, 0.7, "MISSION CONTROL", "#1d4ed8", "#ffffff", "mission-control") +
+      lbl(1.2, 9.8, "INTELLIGENCE & GROWTH", "#ffffff", "#0f766e") +
+      lbl(19.2, 7.2, "CREATIVE & COMMUNICATIONS", "#ffffff", "#6d28d9") +
+      lbl(1.5, 17.8, "OPERATIONS & QUALITY (KB)", "#ffffff", "#1e40af", "knowledge") +
+      lbl(18.5, 17.8, "DIGITAL MARKETING & LOUNGE", "#ffffff", "#991b1b")
+    );
+  })();
 
   // Exact isometric grid coordinates for all 15 AI employees
   const gridPos = {
@@ -407,9 +408,10 @@ async function renderVirtualOffice(el) {
   el.innerHTML = toolbar + `
     <div class="iso-viewport" id="isoViewport">
       <div class="iso-stage" id="isoStage" style="transform: translate(${state.panX}px, ${state.panY}px) scale(${state.zoom});">
-        <svg class="iso-svg" viewBox="40 40 1040 620" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <svg class="iso-svg" viewBox="0 20 1120 660" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
           ${roomsSvg}
           ${pinsSvg}
+          ${roomLabelsSvg}
         </svg>
       </div>
       <div id="empPopover" class="hidden" style="position:absolute; top:16px; right:16px; width:260px; background:var(--white); border:1px solid var(--slate-200); border-radius:10px; padding:14px; box-shadow:0 10px 25px rgba(15,23,42,0.15); z-index:20;"></div>
