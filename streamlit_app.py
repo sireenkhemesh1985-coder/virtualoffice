@@ -21,7 +21,13 @@ from app.db.zeus_loader import ensure_zeus_workspace, get_zeus_market_portfolio,
 from app.integrations.adapters import get_all_integration_statuses
 from app.orchestrator.engine import OrchestratorEngine
 from app.services.country_discovery import TARGET_CATEGORY_OPTIONS, run_country_ivf_discovery
-from app.services.social_audit import RECOMMENDED_CONTENT_QUEUE, ZEUS_SOCIAL_CHANNELS, run_social_media_audit
+from app.services.social_audit import (
+    RECOMMENDED_CONTENT_QUEUE,
+    ZEUS_SOCIAL_CHANNELS,
+    auto_run_daily_social_check_if_due,
+    get_daily_social_checks,
+    run_social_media_audit,
+)
 
 st.set_page_config(
     page_title="MARKETING HQ — Virtual AI Marketing Office",
@@ -497,22 +503,41 @@ if nav == "Virtual Office":
             for t in latest_h.get("transcript_json", []):
                 st.markdown(f"**{t['name']} ({t['role']}):** {t['statement']}")
 
-    st.subheader("Social Media Audit & Content Hub (YouTube · Instagram · Facebook)")
-    st.caption("Channels: YouTube @ZeusBioscience | Instagram @zeus.bioscience | Facebook ID 61584302085998")
+    st.subheader("Social Media Audit & Daily Feedback Hub (YouTube · Instagram · Facebook)")
+    st.caption("Daily Auto-Check Enabled — YouTube @ZeusBioscience | Instagram @zeus.bioscience | Facebook ID 61584302085998")
+    if f"daily_social_checked_{h_cid}" not in st.session_state:
+        auto_res = run_async(auto_run_daily_social_check_if_due(repo, h_cid))
+        st.session_state[f"daily_social_checked_{h_cid}"] = True
+        if auto_res:
+            st.session_state["last_social_audit"] = auto_res
+
     sm_focus = st.text_input("Optional Social Focus (e.g., Mismatch Blocker Reels, distributor leads)", "")
-    if st.button("Run Social Media Team Audit (Isabella, Sophia, Noah, Olivia & Charlotte)") and has_perm(role, "missions:create"):
-        with st.spinner("Social Media team is auditing YouTube, Instagram & Facebook..."):
+    if st.button("Run Daily Social Media Check Now (Isabella, Sophia, Noah, Olivia & Charlotte)") and has_perm(role, "missions:create"):
+        with st.spinner("Social Media team is checking YouTube, Instagram & Facebook..."):
             sm_res = run_async(run_social_media_audit(repo, h_cid, sm_focus))
         st.session_state["last_social_audit"] = sm_res
         st.success(sm_res["executive_summary"])
+
+    sm_res = st.session_state.get("last_social_audit")
+    if sm_res:
+        if sm_res.get("live_snapshots"):
+            st.markdown("**Live Channel Check Snapshots**")
+            st.dataframe(sm_res["live_snapshots"], use_container_width=True)
+        st.markdown("**Today's Social Media Team Feedback**")
+        st.dataframe(sm_res["employee_work_log"], use_container_width=True)
+
     with st.expander("Channel Audit: What to Improve, How to Improve & What to Share", expanded=True):
         st.dataframe(ZEUS_SOCIAL_CHANNELS, use_container_width=True)
         st.markdown("**Ready-to-Share MDR-Compliant Posts & Reels**")
         st.dataframe(RECOMMENDED_CONTENT_QUEUE, use_container_width=True)
-    sm_res = st.session_state.get("last_social_audit")
-    if sm_res:
-        st.markdown("**Social Media Team Execution Log**")
-        st.dataframe(sm_res["employee_work_log"], use_container_width=True)
+
+    daily_logs = get_daily_social_checks(repo, h_cid)
+    if daily_logs:
+        with st.expander(f"Daily Social Check & Feedback History ({len(daily_logs)} check(s))", expanded=False):
+            for dl in daily_logs[:7]:
+                st.markdown(f"**{dl['title']}** — {dl['executive_summary']}")
+                for t in dl.get("transcript_json", []):
+                    st.markdown(f"- **{t['name']} ({t['role']}):** {t['statement']}")
 
     st.subheader("Departments & AI Employee Responsibilities")
     for dept in ["Executive Management", "Intelligence & Growth", "Creative & Communications", "Digital Marketing", "Operations & Quality"]:

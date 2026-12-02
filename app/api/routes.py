@@ -623,6 +623,7 @@ async def post_markets_discover(
 class SocialAuditRequest(BaseModel):
     company_id: str
     custom_focus: str = ""
+    allow_live_web: bool = True
 
 
 @router.post("/social/audit")
@@ -632,7 +633,18 @@ async def post_social_audit(
     from app.services.social_audit import run_social_media_audit
 
     try:
-        return await run_social_media_audit(repo, body.company_id, body.custom_focus)
+        return await run_social_media_audit(
+            repo, body.company_id, body.custom_focus, allow_live_web=body.allow_live_web
+        )
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/social/daily-checks")
+def list_daily_social_checks(
+    company_id: str, actor=Depends(require_permission("missions:read"))
+) -> list[dict[str, Any]]:
+    from app.services.social_audit import get_daily_social_checks
+
+    return get_daily_social_checks(repo, company_id)
 

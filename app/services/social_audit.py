@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
+
+import httpx
 
 from app.agents.base import BaseAgent
 from app.agents.employees import EMPLOYEE_TO_AGENT_BRAIN, seed_permanent_employees
@@ -97,10 +100,59 @@ RECOMMENDED_CONTENT_QUEUE: list[dict[str, str]] = [
 ]
 
 
+async def check_social_channels_live() -> list[dict[str, Any]]:
+    """Fetch live public HTTP reachability and page titles for the 3 ZEUS Bioscience social channels."""
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; ZEUS-VirtualOffice-SocialMonitor/1.0)"}
+    snapshots: list[dict[str, Any]] = []
+    try:
+        async with httpx.AsyncClient(timeout=8.0, follow_redirects=True, headers=headers) as client:
+            for ch in ZEUS_SOCIAL_CHANNELS:
+                status = "unreachable"
+                page_title = ""
+                note = "Network/HTTP check unavailable"
+                try:
+                    resp = await client.get(ch["url"])
+                    status = f"HTTP {resp.status_code}"
+                    m = re.search(r"<title[^>]*>(.*?)</title>", resp.text, re.IGNORECASE | re.DOTALL)
+                    if m:
+                        page_title = re.sub(r"\s+", " ", m.group(1)).strip()[:120]
+                    if "login" in str(resp.url).lower():
+                        note = "Public header only (deeper insights require native login)"
+                    elif resp.status_code == 200:
+                        note = "Live public profile reachable"
+                    else:
+                        note = f"Returned {resp.status_code}"
+                except Exception as exc:
+                    note = f"Check skipped/timeout ({type(exc).__name__})"
+                snapshots.append({
+                    "platform": ch["platform"],
+                    "handle": ch["handle"],
+                    "url": ch["url"],
+                    "live_status": status,
+                    "page_title": page_title or ch["handle"],
+                    "access_note": note,
+                    "checked_at": utc_now(),
+                })
+    except Exception:
+        return []
+    return snapshots
+
+
+def get_daily_social_checks(repo: Repository, company_id: str) -> list[dict[str, Any]]:
+    """Return all recorded daily social media checks & employee feedback for a workspace."""
+    return [
+        m
+        for m in repo.list_meetings(company_id)
+        if m.get("meeting_type") in ("Social Media Daily Check", "Social Media Audit")
+    ]
+
+
 async def run_social_media_audit(
     repo: Repository,
     company_id: str,
     custom_focus: str = "",
+    check_mode: str = "daily",
+    allow_live_web: bool = True,
 ) -> dict[str, Any]:
     """Dispatch the Social Media team (Isabella, Sophia, Noah, Olivia, Charlotte, Sireen) to audit ZEUS channels."""
     company = repo.get_company(company_id)
@@ -108,6 +160,8 @@ async def run_social_media_audit(
         raise ValueError(f"Company '{company_id}' not found")
     seed_permanent_employees(repo)
     kb_docs = repo.list_kb_docs(company_id)
+    live_snapshots = await check_social_channels_live() if allow_live_web else []
+    today_str = utc_now()[:10]
 
     channel_brief = "; ".join(
         f"{c['platform']} ({c['handle']}: {c['observed_stats']})" for c in ZEUS_SOCIAL_CHANNELS
@@ -214,14 +268,15 @@ async def run_social_media_audit(
     )
 
     exec_summary = (
-        f"Head Manager Sireen & 5 Social/Compliance employees audited YouTube (@ZeusBioscience), "
-        f"Instagram (@zeus.bioscience), and Facebook (ID 61584302085998), and queued 3 compliant posts in Approval Center."
+        f"[{today_str}] Daily Social Check completed by Head Manager Sireen & 5 Social/Compliance employees for "
+        f"YouTube (@ZeusBioscience), Instagram (@zeus.bioscience), and Facebook (ID 61584302085998); "
+        f"3 compliant posts queued in Approval Center."
     )
     meeting = repo.create_meeting(
         company_id=company_id,
-        title="Social Media Audit & Strategy (YouTube, Instagram, Facebook)",
-        meeting_type="Social Media Audit",
-        agenda=f"Audit {channel_brief}",
+        title=f"Daily Social Media Check & Feedback ({today_str})",
+        meeting_type="Social Media Daily Check" if check_mode == "daily" else "Social Media Audit",
+        agenda=f"Daily check of {channel_brief}",
         participants=[w["employee_id"] for w in work_log] + ["emp_alex"],
         transcript=transcript,
         executive_summary=exec_summary,
@@ -231,14 +286,16 @@ async def run_social_media_audit(
     repo.log_audit(
         "Sireen",
         "head_manager",
-        "social_media_audit",
+        "social_media_daily_check",
         "social_channels",
         company_id,
         company_id=company_id,
-        details={"approval_id": approval["id"], "meeting_id": meeting["id"], "channels": 3},
+        details={"date": today_str, "approval_id": approval["id"], "meeting_id": meeting["id"], "channels": 3},
     )
 
     return {
+        "checked_date": today_str,
+        "live_snapshots": live_snapshots,
         "channels": ZEUS_SOCIAL_CHANNELS,
         "recommended_posts": RECOMMENDED_CONTENT_QUEUE,
         "employee_work_log": work_log,
@@ -246,3 +303,22 @@ async def run_social_media_audit(
         "meeting_id": meeting["id"],
         "executive_summary": exec_summary,
     }
+
+
+async def auto_run_daily_social_check_if_due(
+    repo: Repository,
+    company_id: str,
+    allow_live_web: bool = True,
+) -> dict[str, Any] | None:
+    """Automatically run today's daily social check if none has been logged yet today."""
+    today_str = utc_now()[:10]
+    existing = get_daily_social_checks(repo, company_id)
+    if existing and str(existing[0].get("created_at", ""))[:10] == today_str:
+        return None
+    return await run_social_media_audit(
+        repo,
+        company_id,
+        custom_focus="Automated daily check & feedback",
+        check_mode="daily",
+        allow_live_web=allow_live_web,
+    )
