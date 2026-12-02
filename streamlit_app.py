@@ -29,12 +29,29 @@ st.set_page_config(
 st.markdown(
     """
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    html, body, [class*="css"] { font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; }
+    .stApp { background-color: #f8fafc; }
+    [data-testid="stSidebar"] {
+        background: #0f172a !important;
+        border-right: 1px solid #1e293b;
+    }
+    [data-testid="stSidebar"] * { color: #e2e8f0; }
+    [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: #ffffff !important; }
+    [data-testid="stSidebar"] div[data-baseweb="select"] > div {
+        background: #1e293b !important; color: #ffffff !important; border-color: #334155 !important;
+    }
     [data-testid="stSidebar"] div[role="radiogroup"] label {
         background: linear-gradient(180deg, #162238 0%, #0f172a 100%);
         border: 1px solid rgba(56, 189, 248, 0.25);
-        border-radius: 8px; padding: 8px 12px; margin-bottom: 6px;
+        border-radius: 8px; padding: 9px 12px; margin-bottom: 6px;
         box-shadow: 0 3px 0 #050a14, 0 0 8px rgba(56, 189, 248, 0.15);
         transition: all 0.15s ease;
+    }
+    [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+        background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%) !important;
+        border-color: #38bdf8 !important;
+        box-shadow: 0 4px 0 #0f2964, 0 0 16px rgba(56, 189, 248, 0.65) !important;
     }
     [data-testid="stSidebar"] div[role="radiogroup"] label,
     [data-testid="stSidebar"] div[role="radiogroup"] label * {
@@ -46,7 +63,7 @@ st.markdown(
     }
     .stTabs [data-baseweb="tab"] {
         background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-        color: #cbd5e1; border: 1px solid rgba(56, 189, 248, 0.25);
+        color: #cbd5e1 !important; border: 1px solid rgba(56, 189, 248, 0.25);
         border-radius: 8px; padding: 6px 14px; margin-right: 6px;
         box-shadow: 0 3px 0 #020617;
     }
@@ -158,10 +175,37 @@ if nav == "Virtual Office":
             for e in employees
         ])
         three_html = f"""
-        <div style="position:relative;width:100%;height:580px;border-radius:12px;overflow:hidden;background:#0f172a;border:1px solid #334155;">
+        <style>
+          .pill-bar {{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; font-family:Inter,sans-serif; }}
+          .rpill {{
+            background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%); color:#e2e8f0;
+            border:1px solid rgba(56,189,248,0.35); padding:6px 12px; border-radius:8px;
+            font-size:12px; font-weight:600; cursor:pointer; box-shadow:0 3px 0 #020617;
+          }}
+          .rpill:hover, .rpill.active {{
+            background:linear-gradient(180deg,#0ea5e9 0%,#2563eb 100%); color:#fff;
+            border-color:#7dd3fc; box-shadow:0 3px 0 #1e3a8a, 0 0 14px rgba(56,189,248,0.65);
+          }}
+          .dtag {{
+            position:absolute; transform:translate(-50%,-50%); pointer-events:none;
+            background:rgba(255,255,255,0.92); color:#0f172a; border:1px solid #cbd5e1;
+            border-radius:5px; padding:2px 8px; font:700 10px Inter,sans-serif;
+            box-shadow:0 2px 6px rgba(15,23,42,0.18); white-space:nowrap;
+          }}
+        </style>
+        <div class="pill-bar">
+          <button class="rpill active" onclick="fly('full', this)">Full 3D HQ</button>
+          <button class="rpill" onclick="fly('exec', this)">Executive Suite</button>
+          <button class="rpill" onclick="fly('intel', this)">Intel &amp; Growth</button>
+          <button class="rpill" onclick="fly('creative', this)">Creative Studio</button>
+          <button class="rpill" onclick="fly('digital', this)">Digital Marketing</button>
+          <button class="rpill" onclick="fly('ops', this)">Ops &amp; Compliance</button>
+          <button class="rpill" onclick="fly('conf', this)">Conference Room</button>
+        </div>
+        <div style="position:relative;width:100%;height:560px;border-radius:12px;overflow:hidden;background:#0f172a;border:1px solid #334155;box-shadow:0 12px 30px rgba(15,23,42,0.2);">
           <canvas id="c3d" style="width:100%;height:100%;display:block;"></canvas>
           <div id="lbls" style="position:absolute;inset:0;pointer-events:none;"></div>
-          <div style="position:absolute;bottom:10px;left:12px;background:rgba(15,23,42,0.8);color:#cbd5e1;font-family:sans-serif;font-size:11px;padding:4px 10px;border-radius:6px;">Drag to rotate 360° &bull; Scroll to zoom</div>
+          <div style="position:absolute;bottom:10px;left:12px;background:rgba(15,23,42,0.82);color:#cbd5e1;font-family:Inter,sans-serif;font-size:11px;padding:4px 10px;border-radius:6px;">Drag to rotate 360° &bull; Scroll to zoom &bull; Use pills to fly camera</div>
         </div>
         <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -171,24 +215,38 @@ if nav == "Virtual Office":
           const canvas = document.getElementById('c3d');
           const lbls = document.getElementById('lbls');
           const renderer = new THREE.WebGLRenderer({{canvas, antialias:true}});
-          renderer.setSize(canvas.clientWidth||960, 580, false);
+          renderer.setSize(canvas.clientWidth||960, 560, false);
           renderer.shadowMap.enabled = true;
           const scene = new THREE.Scene();
           scene.background = new THREE.Color(0x0f172a);
-          const camera = new THREE.PerspectiveCamera(44, (canvas.clientWidth||960)/580, 0.1, 150);
-          camera.position.set(0, 21, 25);
+          scene.fog = new THREE.FogExp2(0x0f172a, 0.012);
+          const camera = new THREE.PerspectiveCamera(44, (canvas.clientWidth||960)/560, 0.1, 150);
+          camera.position.set(0, 22, 26);
           const controls = new THREE.OrbitControls(camera, canvas);
           controls.enableDamping = true; controls.maxPolarAngle = Math.PI/2.15;
-          scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.9));
-          const dl = new THREE.DirectionalLight(0xffffff, 1.0); dl.position.set(16,26,18); dl.castShadow=true; scene.add(dl);
-          const fl = new THREE.Mesh(new THREE.BoxGeometry(28,0.4,22), new THREE.MeshStandardMaterial({{color:0xe2e8f0}}));
+          scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.85));
+          const dl = new THREE.DirectionalLight(0xffffff, 1.05); dl.position.set(16,26,18); dl.castShadow=true; scene.add(dl);
+          const fl = new THREE.Mesh(new THREE.BoxGeometry(28,0.4,22), new THREE.MeshStandardMaterial({{color:0xe2e8f0,roughness:0.75}}));
           fl.position.y=-0.2; fl.receiveShadow=true; scene.add(fl);
           scene.add(new THREE.GridHelper(28,28,0xcbd5e1,0xcbd5e1));
+
+          const addZone = (x,z,w,d,c)=>{{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.05,d),new THREE.MeshStandardMaterial({{color:c,roughness:0.85}})); m.position.set(x,0.02,z); m.receiveShadow=true; scene.add(m); }};
+          const addWall = (x,z,w,d,h,gl)=>{{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), gl?new THREE.MeshStandardMaterial({{color:0x93c5fd,transparent:true,opacity:0.28,roughness:0.1}}):new THREE.MeshStandardMaterial({{color:0xf8fafc,roughness:0.7}})); m.position.set(x,h/2,z); m.castShadow=!gl; scene.add(m); }};
+          addZone(-7.5,-6.5,11.5,6.2,0xe0e7ff); addZone(0.5,-6.5,4.2,6.2,0xf1f5f9); addZone(7.5,-6.5,9.2,6.2,0xdbeafe);
+          addZone(-7.5,1.8,12.2,7.6,0xecfdf5); addZone(7.5,1.8,12.2,7.6,0xf5f3ff);
+          addZone(-7.5,8.0,11.5,4.6,0xeff6ff); addZone(7.5,8.0,12.2,4.6,0xfdf2f8);
+          addWall(0,-10.8,28,0.25,2.8,false); addWall(-13.8,0,0.25,21.6,2.8,false); addWall(13.8,0,0.25,21.6,2.8,false);
+          addWall(-1.8,-6.5,0.14,6.2,2.4,true); addWall(2.8,-6.5,0.14,6.2,2.4,true); addWall(0,-3.2,27.4,0.14,2.2,true);
+          addWall(0,1.8,0.14,7.6,2.0,true); addWall(0,5.7,27.4,0.14,2.0,true);
+          const ct=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,0.1,24),new THREE.MeshStandardMaterial({{color:0xf8fafc}})); ct.scale.set(1,1,1.5); ct.position.set(0.5,0.78,-6.6); scene.add(ct);
+          const ws=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.4,0.08),new THREE.MeshStandardMaterial({{color:0x0f172a,emissive:0x1d4ed8,emissiveIntensity:0.4}})); ws.position.set(0.5,1.7,-10.55); scene.add(ws);
+
           const posMap = {{emp_alex:[-9.5,-6.5],emp_morgan:[-5.5,-6.5],emp_daniel:[-10.5,0.2],emp_victoria:[-6,0.2],emp_adrian:[-10.5,3.6],emp_emma:[-6,3.6],emp_sophia:[5.8,0.2],emp_olivia:[10.3,0.2],emp_mia:[5.8,3.6],emp_lucas:[10.3,3.6],emp_james:[-9.5,7.6],emp_charlotte:[-5.2,7.6],emp_isabella:[4.2,7.6],emp_noah:[8,7.6],emp_ethan:[11.6,7.6]}};
-          const items = [];
           const hairs = [0x1e293b, 0x92400e, 0xd97706, 0x451a03, 0x334155, 0xb45309];
           const ties = [0xfca5a5, 0x93c5fd, 0x86efac, 0xfde047, 0xc4b5fd];
           const fem = new Set(['emp_alex','emp_victoria','emp_emma','emp_sophia','emp_olivia','emp_mia','emp_isabella','emp_charlotte']);
+          const sCols = {{available:'#16a34a',completed:'#16a34a',working:'#d97706','awaiting approval':'#ea580c'}};
+          const items = [];
           emps.forEach((e,i)=>{{
             const [gx,gz] = posMap[e.id] || [-8+(i%5)*4, 2+Math.floor(i/5)*3];
             const d = new THREE.Mesh(new THREE.BoxGeometry(2.1,0.1,1.05), new THREE.MeshStandardMaterial({{color:0xd6b088}}));
@@ -208,16 +266,40 @@ if nav == "Virtual Office":
             if(fem.has(e.id)){{ const bh=new THREE.Mesh(new THREE.SphereGeometry(0.22,14,14), hairM); bh.scale.set(1.1,1.35,0.8); bh.position.set(0,1.24,-0.15); g.add(bh); }}
             scene.add(g);
             const tag = document.createElement('div');
-            tag.style.cssText = 'position:absolute;transform:translate(-50%,-100%);background:rgba(15,23,42,0.9);color:#fff;padding:2px 8px;border-radius:999px;font:600 11px sans-serif;border:1px solid #64748b;white-space:nowrap;';
-            tag.textContent = e.name;
+            const dc = sCols[(e.status||'available').toLowerCase()] || '#16a34a';
+            tag.style.cssText = 'position:absolute;transform:translate(-50%,-100%);background:rgba(15,23,42,0.92);color:#fff;padding:3px 9px 3px 6px;border-radius:999px;font:600 11px Inter,sans-serif;border:1px solid rgba(148,163,184,0.45);white-space:nowrap;display:inline-flex;align-items:center;gap:5px;';
+            tag.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:'+dc+'"></span><span>'+e.name+'</span>';
             lbls.appendChild(tag);
             items.push({{el:tag, v:new THREE.Vector3(gx,1.95,gz+0.65)}});
           }});
+          const depts = [
+            ['EXECUTIVE SUITE',-7.5,2.9,-9.2],['CONFERENCE ROOM',0.5,2.9,-9.2],['MISSION CONTROL',7.8,2.9,-9.2],
+            ['INTELLIGENCE & GROWTH',-7.5,2.6,-1.6],['CREATIVE STUDIO',7.5,2.6,-1.6],
+            ['OPS & COMPLIANCE',-7.5,2.4,6.2],['DIGITAL MARKETING',7.5,2.4,6.2]
+          ];
+          depts.forEach(d=>{{
+            const el=document.createElement('div'); el.className='dtag'; el.textContent=d[0]; lbls.appendChild(el);
+            items.push({{el, v:new THREE.Vector3(d[1],d[2],d[3])}});
+          }});
+          const presets = {{full:[[0,22,26],[0,0,0]],exec:[[-9,10,4],[-8,1,-6]],conf:[[0,10,4],[0,1,-7]],intel:[[-12,11,10],[-8,1,1]],creative:[[12,11,10],[8,1,1]],digital:[[11,11,16],[6,1,7]],ops:[[-11,11,16],[-6,1,7]]}};
+          let flyTo = null;
+          window.fly = (k, btn)=>{{
+            document.querySelectorAll('.rpill').forEach(b=>b.classList.remove('active'));
+            if(btn) btn.classList.add('active');
+            const p = presets[k]||presets.full;
+            flyTo = {{pos:new THREE.Vector3(...p[0]), tgt:new THREE.Vector3(...p[1])}};
+          }};
           function anim(){{
-            requestAnimationFrame(anim); controls.update(); renderer.render(scene,camera);
-            const cw = canvas.clientWidth||960, ch = 580;
+            requestAnimationFrame(anim);
+            if(flyTo){{
+              camera.position.lerp(flyTo.pos,0.08); controls.target.lerp(flyTo.tgt,0.08);
+              if(camera.position.distanceTo(flyTo.pos)<0.15) flyTo=null;
+            }}
+            controls.update(); renderer.render(scene,camera);
+            const cw = canvas.clientWidth||960, ch = 560;
             items.forEach(it=>{{
               const p = it.v.clone().project(camera);
+              it.el.style.display = p.z<1 ? 'inline-flex' : 'none';
               it.el.style.left = ((p.x*0.5+0.5)*cw)+'px';
               it.el.style.top = ((-p.y*0.5+0.5)*ch)+'px';
             }});
@@ -226,7 +308,7 @@ if nav == "Virtual Office":
         }})();
         </script>
         """
-        components.html(three_html, height=600)
+        components.html(three_html, height=620)
     else:
         st.dataframe(
             [
