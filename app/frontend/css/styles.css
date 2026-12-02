@@ -112,12 +112,12 @@ th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: 
   font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent;
 }
 .btn i { width: 15px; height: 15px; }
-.btn-primary { background: var(--accent); color: var(--white); }
+.btn-primary { background: var(--accent); color: #ffffff; }
 .btn-primary:hover { background: var(--accent-hover); }
 .btn-secondary { background: var(--white); color: var(--navy-900); border-color: var(--slate-300); }
 .btn-secondary:hover { background: var(--slate-100); }
-.btn-success { background: var(--success); color: var(--white); }
-.btn-danger { background: var(--danger); color: var(--white); }
+.btn-success { background: var(--success); color: #ffffff; }
+.btn-danger { background: var(--danger); color: #ffffff; }
 .btn-sm { padding: 5px 10px; font-size: 12px; }
 
 /* Forms */
@@ -257,3 +257,17 @@ body.dark-mode .iso-viewport { background: #0f172a; }
   position: absolute; bottom: 12px; left: 14px; background: rgba(15, 23, 42, 0.78); color: #cbd5e1;
   font-size: 11px; padding: 5px 10px; border-radius: 6px; pointer-events: none;
 }
+
+/* Dark Mode Contrast, Inputs & Badges */
+body.dark-mode .badge-neutral { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+body.dark-mode .pill { background: #1d4ed8; color: #ffffff; }
+body.dark-mode input,
+body.dark-mode textarea,
+body.dark-mode select {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder { color: #64748b; }
+body.dark-mode .topbar { background: #0f172a; border-bottom-color: #1e293b; }

@@ -96,6 +96,7 @@ async function init() {
 
   document.getElementById("themeToggleBtn").addEventListener("click", () => {
     document.body.classList.toggle("dark-mode");
+    renderView();
   });
 
   document.getElementById("refreshBtn").addEventListener("click", renderView);
@@ -703,12 +704,13 @@ function renderMarketGlobeHtml(portfolio) {
 function mountMarketGlobe(portfolio) {
   const el = document.getElementById("zeusGlobe");
   if (!el || !window.Plotly || !portfolio || !portfolio.length) return;
+  const isDark = document.body.classList.contains("dark-mode");
   const tierColors = {
-    "Tier 1 (Stronghold)": "#1d4ed8",
-    "Tier 2 (Mid-Market)": "#0d9488",
-    "Tier 2 (Remediation)": "#d97706",
-    "Tier 3 (Weak Market)": "#dc2626",
-    "Tier 4 (Prospective)": "#7c3aed",
+    "Tier 1 (Stronghold)": "#3b82f6",
+    "Tier 2 (Mid-Market)": "#14b8a6",
+    "Tier 2 (Remediation)": "#f59e0b",
+    "Tier 3 (Weak Market)": "#ef4444",
+    "Tier 4 (Prospective)": "#a855f7",
   };
   const traces = Object.keys(tierColors).map((tier) => {
     const pts = portfolio.filter((p) => p.tier === tier);
@@ -720,7 +722,7 @@ function mountMarketGlobe(portfolio) {
       lon: pts.map((p) => p.lon),
       text: pts.map((p) => p.country),
       textposition: "top center",
-      textfont: { size: 10, color: "#0f172a" },
+      textfont: { size: 10, color: isDark ? "#e2e8f0" : "#0f172a" },
       hovertext: pts.map(
         (p) => `<b>${p.country}</b> (${p.tier})<br>Revenue: $${Number(p.revenue_usd).toLocaleString()} (${p.invoices} inv)<br>Strategy: ${p.strategy}<br>Owner: ${p.owner}`
       ),
@@ -739,17 +741,18 @@ function mountMarketGlobe(portfolio) {
     {
       margin: { t: 10, b: 10, l: 10, r: 10 },
       paper_bgcolor: "rgba(0,0,0,0)",
+      font: { color: isDark ? "#f1f5f9" : "#0f172a" },
       geo: {
         projection: { type: "orthographic", rotation: { lon: 35, lat: 28 }, scale: 0.9 },
         showland: true,
-        landcolor: "#e2e8f0",
+        landcolor: isDark ? "#1e293b" : "#e2e8f0",
         showocean: true,
-        oceancolor: "#dbeafe",
+        oceancolor: isDark ? "#0b1220" : "#dbeafe",
         showcountries: true,
-        countrycolor: "#94a3b8",
+        countrycolor: isDark ? "#475569" : "#94a3b8",
         bgcolor: "rgba(0,0,0,0)",
       },
-      legend: { orientation: "h", y: -0.02 },
+      legend: { orientation: "h", y: -0.02, font: { color: isDark ? "#f1f5f9" : "#0f172a" } },
     },
     { responsive: true, displayModeBar: true }
   );
