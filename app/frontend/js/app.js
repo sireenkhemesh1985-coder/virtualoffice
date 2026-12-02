@@ -686,34 +686,71 @@ async function renderTeam(el) {
 async function renderApprovals(el) {
   const url = state.activeCompanyId === "global" ? "/api/approvals" : `/api/approvals?company_id=${state.activeCompanyId}`;
   const approvals = await api(url);
+  const commentsById = {};
+  await Promise.all(
+    approvals.map(async (a) => {
+      commentsById[a.id] = await api(`/api/approvals/${a.id}/comments`).catch(() => []);
+    })
+  );
+
   el.innerHTML = `
     <div class="card">
-      <div class="card-header"><span class="card-title">CEO Approval Center</span></div>
-      ${approvals.length ? `<table><thead><tr><th>Action</th><th>Employee/Agent</th><th>Details</th><th>MedTech Review</th><th>Status</th><th>Decision</th></tr></thead><tbody>
-        ${approvals.map((a) => `
-          <tr>
-            <td><strong>${escapeHtml(a.title)}</strong><br/><span class="kpi-sub">${escapeHtml(a.action_type)}</span></td>
-            <td><code>${escapeHtml(a.agent_id)}</code></td>
-            <td>${escapeHtml(a.summary)}</td>
-            <td>${a.requires_scientific_review ? '<span class="badge badge-warn">Required</span>' : "Standard"}</td>
-            <td>${statusBadge(a.status)}</td>
-            <td>
+      <div class="card-header"><span class="card-title">CEO Approval Center (All Corrections &amp; External Actions Gated)</span></div>
+      ${approvals.length ? approvals.map((a) => {
+        const cmts = commentsById[a.id] || [];
+        return `
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-header">
+              <div>
+                <strong>${escapeHtml(a.title)}</strong>
+                <span class="badge badge-neutral" style="margin-left:6px;">${escapeHtml(a.action_type)}</span>
+                ${a.requires_scientific_review ? '<span class="badge badge-warn" style="margin-left:6px;">MedTech Review Required</span>' : ""}
+              </div>
+              ${statusBadge(a.status)}
+            </div>
+            <p>${escapeHtml(a.summary)}</p>
+            <div class="kpi-sub" style="margin-top:4px;">Proposed by: <code>${escapeHtml(a.agent_id)}</code></div>
+
+            <div style="margin-top:10px; padding:10px; background:var(--bg-page); border-radius:6px; border:1px solid var(--slate-200);">
+              <div class="kpi-sub" style="margin-bottom:6px;"><strong>CEO &amp; AI Discussion (${cmts.length})</strong></div>
+              ${cmts.map((c) => `
+                <div class="chat-bubble ${c.sender === "ceo" ? "chat-ceo" : "chat-emp"}" style="margin-bottom:6px;">
+                  <strong>${escapeHtml(c.sender_name)}:</strong> ${escapeHtml(c.message)}
+                </div>
+              `).join("")}
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <input id="cmtInput_${a.id}" style="flex:1; padding:7px 10px; border:1px solid var(--slate-300); border-radius:6px;" placeholder="Ask AI employee or leave review comment before deciding..." />
+                <button class="btn btn-secondary btn-sm" onclick="window.discussApproval('${a.id}')">Ask AI / Comment</button>
+              </div>
+            </div>
+
+            <div style="margin-top:10px; display:flex; gap:8px; align-items:center;">
               ${a.status === "pending" ? `
-                <button class="btn btn-success btn-sm" onclick="window.decideApproval('${a.id}','approved')">Approve</button>
+                <button class="btn btn-success btn-sm" onclick="window.decideApproval('${a.id}','approved')">Approve &amp; Apply</button>
                 <button class="btn btn-danger btn-sm" onclick="window.decideApproval('${a.id}','rejected')">Reject</button>
-              ` : `<span class="kpi-sub">By ${escapeHtml(a.reviewed_by || "-")}</span>`}
-            </td>
-          </tr>
-        `).join("")}
-      </tbody></table>` : `<p class="kpi-sub">No approval requests in this workspace yet.</p>`}
+              ` : `<span class="kpi-sub">Reviewed by ${escapeHtml(a.reviewed_by || "-")} (${escapeHtml(a.review_notes || "")})</span>`}
+            </div>
+          </div>
+        `;
+      }).join("") : `<p class="kpi-sub">No approval requests in this workspace yet.</p>`}
     </div>
   `;
 }
 
+window.discussApproval = async (id) => {
+  const input = document.getElementById(`cmtInput_${id}`);
+  const msg = input?.value?.trim();
+  if (!msg) return;
+  input.disabled = true;
+  await api(`/api/approvals/${id}/discuss`, { method: "POST", body: JSON.stringify({ message: msg }) });
+  await renderView();
+};
+
 window.decideApproval = async (id, decision) => {
+  const notes = document.getElementById(`cmtInput_${id}`)?.value?.trim() || `Reviewed by ${state.role}`;
   await api(`/api/approvals/${id}/decide`, {
     method: "POST",
-    body: JSON.stringify({ decision, review_notes: `Reviewed by ${state.role}` }),
+    body: JSON.stringify({ decision, review_notes: notes }),
   });
   await renderView();
 };

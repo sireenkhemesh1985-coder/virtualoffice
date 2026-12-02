@@ -753,3 +753,28 @@ class Repository:
             )
             for r in rows
         ]
+
+    # --- Approval Center Discussion Comments ---
+    def add_approval_comment(
+        self, approval_id: str, sender: str, sender_name: str, message: str
+    ) -> dict[str, Any]:
+        cid = new_id("acm")
+        now = utc_now()
+        with db_session(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT INTO approval_comments (id, approval_id, sender, sender_name, message, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (cid, approval_id, sender, sender_name, message, now),
+            )
+            row = conn.execute("SELECT * FROM approval_comments WHERE id = ?", (cid,)).fetchone()
+        return dict(row)
+
+    def list_approval_comments(self, approval_id: str) -> list[dict[str, Any]]:
+        with db_session(self.db_path) as conn:
+            rows = conn.execute(
+                "SELECT * FROM approval_comments WHERE approval_id = ? ORDER BY created_at ASC",
+                (approval_id,),
+            ).fetchall()
+        return [dict(r) for r in rows]

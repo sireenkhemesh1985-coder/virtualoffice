@@ -74,7 +74,12 @@ def ensure_zeus_workspace(db_path: Path | None = None) -> bool:
                 "MedTech / ART & IVF Laboratory Innovations",
                 1,
                 "https://github.com/sireenkhemesh1985-coder/Global-dashboard",
-                json.dumps(["Turkey", "Jordan-Iraq (JO/IQ)", "Qatar (QA)", "Saudi Arabia (KSA)", "Algeria (DZ)"]),
+                json.dumps([
+                    "Turkey", "Jordan-Iraq (JO/IQ)", "South Korea", "Qatar (QA)",
+                    "Saudi Arabia (KSA)", "Kuwait", "Bulgaria", "Ukraine", "Oman",
+                    "Belgium", "Albania", "Syria", "Nigeria", "Slovakia", "Azerbaijan",
+                    "United Kingdom", "Philippines", "UAE", "Kazakhstan", "Algeria (DZ)",
+                ]),
                 json.dumps([
                     "Expand Piezo Pulse (ZPS 26) & 1-Year Lyophilized Powder across MENA/Algeria tenders",
                     "Remediate KSA distributor churn (AMS 2027 addendum) and protect Qatar 50% penetration",
@@ -128,6 +133,14 @@ def ensure_zeus_workspace(db_path: Path | None = None) -> bool:
                 "EU MDR Class IIa & MEA Quality Governance",
                 "Mandatory Mouse Embryo Assay (MEA) QC: 1-cell mouse embryos cultured to blastocyst stage at 96 hours (>=80% passing threshold). Strictly enforce sovereign separation between Jordan (JFDA) and Iraq (KIMADIA). All clinical TFF/AOA claims require documented dossier evidence and Regulatory/Embryology consensus.",
                 json.dumps({"mandatory_review": True, "mea_threshold": ">=80% at 96h"}),
+            ),
+            (
+                "kb_zeus_06",
+                "comp_zeus",
+                "target_market",
+                "Full 20-Market Tiered Portfolio & Weak-Market Recovery Strategy",
+                "Tier 1 Strongholds: Turkey ($513,644.58, 673 invoices), Jordan-Iraq ($175,840.02). Tier 2 Mid-Market: South Korea ($53,250), Qatar ($42,700), Saudi Arabia ($29,200), Kuwait ($22,750), Bulgaria ($19,330), Ukraine ($16,680), Oman ($14,804), Belgium ($14,041), Albania ($13,240). Tier 3 Weak/Under-penetrated Markets requiring recovery strategy: Syria ($9,620), Nigeria ($5,000), Slovakia ($2,200), Azerbaijan ($1,769 across 20 consumable-heavy invoices — upsell ZPS 26 hardware), United Kingdom ($1,440 — post-Brexit UKCA evaluation), Philippines ($847), UAE ($110 — high-potential GCC gap), Kazakhstan ($80). Tier 4 Prospective: Algeria (32 IVF clinics, ~14,000 cycles).",
+                json.dumps({"total_markets": 20, "source": "Zeus_Sales_Export_2026-11-03.csv + MedTech_Evidence_Checklist_Dossier_4Markets.md"}),
             ),
         ]
 

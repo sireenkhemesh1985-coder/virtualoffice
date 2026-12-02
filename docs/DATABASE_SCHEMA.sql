@@ -233,3 +233,12 @@ CREATE TABLE IF NOT EXISTS meetings (
     created_by TEXT NOT NULL DEFAULT 'Sireen (CEO)',
     created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS approval_comments (
+    id TEXT PRIMARY KEY,
+    approval_id TEXT NOT NULL REFERENCES approval_requests(id) ON DELETE CASCADE,
+    sender TEXT NOT NULL, -- ceo | employee
+    sender_name TEXT NOT NULL,
+    message TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);

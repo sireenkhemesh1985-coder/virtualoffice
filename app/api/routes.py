@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.agents.employees import (
     chat_with_employee,
+    discuss_approval_request,
     execute_employee_assignment,
     run_virtual_meeting,
     seed_permanent_employees,
@@ -71,6 +72,10 @@ class MissionCreate(BaseModel):
 class ApprovalDecision(BaseModel):
     decision: str  # approved | rejected
     review_notes: str = ""
+
+
+class ApprovalDiscussRequest(BaseModel):
+    message: str
 
 
 class LeadCreate(BaseModel):
@@ -388,6 +393,21 @@ def decide_approval(
         details={"action_type": updated.get("action_type"), "notes": body.review_notes},
     )
     return updated
+
+
+@router.get("/approvals/{approval_id}/comments")
+def list_approval_comments(approval_id: str, actor=Depends(require_permission("approvals:read"))) -> list[dict[str, Any]]:
+    return repo.list_approval_comments(approval_id)
+
+
+@router.post("/approvals/{approval_id}/discuss")
+async def discuss_approval(
+    approval_id: str, body: ApprovalDiscussRequest, actor=Depends(require_permission("approvals:read"))
+) -> dict[str, Any]:
+    try:
+        return await discuss_approval_request(repo, approval_id, body.message)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 # --- Campaigns, Calendar & CRM Leads ---

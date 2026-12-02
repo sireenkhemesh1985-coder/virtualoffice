@@ -8,6 +8,7 @@ import streamlit.components.v1 as components
 
 from app.agents.employees import (
     chat_with_employee,
+    discuss_approval_request,
     execute_employee_assignment,
     run_virtual_meeting,
     seed_permanent_employees,
@@ -259,13 +260,19 @@ elif nav == "Approval Center":
         with st.container(border=True):
             st.markdown(f"**{a['title']}** (`{a['action_type']}`) — Status: `{a['status']}`")
             st.write(a["summary"])
+            for c in repo.list_approval_comments(a["id"]):
+                st.markdown(f"> **{c['sender_name']}:** {c['message']}")
+            cmt = st.text_input("Comment / Ask AI", key=f"cmt_{a['id']}", placeholder="Ask the AI employee or add review notes...")
+            if st.button("Ask AI / Comment", key=f"ask_{a['id']}") and cmt:
+                run_async(discuss_approval_request(repo, a["id"], cmt))
+                st.rerun()
             if a["status"] == "pending" and has_perm(role, "approvals:decide"):
                 c1, c2 = st.columns(2)
-                if c1.button("Approve", key=f"app_{a['id']}"):
-                    repo.decide_approval(a["id"], "approved", f"Sireen ({role})")
+                if c1.button("Approve & Apply", key=f"app_{a['id']}"):
+                    repo.decide_approval(a["id"], "approved", f"Sireen ({role})", review_notes=cmt)
                     st.rerun()
                 if c2.button("Reject", key=f"rej_{a['id']}"):
-                    repo.decide_approval(a["id"], "rejected", f"Sireen ({role})")
+                    repo.decide_approval(a["id"], "rejected", f"Sireen ({role})", review_notes=cmt)
                     st.rerun()
 
 elif nav == "CRM & Leads":

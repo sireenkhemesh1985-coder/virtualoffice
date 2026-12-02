@@ -84,6 +84,14 @@ def test_end_to_end_mission_conflicts_and_approval_workflow(client: TestClient):
     )
     assert forbidden.status_code == 403
 
+    # 4b. Discuss an approval item with AI before deciding
+    disc = client.post(
+        f"/api/approvals/{approvals[0]['id']}/discuss",
+        json={"message": "Is this compliant with EU MDR Class IIa?"},
+    )
+    assert disc.status_code == 200
+    assert len(disc.json()["comments"]) == 2
+
     # 5. Approve as admin and verify audit log
     ok = client.post(
         f"/api/approvals/{approvals[0]['id']}/decide",
@@ -102,7 +110,7 @@ def test_marketing_hq_15_employees_chat_assignment_and_meeting(client: TestClien
     emps = client.get("/api/employees").json()
     assert len(emps) == 15
     names = {e["name"] for e in emps}
-    assert {"Alex", "Morgan", "Daniel", "Victoria", "Adrian", "Emma", "Sophia", "Olivia", "Mia", "Lucas", "Isabella", "Noah", "Ethan", "James", "Charlotte"} <= names
+    assert {"Sireen", "Morgan", "Daniel", "Victoria", "Adrian", "Emma", "Sophia", "Olivia", "Mia", "Lucas", "Isabella", "Noah", "Ethan", "James", "Charlotte"} <= names
 
     # 2. Direct chat with Daniel
     chat_res = client.post(

@@ -31,11 +31,11 @@ EMPLOYEE_TO_AGENT_BRAIN: dict[str, str] = {
 PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
     {
         "id": "emp_alex",
-        "name": "Alex",
-        "role": "Chief Marketing Officer",
+        "name": "Sireen",
+        "role": "Chief Marketing Officer & Managing Director",
         "department": "Executive Management",
-        "personality": "Strategic, decisive, ROI-focused executive partner to CEO Sireen.",
-        "system_instructions": "Develop marketing strategies, translate CEO objectives into actionable plans, coordinate all 5 departments, resolve conflicts, and present executive decisions.",
+        "personality": "Strategic, decisive, ROI-focused executive director leading all 5 departments.",
+        "system_instructions": "Develop marketing strategies, translate executive objectives into actionable plans, coordinate all 5 departments, resolve conflicts, and present final approvals.",
         "room_id": "exec",
         "desk_x": 360,
         "desk_y": 175,
@@ -389,7 +389,7 @@ async def execute_employee_assignment(
         cost_usd=metrics.cost_usd,
     )
 
-    # Gate any proposed external actions in Approval Center
+    # Gate any proposed external actions or corrections in Approval Center
     is_medtech = bool(company.get("is_medtech"))
     for action in output.proposed_actions:
         repo.create_approval_request(
@@ -517,3 +517,58 @@ async def run_virtual_meeting(
         details={"participants": participant_ids},
     )
     return meeting
+
+
+async def discuss_approval_request(
+    repo: Repository, approval_id: str, ceo_comment: str
+) -> dict[str, Any]:
+    """Allow CEO Sireen to discuss an Approval Center item directly with the proposing AI employee."""
+    approvals = repo.list_approvals()
+    target = next((a for a in approvals if a["id"] == approval_id), None)
+    if not target:
+        raise ValueError(f"Approval request '{approval_id}' not found")
+
+    repo.add_approval_comment(approval_id, "ceo", "Sireen (CEO)", ceo_comment)
+
+    agent_ref = target.get("agent_id", "emp_alex")
+    emp = repo.get_employee(agent_ref)
+    brain_id = EMPLOYEE_TO_AGENT_BRAIN.get(agent_ref, agent_ref if agent_ref in EMPLOYEE_TO_AGENT_BRAIN.values() else "cmo")
+    sender_name = f"{emp['name']} ({emp['role']})" if emp else agent_ref
+
+    company = repo.get_company(target["company_id"]) or {"id": target["company_id"], "name": "Company"}
+    kb_docs = repo.list_kb_docs(target["company_id"])
+
+    runner = BaseAgent(brain_id)
+    out, metrics = await runner.run(
+        AgentInput(
+            mission_id=target.get("mission_id") or approval_id,
+            company_id=target["company_id"],
+            objective=(
+                f"Approval Item: {target['title']} ({target['action_type']})\n"
+                f"Summary: {target['summary']}\n"
+                f"CEO Comment/Question: {ceo_comment}\n"
+                "Respond directly to the CEO's question/comment, citing KB evidence and clarifying any compliance or execution impact."
+            ),
+            task_title=f"Approval Review Discussion: {target['title']}",
+            company_profile=company,
+            knowledge_docs=kb_docs,
+            upstream_messages=[],
+            linked_skills_summary=emp.get("skills_json", []) if emp else [],
+        )
+    )
+    repo.log_api_usage(
+        agent_id=agent_ref,
+        provider=metrics.provider,
+        model=metrics.model,
+        prompt_tokens=metrics.prompt_tokens,
+        completion_tokens=metrics.completion_tokens,
+        cost_usd=metrics.cost_usd,
+    )
+    reply_text = (
+        f"{out.summary}\n"
+        f"- Key Point: {out.key_findings[0] if out.key_findings else 'Grounded in company KB.'}\n"
+        f"- Recommendation: {out.recommendations[0] if out.recommendations else 'Ready for your approval decision.'}\n"
+        f"(Confidence: {out.confidence})"
+    )
+    ai_comment = repo.add_approval_comment(approval_id, "employee", sender_name, reply_text)
+    return {"ai_comment": ai_comment, "comments": repo.list_approval_comments(approval_id)}
