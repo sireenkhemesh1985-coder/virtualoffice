@@ -16,7 +16,7 @@ from app.agents.employees import (
 from app.config import RBAC_ROLES, settings
 from app.db.database import init_db
 from app.db.repository import Repository
-from app.db.zeus_loader import ensure_zeus_workspace, get_zeus_sales_analytics
+from app.db.zeus_loader import ensure_zeus_workspace, get_zeus_market_portfolio, get_zeus_sales_analytics
 from app.integrations.adapters import get_all_integration_statuses
 from app.orchestrator.engine import OrchestratorEngine
 
@@ -224,6 +224,40 @@ elif nav == "CEO Office":
         c2.metric("Pending Approvals", len(approvals))
         c3.metric("Pipeline Leads", len(leads))
         c4.metric("API Cost (USD)", f"${repo.get_usage_summary()['total_cost_usd']:.4f}")
+
+    portfolio = get_zeus_market_portfolio()
+    if portfolio:
+        import plotly.graph_objects as go
+
+        st.subheader("Global Market Intelligence — 3D Globe & Weak Markets")
+        tier_colors = {
+            "Tier 1 (Stronghold)": "#1d4ed8",
+            "Tier 2 (Mid-Market)": "#0d9488",
+            "Tier 2 (Remediation)": "#d97706",
+            "Tier 3 (Weak Market)": "#dc2626",
+            "Tier 4 (Prospective)": "#7c3aed",
+        }
+        fig = go.Figure()
+        for tier, color in tier_colors.items():
+            pts = [p for p in portfolio if p["tier"] == tier]
+            if not pts:
+                continue
+            fig.add_trace(
+                go.Scattergeo(
+                    name=tier,
+                    lat=[p["lat"] for p in pts],
+                    lon=[p["lon"] for p in pts],
+                    text=[f"{p['country']}: ${p['revenue_usd']:,.2f} — {p['strategy']}" for p in pts],
+                    marker=dict(size=12 if "Tier 3" in tier else 10, color=color),
+                )
+            )
+        fig.update_geos(projection_type="orthographic", projection_rotation=dict(lon=35, lat=28), showcountries=True)
+        fig.update_layout(height=460, margin=dict(t=10, b=10, l=10, r=10))
+        st.plotly_chart(fig, use_container_width=True)
+
+        weak = [p for p in portfolio if "Tier 3" in p["tier"] or "Tier 4" in p["tier"]]
+        st.subheader("Weak & Prospective Markets — Strategies to Implement")
+        st.dataframe(weak, use_container_width=True)
 
 elif nav == "Meetings":
     st.header("Virtual Conference Room")

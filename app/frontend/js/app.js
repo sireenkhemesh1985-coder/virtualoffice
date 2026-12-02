@@ -670,6 +670,93 @@ async function renderMeetings(el) {
 }
 
 /* ==================== OTHER VIEWS ==================== */
+function renderMarketGlobeHtml(portfolio) {
+  if (!portfolio || !portfolio.length) return "";
+  const weak = portfolio.filter((p) => p.tier.includes("Tier 3") || p.tier.includes("Tier 4"));
+  return `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Global Market Intelligence — 3D Interactive Globe (20 Markets)</span>
+        <span class="badge badge-danger">${weak.length} Weak / Prospective Markets Highlighted</span>
+      </div>
+      <div id="zeusGlobe" style="width:100%; height:440px;"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Weak &amp; Prospective Markets — Recovery &amp; Growth Strategies</span></div>
+      <table>
+        <thead><tr><th>Country</th><th>Tier</th><th>ERP Revenue (USD)</th><th>Invoices</th><th>Strategy to Implement</th><th>AI Owner(s)</th></tr></thead>
+        <tbody>
+          ${weak.map((w) => `
+            <tr>
+              <td><strong>${escapeHtml(w.country)}</strong></td>
+              <td>${w.tier.includes("Tier 3") ? '<span class="badge badge-danger">Weak Market</span>' : '<span class="badge badge-warn">Prospective</span>'}</td>
+              <td>$${Number(w.revenue_usd).toLocaleString()}</td>
+              <td>${w.invoices}</td>
+              <td>${escapeHtml(w.strategy)}</td>
+              <td><code>${escapeHtml(w.owner)}</code></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function mountMarketGlobe(portfolio) {
+  const el = document.getElementById("zeusGlobe");
+  if (!el || !window.Plotly || !portfolio || !portfolio.length) return;
+  const tierColors = {
+    "Tier 1 (Stronghold)": "#1d4ed8",
+    "Tier 2 (Mid-Market)": "#0d9488",
+    "Tier 2 (Remediation)": "#d97706",
+    "Tier 3 (Weak Market)": "#dc2626",
+    "Tier 4 (Prospective)": "#7c3aed",
+  };
+  const traces = Object.keys(tierColors).map((tier) => {
+    const pts = portfolio.filter((p) => p.tier === tier);
+    return {
+      type: "scattergeo",
+      mode: "markers+text",
+      name: tier,
+      lat: pts.map((p) => p.lat),
+      lon: pts.map((p) => p.lon),
+      text: pts.map((p) => p.country),
+      textposition: "top center",
+      textfont: { size: 10, color: "#0f172a" },
+      hovertext: pts.map(
+        (p) => `<b>${p.country}</b> (${p.tier})<br>Revenue: $${Number(p.revenue_usd).toLocaleString()} (${p.invoices} inv)<br>Strategy: ${p.strategy}<br>Owner: ${p.owner}`
+      ),
+      hoverinfo: "text",
+      marker: {
+        size: pts.map((p) => (p.tier.includes("Tier 3") ? 13 : p.tier.includes("Tier 1") ? 16 : 11)),
+        color: tierColors[tier],
+        line: { width: 1.5, color: "#ffffff" },
+      },
+    };
+  }).filter((t) => t.lat.length > 0);
+
+  window.Plotly.newPlot(
+    el,
+    traces,
+    {
+      margin: { t: 10, b: 10, l: 10, r: 10 },
+      paper_bgcolor: "rgba(0,0,0,0)",
+      geo: {
+        projection: { type: "orthographic", rotation: { lon: 35, lat: 28 } },
+        showland: true,
+        landcolor: "#e2e8f0",
+        showocean: true,
+        oceancolor: "#dbeafe",
+        showcountries: true,
+        countrycolor: "#94a3b8",
+        bgcolor: "rgba(0,0,0,0)",
+      },
+      legend: { orientation: "h", y: -0.02 },
+    },
+    { responsive: true, displayModeBar: true }
+  );
+}
+
 async function renderDashboard(el) {
   const isGlobal = state.activeCompanyId === "global";
   if (isGlobal) {
@@ -710,7 +797,9 @@ async function renderDashboard(el) {
           <table><thead><tr><th>Product</th><th>Revenue (USD)</th></tr></thead><tbody>${productRows}</tbody></table>
         </div>
       </div>` : ""}
+      ${renderMarketGlobeHtml(data.market_portfolio)}
     `;
+    mountMarketGlobe(data.market_portfolio);
     return;
   }
 
@@ -740,7 +829,9 @@ async function renderDashboard(el) {
         </tbody></table>` : `<p class="kpi-sub">No active conflicts recorded.</p>`}
       </div>
     </div>
+    ${renderMarketGlobeHtml(data.market_portfolio)}
   `;
+  mountMarketGlobe(data.market_portfolio);
 }
 
 async function renderMissionControl(el) {

@@ -18,7 +18,7 @@ from app.agents.employees import (
 from app.agents.registry import AGENT_DEFINITIONS
 from app.config import RBAC_ROLES, settings
 from app.db.repository import Repository, new_id
-from app.db.zeus_loader import get_zeus_sales_analytics
+from app.db.zeus_loader import get_zeus_market_portfolio, get_zeus_sales_analytics
 from app.integrations.adapters import get_all_integration_statuses
 from app.orchestrator.engine import OrchestratorEngine
 
@@ -195,6 +195,7 @@ def get_global_dashboard(actor=Depends(require_permission("missions:read"))) -> 
         "pending_approvals": all_approvals[:8],
         "recent_conflicts": all_conflicts[:6],
         "zeus_sales": get_zeus_sales_analytics(),
+        "market_portfolio": get_zeus_market_portfolio(),
     }
 
 
@@ -231,6 +232,7 @@ def get_dashboard(company_id: str, actor=Depends(require_permission("missions:re
         "recent_missions": missions[:5],
         "pending_approvals": approvals[:5],
         "recent_conflicts": conflicts[:5],
+        "market_portfolio": get_zeus_market_portfolio() if company_id == "comp_zeus" else [],
     }
 
 
