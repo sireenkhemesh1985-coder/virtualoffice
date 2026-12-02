@@ -212,24 +212,140 @@ async function renderVirtualOffice(el) {
     return;
   }
 
-  // Build SVG pins for all active employees
-  const pinsSvg = employees.map((e) => {
+  // Build true 2.5D architectural isometric office using exact iso(x,y,z) projection
+  const ox = 560, oy = 110, sx = 24, sy = 12;
+  const iso = (x, y, z = 0) => [Math.round(ox + (x - y) * sx), Math.round(oy + (x + y) * sy - z * 20)];
+  const poly = (pts, fill, stroke = "#cbd5e1", sw = 1, op = 1) =>
+    `<polygon points="${pts.map((p) => p.join(",")).join(" ")}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" opacity="${op}"/>`;
+
+  const wallBox = (x1, y1, x2, y2, h = 2.6, topCol = "#f1f5f9", leftCol = "#e2e8f0", rightCol = "#cbd5e1") => {
+    const p1 = iso(x1, y1, 0), p2 = iso(x2, y1, 0), p3 = iso(x2, y2, 0), p4 = iso(x1, y2, 0);
+    const t1 = iso(x1, y1, h), t2 = iso(x2, y1, h), t3 = iso(x2, y2, h), t4 = iso(x1, y2, h);
+    return (
+      poly([p4, p3, t3, t4], leftCol, "#94a3b8", 0.8) +
+      poly([p3, p2, t2, t3], rightCol, "#94a3b8", 0.8) +
+      poly([t1, t2, t3, t4], topCol, "#94a3b8", 0.8)
+    );
+  };
+
+  const floorSlab = (x1, y1, x2, y2, col, stroke = "#94a3b8") =>
+    poly([iso(x1, y1), iso(x2, y1), iso(x2, y2), iso(x1, y2)], col, stroke, 1.2);
+
+  const desk = (x, y) => {
+    const top = poly([iso(x - 0.7, y - 0.4, 0.7), iso(x + 0.7, y - 0.4, 0.7), iso(x + 0.7, y + 0.4, 0.7), iso(x - 0.7, y + 0.4, 0.7)], "#e2c49f", "#b08968", 0.9);
+    const front = poly([iso(x - 0.7, y + 0.4, 0), iso(x + 0.7, y + 0.4, 0), iso(x + 0.7, y + 0.4, 0.7), iso(x - 0.7, y + 0.4, 0.7)], "#c8a27a", "#9c744f", 0.8);
+    const side = poly([iso(x + 0.7, y - 0.4, 0), iso(x + 0.7, y + 0.4, 0), iso(x + 0.7, y + 0.4, 0.7), iso(x + 0.7, y - 0.4, 0.7)], "#b08968", "#8c6239", 0.8);
+    const mon = poly([iso(x - 0.3, y - 0.1, 0.75), iso(x + 0.3, y - 0.1, 0.75), iso(x + 0.3, y - 0.1, 1.25), iso(x - 0.3, y - 0.1, 1.25)], "#1e293b", "#0f172a", 0.8);
+    return front + side + top + mon;
+  };
+
+  const windowWall = (x1, y1, x2, y2, h = 2.6) => {
+    const base = wallBox(x1, y1, x2, y2, h, "#f8fafc", "#e2e8f0", "#cbd5e1");
+    const g1 = iso(x1 + 0.4, y1 + 0.1, 0.9), g2 = iso(x2 - 0.4, y2 + 0.1, 0.9), g3 = iso(x2 - 0.4, y2 + 0.1, 2.1), g4 = iso(x1 + 0.4, y1 + 0.1, 2.1);
+    return base + poly([g1, g2, g3, g4], "#bae6fd", "#64748b", 0.9, 0.75);
+  };
+
+  // Architectural rooms (exact isometric grid)
+  const roomsSvg = [
+    // Main base shadow
+    poly([iso(0, 0, -0.2), iso(21, 0, -0.2), iso(21, 19, -0.2), iso(0, 19, -0.2)], "#cbd5e1", "none", 0, 0.5),
+    // 1. CEO & Executive Suite (top-left)
+    floorSlab(1, 1, 8, 6.5, "#f3ede2"),
+    // 2. Conference Room (top-center)
+    floorSlab(8.2, 1, 14.5, 6.5, "#f8fafc"),
+    // 3. Presentation & Mission Control (top-right)
+    floorSlab(14.7, 1, 20, 7.5, "#eef2ff"),
+    // 4. Intelligence & Growth + Biz Dev (middle-left)
+    floorSlab(1, 6.7, 9.5, 13, "#f1f5f9"),
+    // 5. Creative & Design Studio (middle-right)
+    floorSlab(9.7, 6.7, 20, 13, "#f5f3ff"),
+    // 6. Operations, Analytics & Compliance (bottom-left)
+    floorSlab(1, 13.2, 10.5, 18.5, "#dbeafe"),
+    // 7. Digital Marketing & Employee Lounge (bottom-right)
+    floorSlab(10.7, 13.2, 20, 18.5, "#fee2e2"),
+
+    // Outer Back Walls with Windows
+    windowWall(1, 0.8, 8, 1, 2.7),
+    windowWall(8.2, 0.8, 14.5, 1, 2.7),
+    wallBox(14.7, 0.8, 20, 1, 2.7),
+    windowWall(0.8, 1, 1, 13, 2.7),
+    wallBox(0.8, 13.2, 1, 18.5, 2.7),
+
+    // Glass & Interior Partitions
+    wallBox(8, 1, 8.2, 6.5, 2.3, "#e2e8f0", "#cbd5e1", "#94a3b8"),
+    wallBox(14.5, 1, 14.7, 7.5, 2.3, "#e2e8f0", "#cbd5e1", "#94a3b8"),
+    wallBox(1, 6.5, 9.5, 6.7, 2.1, "#e2e8f0", "#bae6fd", "#93c5fd"),
+    wallBox(9.7, 6.5, 20, 6.7, 2.1, "#e2e8f0", "#cbd5e1", "#94a3b8"),
+    wallBox(1, 13, 10.5, 13.2, 2.1, "#e2e8f0", "#cbd5e1", "#94a3b8"),
+    wallBox(10.7, 13, 20, 13.2, 2.1, "#fca5a5", "#f87171", "#ef4444"),
+
+    // Conference Table & Screen
+    (() => {
+      const [cx, cy] = iso(11.3, 3.8, 0.65);
+      const scr = poly([iso(10, 1.1, 1.0), iso(12.8, 1.1, 1.0), iso(12.8, 1.1, 2.2), iso(10, 1.1, 2.2)], "#ffffff", "#334155", 1.5);
+      return scr + `<ellipse cx="${cx}" cy="${cy}" rx="54" ry="26" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>`;
+    })(),
+
+    // Presentation Screen & Podium
+    poly([iso(16.2, 1.1, 1.0), iso(18.8, 1.1, 1.0), iso(18.8, 1.1, 2.3), iso(16.2, 1.1, 2.3)], "#ffffff", "#1d4ed8", 1.5),
+    desk(17.5, 3.2),
+
+    // Lounge Sofas (bottom-right)
+    wallBox(14.5, 15.2, 16.5, 16.2, 0.8, "#fca5a5", "#f87171", "#ef4444"),
+    wallBox(17.2, 14.5, 18.2, 16.5, 0.8, "#fca5a5", "#f87171", "#ef4444"),
+
+    // Room Labels
+    `<text x="${iso(4.5, 1.6)[0]}" y="${iso(4.5, 1.6)[1]}" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="700">CEO &amp; EXEC SUITE</text>`,
+    `<g class="room-click" onclick="window.goView('meetings')"><text x="${iso(11.3, 1.6)[0]}" y="${iso(11.3, 1.6)[1]}" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">CONFERENCE ROOM</text></g>`,
+    `<g class="room-click" onclick="window.goView('mission-control')"><text x="${iso(17.3, 1.7)[0]}" y="${iso(17.3, 1.7)[1]}" text-anchor="middle" fill="#1d4ed8" font-size="10" font-weight="700">MISSION CONTROL</text></g>`,
+    `<text x="${iso(5.2, 7.3)[0]}" y="${iso(5.2, 7.3)[1]}" text-anchor="middle" fill="#0f766e" font-size="10" font-weight="700">INTELLIGENCE &amp; BIZ DEV</text>`,
+    `<text x="${iso(14.8, 7.3)[0]}" y="${iso(14.8, 7.3)[1]}" text-anchor="middle" fill="#6d28d9" font-size="10" font-weight="700">CREATIVE &amp; DESIGN STUDIO</text>`,
+    `<g class="room-click" onclick="window.goView('knowledge')"><text x="${iso(5.6, 13.8)[0]}" y="${iso(5.6, 13.8)[1]}" text-anchor="middle" fill="#1e40af" font-size="10" font-weight="700">ANALYTICS, COMPLIANCE &amp; KB</text></g>`,
+    `<text x="${iso(15.2, 13.8)[0]}" y="${iso(15.2, 13.8)[1]}" text-anchor="middle" fill="#991b1b" font-size="10" font-weight="700">DIGITAL MKTG &amp; LOUNGE</text>`,
+  ].join("");
+
+  // Exact isometric grid coordinates for all 15 AI employees
+  const gridPos = {
+    emp_alex: [3.2, 3.6],
+    emp_morgan: [6.0, 4.4],
+    emp_daniel: [2.8, 8.6],
+    emp_victoria: [5.4, 8.6],
+    emp_adrian: [3.4, 11.2],
+    emp_emma: [6.4, 11.2],
+    emp_sophia: [11.5, 8.8],
+    emp_olivia: [14.6, 8.8],
+    emp_mia: [12.0, 11.4],
+    emp_lucas: [15.2, 11.4],
+    emp_james: [3.2, 15.6],
+    emp_charlotte: [6.8, 15.6],
+    emp_isabella: [12.2, 15.6],
+    emp_noah: [15.4, 15.6],
+    emp_ethan: [18.2, 11.4],
+  };
+
+  const pinsSvg = employees.map((e, idx) => {
+    const [gx, gy] = gridPos[e.id] || [10 + (idx % 4) * 2, 8 + Math.floor(idx / 4) * 2];
+    const [px, py] = iso(gx, gy, 0.7);
     const dotColor = STATUS_DOT_COLOR[String(e.status || "available").toLowerCase()] || "#16a34a";
-    const initials = escapeHtml(e.name.slice(0, 2).toUpperCase());
+    const hairCols = ["#1e293b", "#78350f", "#451a03", "#334155", "#92400e"];
+    const hair = hairCols[idx % hairCols.length];
     return `
-      <g class="emp-pin" transform="translate(${e.desk_x}, ${e.desk_y})" onclick="window.openEmployeeDrawer('${e.id}')">
-        <!-- Desk footprint -->
-        <polygon points="-24,8 0,-4 24,8 0,20" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
-        <rect x="-8" y="-2" width="16" height="9" rx="1.5" fill="#1e293b"/>
-        <!-- Pin Drop -->
-        <circle class="pin-ring" cx="0" cy="-22" r="17" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
-        <circle cx="0" cy="-22" r="13.5" fill="${escapeHtml(e.avatar_color || "#1d4ed8")}"/>
-        <text x="0" y="-18" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700" font-family="sans-serif">${initials}</text>
+      ${desk(gx, gy)}
+      <g class="emp-pin" transform="translate(${px}, ${py - 8})" onclick="window.openEmployeeCard('${e.id}', ${px}, ${py})">
+        <!-- Teardrop Pin -->
+        <path class="pin-ring" d="M 0,4 C -14,-8 -18,-20 -18,-28 A 18,18 0 1,1 18,-28 C 18,-20 14,-8 0,4 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+        <circle cx="0" cy="-28" r="14.5" fill="#e2e8f0"/>
+        <!-- Human-style SVG Avatar -->
+        <path d="M -10,-18 C -10,-24 10,-24 10,-18 Z" fill="${escapeHtml(e.avatar_color || "#1d4ed8")}"/>
+        <circle cx="0" cy="-30" r="6.5" fill="#fde68a"/>
+        <path d="M -7,-31 C -7,-38 7,-38 7,-31 C 5,-34 -5,-34 -7,-31 Z" fill="${hair}"/>
+        <circle cx="-2.2" cy="-30" r="0.9" fill="#0f172a"/>
+        <circle cx="2.2" cy="-30" r="0.9" fill="#0f172a"/>
         <!-- Status Dot -->
-        <circle cx="12" cy="-34" r="5" fill="${dotColor}" stroke="#ffffff" stroke-width="1.5"/>
+        <circle cx="13" cy="-41" r="5" fill="${dotColor}" stroke="#ffffff" stroke-width="1.5"/>
         <!-- Nameplate -->
-        <rect x="-34" y="16" width="68" height="15" rx="3" fill="#0f172a" opacity="0.9"/>
-        <text x="0" y="26.5" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="600" font-family="sans-serif">${escapeHtml(e.name)}</text>
+        <rect x="-32" y="8" width="64" height="14" rx="3" fill="#0f172a" opacity="0.92"/>
+        <text x="0" y="18" text-anchor="middle" fill="#f8fafc" font-size="8.5" font-weight="600" font-family="sans-serif">${escapeHtml(e.name)}</text>
       </g>
     `;
   }).join("");
@@ -237,57 +353,12 @@ async function renderVirtualOffice(el) {
   el.innerHTML = toolbar + `
     <div class="iso-viewport" id="isoViewport">
       <div class="iso-stage" id="isoStage" style="transform: translate(${state.panX}px, ${state.panY}px) scale(${state.zoom});">
-        <svg class="iso-svg" viewBox="0 0 920 650" xmlns="http://www.w3.org/2000/svg">
-          <!-- Floor Base -->
-          <polygon points="460,40 870,245 460,610 50,245" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
-
-          <!-- CEO Private Office & Executive Suite (Top Center) -->
-          <g class="room-click" onclick="window.goView('dashboard')">
-            <polygon points="460,60 600,130 460,245 310,170" fill="#e0e7ff" stroke="#475569" stroke-width="1.5"/>
-            <text x="455" y="112" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700">CEO OFFICE (SIREEN) &amp; EXEC</text>
-          </g>
-
-          <!-- Conference & Presentation Room (Top Right) -->
-          <g class="room-click" onclick="window.goView('meetings')">
-            <polygon points="605,135 805,235 670,305 470,205" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
-            <ellipse cx="640" cy="220" rx="45" ry="22" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
-            <text x="645" y="185" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">CONFERENCE ROOM</text>
-          </g>
-
-          <!-- Intelligence & Growth Dept (Left Wing) -->
-          <polygon points="145,250 325,180 515,275 340,365" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-          <text x="275" y="255" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="700">INTELLIGENCE &amp; GROWTH</text>
-
-          <!-- Business Dev & Lead Gen Pod (Center-Left) -->
-          <polygon points="340,365 515,275 560,435 395,480" fill="#eff6ff" stroke="#64748b" stroke-width="1.5"/>
-          <text x="435" y="345" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="700">BIZ DEV &amp; LEAD GEN</text>
-
-          <!-- Creative & Design Studio (Right Wing) -->
-          <polygon points="545,260 765,265 760,465 555,445" fill="#f5f3ff" stroke="#64748b" stroke-width="1.5"/>
-          <text x="650" y="275" text-anchor="middle" fill="#6d28d9" font-size="11" font-weight="700">CREATIVE STUDIO</text>
-
-          <!-- Digital Marketing Dept (Bottom Right) -->
-          <polygon points="480,455 755,470 725,600 475,570" fill="#fdf2f8" stroke="#64748b" stroke-width="1.5"/>
-          <text x="615" y="478" text-anchor="middle" fill="#be185d" font-size="11" font-weight="700">DIGITAL MARKETING</text>
-
-          <!-- Operations, Analytics & Compliance + Knowledge Library (Bottom Left) -->
-          <polygon points="185,435 450,465 440,595 210,550" fill="#fef2f2" stroke="#64748b" stroke-width="1.5"/>
-          <text x="315" y="458" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="700">ANALYTICS &amp; COMPLIANCE</text>
-
-          <!-- Knowledge Library & Mission Control Badges -->
-          <g class="room-click" onclick="window.goView('knowledge')">
-            <rect x="85" y="340" width="120" height="32" rx="6" fill="#0f172a"/>
-            <text x="145" y="360" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="600">KNOWLEDGE LIBRARY</text>
-          </g>
-          <g class="room-click" onclick="window.goView('mission-control')">
-            <rect x="735" y="130" width="125" height="32" rx="6" fill="#1d4ed8"/>
-            <text x="797" y="150" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="600">MISSION CONTROL</text>
-          </g>
-
-          <!-- 15 AI Employee Workstations -->
+        <svg class="iso-svg" viewBox="0 0 1120 680" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+          ${roomsSvg}
           ${pinsSvg}
         </svg>
       </div>
+      <div id="empPopover" class="hidden" style="position:absolute; top:16px; right:16px; width:260px; background:var(--white); border:1px solid var(--slate-200); border-radius:10px; padding:14px; box-shadow:0 10px 25px rgba(15,23,42,0.15); z-index:20;"></div>
     </div>
   `;
 
@@ -312,11 +383,36 @@ window.zoomOffice = (delta) => { state.zoom = Math.max(0.7, Math.min(2.0, state.
 window.focusRoom = (x, y, z) => { state.panX = x; state.panY = y; state.zoom = z; renderView(); };
 window.goView = (v) => navigateTo(v);
 
+window.openEmployeeCard = async (employeeId) => {
+  const pop = document.getElementById("empPopover");
+  if (!pop) return window.openEmployeeDrawer(employeeId);
+  const cid = state.activeCompanyId === "global" ? (state.companies[0]?.id || "comp_zeus") : state.activeCompanyId;
+  const detail = await api(`/api/employees/${employeeId}/detail?company_id=${cid}`);
+  const e = detail.employee;
+  pop.classList.remove("hidden");
+  pop.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:start;">
+      <div>
+        <div style="font-weight:700; font-size:15px;">${escapeHtml(e.name)}</div>
+        <div class="kpi-sub">${escapeHtml(e.role)}</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="document.getElementById('empPopover').classList.add('hidden')">X</button>
+    </div>
+    <div style="margin:8px 0;">${statusBadge(e.status)} <span class="kpi-sub">${escapeHtml(e.department)}</span></div>
+    <p class="kpi-sub">${escapeHtml(e.personality)}</p>
+    <div style="display:flex; gap:6px; margin-top:12px;">
+      <button class="btn btn-primary btn-sm" onclick="window.openEmployeeDrawer('${e.id}', 'chat')">Chat</button>
+      <button class="btn btn-secondary btn-sm" onclick="window.openEmployeeDrawer('${e.id}', 'assign')">Assign</button>
+      <button class="btn btn-secondary btn-sm" onclick="window.openEmployeeDrawer('${e.id}', 'work')">Work</button>
+    </div>
+  `;
+};
+
 /* ==================== EMPLOYEE INTERACTION DRAWER ==================== */
-window.openEmployeeDrawer = async (employeeId) => {
+window.openEmployeeDrawer = async (employeeId, tab = "chat") => {
   state.drawerEmployeeId = employeeId;
-  state.drawerTab = "chat";
-  document.querySelectorAll("#drawerTabs .dtab").forEach((b) => b.classList.toggle("active", b.dataset.dtab === "chat"));
+  state.drawerTab = tab;
+  document.querySelectorAll("#drawerTabs .dtab").forEach((b) => b.classList.toggle("active", b.dataset.dtab === tab));
   document.getElementById("employeeDrawer").classList.remove("hidden");
   await renderDrawerBody();
   if (window.lucide) window.lucide.createIcons();
