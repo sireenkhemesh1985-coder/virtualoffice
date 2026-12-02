@@ -124,6 +124,7 @@ with st.sidebar:
         [
             "Virtual Office",
             "CEO Office",
+            "Global Markets",
             "Meetings",
             "Mission Control",
             "Approval Center",
@@ -347,6 +348,41 @@ elif nav == "CEO Office":
 
         weak = [p for p in portfolio if "Tier 3" in p["tier"] or "Tier 4" in p["tier"]]
         st.subheader("Weak & Prospective Markets — Strategies to Implement")
+        st.dataframe(weak, use_container_width=True)
+
+elif nav == "Global Markets":
+    st.header("Global Marketing, Finding New Customers & Weak-Market Recovery")
+    portfolio = get_zeus_market_portfolio()
+    if portfolio:
+        import plotly.graph_objects as go
+
+        tier_colors = {
+            "Tier 1 (Stronghold)": "#3b82f6",
+            "Tier 2 (Mid-Market)": "#14b8a6",
+            "Tier 2 (Remediation)": "#f59e0b",
+            "Tier 3 (Weak Market)": "#ef4444",
+            "Tier 4 (Prospective)": "#a855f7",
+        }
+        fig = go.Figure()
+        for tier, color in tier_colors.items():
+            pts = [p for p in portfolio if p["tier"] == tier]
+            if pts:
+                fig.add_trace(go.Scattergeo(name=tier, lat=[p["lat"] for p in pts], lon=[p["lon"] for p in pts], text=[f"{p['country']}: ${p['revenue_usd']:,.2f} — {p['strategy']}" for p in pts], marker=dict(size=12 if "Tier 3" in tier else 10, color=color)))
+        fig.update_geos(projection_type="orthographic", projection_rotation=dict(lon=35, lat=28), showcountries=True)
+        fig.update_layout(height=460, margin=dict(t=10, b=10, l=10, r=10))
+        st.plotly_chart(fig, use_container_width=True)
+
+    c1, c2 = st.columns(2)
+    with c1:
+        st.subheader("Finding New Customers (AI Lead Gen)")
+        target_mkt = st.selectbox("Target Region", ["Algeria (32 IVF Clinics)", "UAE (3-Device Pull-Through)", "Azerbaijan (Hardware Upsell)", "United Kingdom (UKCA + KOLs)"])
+        if st.button("Run AI Customer Discovery (Emma)") and has_perm(role, "missions:create"):
+            cid_t = "comp_zeus" if active_cid == "global" else active_cid
+            res = run_async(execute_employee_assignment(repo, cid_t, "emp_emma", f"Customer Discovery: {target_mkt}", f"Discover and score new B2B customers/distributors in {target_mkt}."))
+            st.success(res.get("deliverable_json", {}).get("summary", "Completed"))
+    with c2:
+        st.subheader("Solving Weak Markets (Recovery Playbook)")
+        weak = [p for p in portfolio if "Tier 3" in p["tier"] or "Tier 4" in p["tier"]]
         st.dataframe(weak, use_container_width=True)
 
 elif nav == "Meetings":

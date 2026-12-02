@@ -142,7 +142,7 @@ async function renderView() {
     const approvals = await api(approvalUrl);
     document.getElementById("approvalCountPill").textContent = approvals.length;
 
-    if (isGlobal && !["dashboard", "virtual-office", "team", "integrations", "approvals", "analytics"].includes(state.activeView)) {
+    if (isGlobal && !["dashboard", "global-markets", "virtual-office", "team", "integrations", "approvals", "analytics"].includes(state.activeView)) {
       container.innerHTML = `<div class="card"><span class="badge badge-warn">Workspace Required</span> Select a specific company workspace (e.g., <strong>ZEUS Bioscience</strong>) to manage isolated Knowledge Base, Meetings, Missions, Campaigns, or CRM records.</div>`;
       return;
     }
@@ -150,6 +150,7 @@ async function renderView() {
     switch (state.activeView) {
       case "virtual-office": await renderVirtualOffice(container); break;
       case "dashboard": await renderDashboard(container); break;
+      case "global-markets": await renderGlobalMarkets(container); break;
       case "team": await renderTeam(container); break;
       case "meetings": await renderMeetings(container); break;
       case "mission-control": await renderMissionControl(container); break;
@@ -757,6 +758,123 @@ function mountMarketGlobe(portfolio) {
     { responsive: true, displayModeBar: true }
   );
 }
+
+async function renderGlobalMarkets(el) {
+  const data = await api("/api/dashboard/global");
+  const portfolio = data.market_portfolio || [];
+  const weak = portfolio.filter((p) => p.tier.includes("Tier 3") || p.tier.includes("Tier 4"));
+  const cid = state.activeCompanyId === "global" ? (state.companies[0]?.id || "comp_zeus") : state.activeCompanyId;
+
+  const ownerToId = (ownerStr) => {
+    const s = ownerStr.toLowerCase();
+    if (s.includes("charlotte")) return "emp_charlotte";
+    if (s.includes("adrian")) return "emp_adrian";
+    if (s.includes("daniel")) return "emp_daniel";
+    if (s.includes("emma")) return "emp_emma";
+    if (s.includes("isabella")) return "emp_isabella";
+    if (s.includes("noah")) return "emp_noah";
+    return "emp_ethan";
+  };
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Global Marketing — 3D Market Intelligence Globe (21 Countries / Regions)</span>
+        <span class="badge badge-danger">${weak.length} Weak / Prospective Markets</span>
+      </div>
+      <div id="zeusGlobe" style="width:100%; height:480px;"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Finding New Customers (AI Lead Gen &amp; Expansion)</span></div>
+        <form id="findCustForm" class="form-grid">
+          <div class="form-row"><label>Target Market / Segment</label>
+            <select id="custRegion">
+              <option value="Algeria (32 licensed IVF clinics, ~14,000 cycles)">Algeria — 32 IVF Clinics (~14,000 cycles)</option>
+              <option value="UAE (Reconcile 3 devices &amp; target GCC IVF clinics)">UAE — GCC IVF Clinics &amp; 3-Device Pull-Through</option>
+              <option value="Azerbaijan (20 consumable invoices — ZPS 26 hardware upsell)">Azerbaijan — Consumable-to-Hardware Upsell</option>
+              <option value="United Kingdom (UKCA/MHRA &amp; Embryology KOLs)">United Kingdom — UKCA/MHRA &amp; KOLs</option>
+              <option value="Saudi Arabia (AMS 2027 remediation &amp; new clinics)">Saudi Arabia — KSA Remediation &amp; Clinics</option>
+              <option value="Bulgaria &amp; Slovakia (EU MDR 0% tariff clinics)">Bulgaria &amp; Slovakia — EU MDR Clinics</option>
+            </select>
+          </div>
+          <div class="form-row"><label>Discovery Focus</label>
+            <input id="custFocus" value="Identify qualified IVF clinics &amp; distributors, score Fit + Intent, and stage outreach (Approval-Gated)." />
+          </div>
+          <div><button type="submit" class="btn btn-primary">Run AI Customer Discovery (Emma)</button></div>
+        </form>
+        <div id="custResult" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Weak-Market Recovery Summary</span></div>
+        <p class="kpi-sub" style="margin-bottom:10px;">Deploy AI specialists directly to stalled or low-penetration regions. External actions are gated in Approval Center.</p>
+        <ul style="padding-left:18px; font-size:13px; display:flex; flex-direction:column; gap:6px;">
+          <li><strong>Consumable-to-Hardware Upsell:</strong> Azerbaijan (`$1,769`, 20 consumable invoices) &rarr; ZPS 26 bundle.</li>
+          <li><strong>Regulatory Unlock First:</strong> UK (`$1,440`) &rarr; UKCA/MHRA check before KOL outreach.</li>
+          <li><strong>Prepayment &amp; Freight Break-Even (`BE_qty`):</strong> Syria, Nigeria, Philippines &rarr; >8% logistics cap.</li>
+          <li><strong>Prospective Tender Entry:</strong> Algeria (`$0` ERP, 32 clinics) &rarr; French/English tender dossier.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Solving Weak Markets — Actionable Recovery Playbook</span></div>
+      <table>
+        <thead><tr><th>Country</th><th>Tier</th><th>ERP Revenue</th><th>Invoices</th><th>Recovery Strategy</th><th>AI Owner(s)</th><th>Action</th></tr></thead>
+        <tbody>
+          ${weak.map((w) => `
+            <tr>
+              <td><strong>${escapeHtml(w.country)}</strong></td>
+              <td>${w.tier.includes("Tier 3") ? '<span class="badge badge-danger">Weak Market</span>' : '<span class="badge badge-warn">Prospective</span>'}</td>
+              <td>$${Number(w.revenue_usd).toLocaleString()}</td>
+              <td>${w.invoices}</td>
+              <td>${escapeHtml(w.strategy)}</td>
+              <td><code>${escapeHtml(w.owner)}</code></td>
+              <td><button class="btn btn-primary btn-sm" onclick="window.deployRecovery('${ownerToId(w.owner)}','${escapeHtml(w.country)}','${escapeHtml(w.strategy)}')">Deploy AI Task</button></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+  mountMarketGlobe(portfolio);
+
+  document.getElementById("findCustForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector("button");
+    btn.disabled = true; btn.textContent = "Running Discovery...";
+    try {
+      const region = document.getElementById("custRegion").value;
+      const focus = document.getElementById("custFocus").value;
+      const res = await api("/api/employees/emp_emma/assign", {
+        method: "POST",
+        body: JSON.stringify({
+          company_id: cid,
+          title: `Customer Discovery: ${region.split("—")[0].trim()}`,
+          instruction: `Find new customers and distributors in ${region}. ${focus}`,
+        }),
+      });
+      document.getElementById("custResult").innerHTML = `<div class="chat-bubble chat-emp"><strong>Emma (${escapeHtml(res.status)}):</strong> ${escapeHtml(res.deliverable_json?.summary || "")}</div>`;
+    } finally {
+      btn.disabled = false; btn.textContent = "Run AI Customer Discovery (Emma)";
+    }
+  });
+}
+
+window.deployRecovery = async (empId, country, strategy) => {
+  const cid = state.activeCompanyId === "global" ? (state.companies[0]?.id || "comp_zeus") : state.activeCompanyId;
+  const res = await api(`/api/employees/${empId}/assign`, {
+    method: "POST",
+    body: JSON.stringify({
+      company_id: cid,
+      title: `Weak-Market Recovery: ${country}`,
+      instruction: `Execute weak-market recovery strategy for ${country}: ${strategy}`,
+    }),
+  });
+  alert(`Recovery task assigned (${res.status}): ${res.deliverable_json?.summary || res.title}`);
+};
 
 async function renderDashboard(el) {
   const isGlobal = state.activeCompanyId === "global";
