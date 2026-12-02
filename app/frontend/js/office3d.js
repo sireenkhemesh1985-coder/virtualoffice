@@ -178,9 +178,19 @@ export function mount3DOffice(canvas, labelLayer, employees, statusColors, onSel
   wallScreen.position.set(0.5, 1.7, -10.55);
   scene.add(wallScreen);
 
-  // 15 Articulated 3D Employee Avatars + Clickable Raycast Targets
+  // 15 Sculpted Corporate 3D Employee Avatars (suit, collar, tie, hair, eyes, ears) + Clickable Raycast Targets
   const clickableMeshes = [];
   const labelEntries = [];
+  const FEMALE_IDS = new Set(["emp_alex", "emp_victoria", "emp_emma", "emp_sophia", "emp_olivia", "emp_mia", "emp_isabella", "emp_charlotte"]);
+  const HAIR_COLORS = [0x1e293b, 0x92400e, 0xd97706, 0x451a03, 0x334155, 0xb45309, 0x7c2d12];
+  const TIE_COLORS = [0xfca5a5, 0x93c5fd, 0x86efac, 0xfde047, 0xc4b5fd, 0x67e8f9];
+
+  const tagClickable = (mesh, empId) => {
+    mesh.castShadow = true;
+    mesh.userData = { employeeId: empId };
+    clickableMeshes.push(mesh);
+    return mesh;
+  };
 
   employees.forEach((emp, idx) => {
     const [gx, gz] = EMPLOYEE_3D_POS[emp.id] || [-8 + (idx % 5) * 4, 2 + Math.floor(idx / 5) * 3];
@@ -190,25 +200,68 @@ export function mount3DOffice(canvas, labelLayer, employees, statusColors, onSel
     group.position.set(gx, 0, gz + 0.65);
 
     const colHex = parseInt((emp.avatar_color || "#1d4ed8").replace("#", ""), 16);
-    const torso = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.24, 0.3, 0.85, 16),
-      new THREE.MeshStandardMaterial({ color: colHex, roughness: 0.5 })
-    );
-    torso.position.y = 0.75;
-    torso.castShadow = true;
-    torso.userData = { employeeId: emp.id };
-    group.add(torso);
-    clickableMeshes.push(torso);
+    const suitMat = new THREE.MeshStandardMaterial({ color: colHex, roughness: 0.65, metalness: 0.05 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde0c6, roughness: 0.7 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: HAIR_COLORS[idx % HAIR_COLORS.length], roughness: 0.75 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+    const tieMat = new THREE.MeshStandardMaterial({ color: TIE_COLORS[idx % TIE_COLORS.length], roughness: 0.5 });
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 });
 
-    const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.22, 16, 16),
-      new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.5 })
-    );
-    head.position.y = 1.38;
-    head.castShadow = true;
-    head.userData = { employeeId: emp.id };
+    // Suit Jacket Torso & Rounded Shoulders/Arms
+    const torso = tagClickable(new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.34, 0.78, 20), suitMat), emp.id);
+    torso.position.y = 0.66;
+    group.add(torso);
+
+    [-0.29, 0.29].forEach((ax) => {
+      const arm = tagClickable(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.56, 12), suitMat), emp.id);
+      arm.position.set(ax, 0.64, 0.02);
+      group.add(arm);
+    });
+
+    // White Shirt V-Collar & Tie (facing -Z toward desk / rotated to face camera cleanly)
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.14, 16), shirtMat);
+    collar.position.set(0, 1.03, 0.03);
+    group.add(collar);
+
+    const tie = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.34, 12), tieMat);
+    tie.rotation.x = Math.PI;
+    tie.position.set(0, 0.84, 0.26);
+    group.add(tie);
+
+    // Head, Ears & Eyes
+    const head = tagClickable(new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 24), skinMat), emp.id);
+    head.position.y = 1.34;
     group.add(head);
-    clickableMeshes.push(head);
+
+    [-0.25, 0.25].forEach((ex) => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 12), skinMat);
+      ear.position.set(ex, 1.33, 0);
+      group.add(ear);
+    });
+
+    [-0.085, 0.085].forEach((ex) => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), eyeMat);
+      eye.position.set(ex, 1.36, 0.235);
+      group.add(eye);
+    });
+
+    // Sculpted Hair Cap + Female Back Hair
+    const hairTop = tagClickable(new THREE.Mesh(new THREE.SphereGeometry(0.275, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat), emp.id);
+    hairTop.position.set(0, 1.37, -0.02);
+    hairTop.rotation.x = -0.22;
+    group.add(hairTop);
+
+    const bangs = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), hairMat);
+    bangs.scale.set(1.35, 0.55, 0.9);
+    bangs.position.set(0.05, 1.54, 0.12);
+    group.add(bangs);
+
+    if (FEMALE_IDS.has(emp.id)) {
+      const backHair = tagClickable(new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), hairMat), emp.id);
+      backHair.scale.set(1.1, 1.35, 0.8);
+      backHair.position.set(0, 1.24, -0.15);
+      group.add(backHair);
+    }
 
     scene.add(group);
 

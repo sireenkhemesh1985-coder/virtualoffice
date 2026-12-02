@@ -181,16 +181,27 @@ if nav == "Virtual Office":
           scene.add(new THREE.GridHelper(28,28,0xcbd5e1,0xcbd5e1));
           const posMap = {{emp_alex:[-9.5,-6.5],emp_morgan:[-5.5,-6.5],emp_daniel:[-10.5,0.2],emp_victoria:[-6,0.2],emp_adrian:[-10.5,3.6],emp_emma:[-6,3.6],emp_sophia:[5.8,0.2],emp_olivia:[10.3,0.2],emp_mia:[5.8,3.6],emp_lucas:[10.3,3.6],emp_james:[-9.5,7.6],emp_charlotte:[-5.2,7.6],emp_isabella:[4.2,7.6],emp_noah:[8,7.6],emp_ethan:[11.6,7.6]}};
           const items = [];
+          const hairs = [0x1e293b, 0x92400e, 0xd97706, 0x451a03, 0x334155, 0xb45309];
+          const ties = [0xfca5a5, 0x93c5fd, 0x86efac, 0xfde047, 0xc4b5fd];
+          const fem = new Set(['emp_alex','emp_victoria','emp_emma','emp_sophia','emp_olivia','emp_mia','emp_isabella','emp_charlotte']);
           emps.forEach((e,i)=>{{
             const [gx,gz] = posMap[e.id] || [-8+(i%5)*4, 2+Math.floor(i/5)*3];
             const d = new THREE.Mesh(new THREE.BoxGeometry(2.1,0.1,1.05), new THREE.MeshStandardMaterial({{color:0xd6b088}}));
             d.position.set(gx,0.75,gz); d.castShadow=true; scene.add(d);
             const m = new THREE.Mesh(new THREE.BoxGeometry(1.15,0.58,0.06), new THREE.MeshStandardMaterial({{color:0x0f172a,emissive:0x1e3a8a,emissiveIntensity:0.5}}));
             m.position.set(gx,1.12,gz-0.2); scene.add(m);
-            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.3,0.85,16), new THREE.MeshStandardMaterial({{color:parseInt(e.color.replace('#',''),16)}}));
-            body.position.set(gx,0.75,gz+0.65); scene.add(body);
-            const head = new THREE.Mesh(new THREE.SphereGeometry(0.22,16,16), new THREE.MeshStandardMaterial({{color:0xfde68a}}));
-            head.position.set(gx,1.38,gz+0.65); scene.add(head);
+            const g = new THREE.Group(); g.position.set(gx,0,gz+0.65);
+            const suitM = new THREE.MeshStandardMaterial({{color:parseInt(e.color.replace('#',''),16),roughness:0.65}});
+            const skinM = new THREE.MeshStandardMaterial({{color:0xfde0c6,roughness:0.7}});
+            const hairM = new THREE.MeshStandardMaterial({{color:hairs[i%hairs.length],roughness:0.75}});
+            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.34,0.78,20), suitM); body.position.y=0.66; g.add(body);
+            const colr = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.19,0.14,16), new THREE.MeshStandardMaterial({{color:0xf8fafc}})); colr.position.set(0,1.03,0.03); g.add(colr);
+            const tie = new THREE.Mesh(new THREE.ConeGeometry(0.065,0.34,12), new THREE.MeshStandardMaterial({{color:ties[i%ties.length]}})); tie.rotation.x=Math.PI; tie.position.set(0,0.84,0.26); g.add(tie);
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.26,20,20), skinM); head.position.y=1.34; g.add(head);
+            [-0.085,0.085].forEach(ex=>{{ const eye=new THREE.Mesh(new THREE.SphereGeometry(0.028,8,8), new THREE.MeshStandardMaterial({{color:0x0f172a}})); eye.position.set(ex,1.36,0.235); g.add(eye); }});
+            const hcap = new THREE.Mesh(new THREE.SphereGeometry(0.275,18,14,0,Math.PI*2,0,Math.PI*0.55), hairM); hcap.position.set(0,1.37,-0.02); hcap.rotation.x=-0.22; g.add(hcap);
+            if(fem.has(e.id)){{ const bh=new THREE.Mesh(new THREE.SphereGeometry(0.22,14,14), hairM); bh.scale.set(1.1,1.35,0.8); bh.position.set(0,1.24,-0.15); g.add(bh); }}
+            scene.add(g);
             const tag = document.createElement('div');
             tag.style.cssText = 'position:absolute;transform:translate(-50%,-100%);background:rgba(15,23,42,0.9);color:#fff;padding:2px 8px;border-radius:999px;font:600 11px sans-serif;border:1px solid #64748b;white-space:nowrap;';
             tag.textContent = e.name;
