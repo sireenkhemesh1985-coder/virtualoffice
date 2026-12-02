@@ -192,7 +192,8 @@ def ensure_zeus_workspace(db_path: Path | None = None) -> bool:
 
 MARKET_COORDS_AND_STRATEGIES: dict[str, dict[str, Any]] = {
     "Turkey": {"lat": 39.0, "lon": 35.2, "tier": "Tier 1 (Stronghold)", "strategy": "Defend 29-account base; cross-sell Mismatch Blocker & BioPSafe.", "owner": "Sireen & Adrian"},
-    "Jordan-Iraq": {"lat": 32.0, "lon": 38.5, "tier": "Tier 1 (Stronghold)", "strategy": "Protect Sirius Pharm exclusivity while enforcing JFDA / KIMADIA sovereign separation.", "owner": "Adrian & Charlotte"},
+    "Jordan-Iraq": {"lat": 32.0, "lon": 38.5, "tier": "Tier 1 (Stronghold)", "strategy": "Shared Sirius Pharm exclusivity ($175,840.02 JO/IQ); maintain high volume while enforcing JFDA / KIMADIA sovereign separation.", "owner": "Adrian & Charlotte"},
+    "Iraq": {"lat": 33.3, "lon": 44.4, "tier": "Tier 1 (Stronghold)", "strategy": "High-performing market via shared Jordan/Iraq distributor Sirius Pharm ($175,840.02 JO/IQ combined); enforce KIMADIA regulatory separation.", "owner": "Adrian & Charlotte"},
     "South Korea": {"lat": 36.5, "lon": 127.8, "tier": "Tier 2 (Mid-Market)", "strategy": "Expand 1-Year Lyophilized Powder recurring pull-through.", "owner": "Adrian & James"},
     "Qatar": {"lat": 25.3, "lon": 51.2, "tier": "Tier 2 (Mid-Market)", "strategy": "Maintain ITL 50% center penetration (4/8 clinics) via annual kit quotas.", "owner": "Adrian"},
     "Saudi Arabia": {"lat": 24.0, "lon": 45.0, "tier": "Tier 2 (Remediation)", "strategy": "Execute AMS 2027 contract remediation addendum & SFDA MDNR compliance.", "owner": "Adrian & Charlotte"},
@@ -202,13 +203,13 @@ MARKET_COORDS_AND_STRATEGIES: dict[str, dict[str, Any]] = {
     "Oman": {"lat": 21.5, "lon": 56.0, "tier": "Tier 2 (Mid-Market)", "strategy": "Bundle ZPS 26 + 1-Year Lyophilized Powder for GCC hospital tenders.", "owner": "Adrian"},
     "Belgium": {"lat": 50.8, "lon": 4.5, "tier": "Tier 2 (Mid-Market)", "strategy": "Use EU reference site for Benelux clinical embryology workshops.", "owner": "Sophia & Olivia"},
     "Albania": {"lat": 41.1, "lon": 20.1, "tier": "Tier 2 (Mid-Market)", "strategy": "Sustained consumable replenishment across 8-invoice clinic relationship.", "owner": "James & Emma"},
+    "UAE": {"lat": 24.4, "lon": 54.4, "tier": "Tier 2 (Mid-Market)", "strategy": "CEO confirmed 3 devices + consumables (ERP shows $110 direct Fakih IVF/Mikrogen); reconcile intermediary ERP attribution & drive recurring kit pull-through.", "owner": "James, Adrian & Ethan"},
     "Syria": {"lat": 35.0, "lon": 38.5, "tier": "Tier 3 (Weak Market)", "strategy": "Strict prepayment + BE_qty freight threshold (>8% cap) via regional hub.", "owner": "Adrian & Charlotte"},
     "Nigeria": {"lat": 9.1, "lon": 8.7, "tier": "Tier 3 (Weak Market)", "strategy": "Appoint vetted West Africa sub-distributor with cold-chain/BE_qty minimums.", "owner": "Adrian & Emma"},
     "Slovakia": {"lat": 48.7, "lon": 19.7, "tier": "Tier 3 (Weak Market)", "strategy": "Activate EU MDR Class IIa direct outreach to Bratislava/Kosice IVF clinics.", "owner": "Noah & Mia"},
     "Azerbaijan": {"lat": 40.1, "lon": 47.5, "tier": "Tier 3 (Weak Market)", "strategy": "20 consumable invoices with stalled CapEx -> pitch ZPS 26 hardware upsell bundle.", "owner": "Adrian & Emma"},
     "United Kingdom": {"lat": 54.0, "lon": -2.0, "tier": "Tier 3 (Weak Market)", "strategy": "Complete UKCA/MHRA regulatory check then run LinkedIn KOL & embryology outreach.", "owner": "Charlotte & Ethan"},
     "Philippines": {"lat": 12.8, "lon": 121.8, "tier": "Tier 3 (Weak Market)", "strategy": "Digital-first YouTube/LinkedIn clinical onboarding + SEA distributor RFP.", "owner": "Isabella & Adrian"},
-    "UAE": {"lat": 24.4, "lon": 54.4, "tier": "Tier 3 (Weak Market)", "strategy": "High-ARPU GCC gap ($110 ERP) -> launch LinkedIn ABM pilot & appoint exclusive UAE partner.", "owner": "Ethan & Adrian"},
     "Kazakhstan": {"lat": 48.0, "lon": 67.0, "tier": "Tier 3 (Weak Market)", "strategy": "CIS regional distributor qualification bundled with Azerbaijan outreach.", "owner": "Daniel & Adrian"},
     "Algeria": {"lat": 28.0, "lon": 2.6, "tier": "Tier 4 (Prospective)", "strategy": "Target 32 licensed IVF clinics (~14,000 cycles) with French/English tender dossier.", "owner": "Daniel, Adrian & Charlotte"},
 }

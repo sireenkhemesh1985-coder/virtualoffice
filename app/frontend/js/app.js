@@ -679,7 +679,7 @@ function renderMarketGlobeHtml(portfolio) {
         <span class="card-title">Global Market Intelligence — 3D Interactive Globe (20 Markets)</span>
         <span class="badge badge-danger">${weak.length} Weak / Prospective Markets Highlighted</span>
       </div>
-      <div id="zeusGlobe" style="width:100%; height:440px;"></div>
+      <div id="zeusGlobe" style="width:100%; height:500px;"></div>
     </div>
     <div class="card">
       <div class="card-header"><span class="card-title">Weak &amp; Prospective Markets — Recovery &amp; Growth Strategies</span></div>
@@ -742,7 +742,7 @@ function mountMarketGlobe(portfolio) {
       margin: { t: 10, b: 10, l: 10, r: 10 },
       paper_bgcolor: "rgba(0,0,0,0)",
       geo: {
-        projection: { type: "orthographic", rotation: { lon: 35, lat: 28 } },
+        projection: { type: "orthographic", rotation: { lon: 35, lat: 28 }, scale: 0.9 },
         showland: true,
         landcolor: "#e2e8f0",
         showocean: true,
