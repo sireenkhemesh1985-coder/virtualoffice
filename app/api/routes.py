@@ -592,3 +592,30 @@ async def post_office_collaborate(
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
+
+class CountryDiscoverRequest(BaseModel):
+    company_id: str
+    country: str
+    target_types: list[str] = ["IVF Distributors", "IVF Clinics & Fertility Centers"]
+    custom_query: str = ""
+    allow_live_web: bool = True
+
+
+@router.post("/markets/discover")
+async def post_markets_discover(
+    body: CountryDiscoverRequest, actor=Depends(require_permission("missions:create"))
+) -> dict[str, Any]:
+    from app.services.country_discovery import run_country_ivf_discovery
+
+    try:
+        return await run_country_ivf_discovery(
+            repo,
+            body.company_id,
+            body.country,
+            body.target_types,
+            body.custom_query,
+            allow_live_web=body.allow_live_web,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+

@@ -20,6 +20,7 @@ from app.db.repository import Repository
 from app.db.zeus_loader import ensure_zeus_workspace, get_zeus_market_portfolio, get_zeus_sales_analytics
 from app.integrations.adapters import get_all_integration_statuses
 from app.orchestrator.engine import OrchestratorEngine
+from app.services.country_discovery import TARGET_CATEGORY_OPTIONS, run_country_ivf_discovery
 
 st.set_page_config(
     page_title="MARKETING HQ — Virtual AI Marketing Office",
@@ -659,7 +660,7 @@ elif nav == "Global Markets":
 
     c1, c2 = st.columns(2)
     with c1:
-        st.subheader("Finding New Customers (AI Lead Gen)")
+        st.subheader("Finding New Customers (IVF Clinics & Distributors)")
         extra_global = [
             "Germany", "France", "Italy", "Spain", "Poland", "Netherlands", "Switzerland", "Austria",
             "Egypt", "Morocco", "Tunisia", "Lebanon", "Bahrain", "Kenya", "South Africa",
@@ -670,15 +671,47 @@ elif nav == "Global Markets":
         default_c_idx = all_countries.index("Algeria") if "Algeria" in all_countries else 0
         target_mkt = st.selectbox("Target Country / Region (All Countries)", all_countries, index=default_c_idx)
         custom_mkt = st.text_input("Or Enter Any Custom Country / City", "")
+        target_cats = st.multiselect(
+            "Target Segments (IVF Ecosystem)",
+            TARGET_CATEGORY_OPTIONS,
+            default=TARGET_CATEGORY_OPTIONS[:2],
+        )
+        kw_filter = st.text_input("Optional Keyword / City (e.g., Algiers, ICSI, vitrification)", "")
         final_target = custom_mkt.strip() or target_mkt
-        if st.button("Run AI Customer Discovery (Emma)") and has_perm(role, "missions:create"):
+        if st.button("Search Country & Dispatch AI Employees") and has_perm(role, "missions:create"):
             cid_t = "comp_zeus" if active_cid == "global" else active_cid
-            res = run_async(execute_employee_assignment(repo, cid_t, "emp_emma", f"Customer Discovery: {final_target}", f"Discover and score new B2B customers/distributors in {final_target}."))
-            st.success(res.get("deliverable_json", {}).get("summary", "Completed"))
+            with st.spinner(f"Emma, Daniel, Adrian, Charlotte & Olivia are researching {final_target}..."):
+                discovery = run_async(
+                    run_country_ivf_discovery(
+                        repo,
+                        cid_t,
+                        final_target,
+                        target_types=target_cats or TARGET_CATEGORY_OPTIONS[:2],
+                        custom_query=kw_filter,
+                    )
+                )
+            st.session_state["last_country_discovery"] = discovery
+            st.success(discovery["executive_summary"])
     with c2:
         st.subheader("Solving Weak Markets (Recovery Playbook)")
         weak = [p for p in portfolio if "Tier 3" in p["tier"] or "Tier 4" in p["tier"]]
         st.dataframe(weak, use_container_width=True)
+
+    disc = st.session_state.get("last_country_discovery")
+    if disc:
+        st.divider()
+        st.subheader(f"Country Discovery Results — {disc['country']}")
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Live Directory Hits", disc["live_hits_count"])
+        m2.metric("New Leads Saved to CRM", disc["saved_leads_count"])
+        m3.metric("Approval Pack Queued", "Pending CEO" if disc.get("approval_request") else "None")
+        st.info(f"**Regulatory Pathway:** {disc['regulatory_pathway']}  \n**Market Context:** {disc['market_context']}")
+
+        st.markdown("**Discovered IVF Clinics, Distributors & Target Accounts**")
+        st.dataframe(disc["discovered_accounts"], use_container_width=True)
+
+        st.markdown("**AI Employee Team Work Log (Executed by Employees)**")
+        st.dataframe(disc["employee_work_log"], use_container_width=True)
 
 elif nav == "Meetings":
     st.header("Virtual Conference Room")

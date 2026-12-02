@@ -147,3 +147,25 @@ def test_marketing_hq_15_employees_chat_assignment_and_meeting(client: TestClien
     mtg = mtg_res.json()
     assert len(mtg["transcript_json"]) == 4
     assert len(mtg["action_items_json"]) >= 1
+
+
+def test_country_ivf_discovery_and_employee_workflow(client) -> None:
+    res = client.post(
+        "/api/markets/discover",
+        json={
+            "company_id": "comp_zeus",
+            "country": "Morocco",
+            "target_types": ["IVF Distributors", "IVF Clinics & Fertility Centers"],
+            "custom_query": "Casablanca",
+            "allow_live_web": False,
+        },
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert data["country"] == "Morocco"
+    assert data["saved_leads_count"] >= 2
+    assert len(data["discovered_accounts"]) >= 2
+    assert len(data["employee_work_log"]) == 5
+    assert {w["name"] for w in data["employee_work_log"]} == {"Emma", "Daniel", "Adrian", "Charlotte", "Olivia"}
+    assert data["approval_request"]["status"] == "pending"
+    assert "DMP" in data["regulatory_pathway"]
