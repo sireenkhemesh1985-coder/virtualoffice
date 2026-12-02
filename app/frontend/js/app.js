@@ -546,7 +546,7 @@ async function renderMeetings(el) {
     <div class="card">
       <div class="card-header"><span class="card-title">Virtual Conference Room — Convene AI Employees</span></div>
       <form id="meetingForm" class="form-grid">
-        <div class="form-row"><label>Meeting Title</label><input id="mtgTitle" required placeholder="e.g., Q1 Algeria & DACH Expansion Review" /></div>
+        <div class="form-row"><label>Meeting Title</label><input id="mtgTitle" value="ZEUS 20-Market &amp; Weak-Market Recovery Sync" placeholder="e.g., Q1 Algeria &amp; Weak-Market Expansion Review" /></div>
         <div class="form-row"><label>Meeting Type</label>
           <select id="mtgType">
             <option value="Strategic Planning">Strategic Planning</option>
@@ -557,7 +557,7 @@ async function renderMeetings(el) {
             <option value="Executive Decision Review">Executive Decision Review</option>
           </select>
         </div>
-        <div class="form-row"><label>Agenda</label><textarea id="mtgAgenda" required placeholder="Topics, constraints, and decisions required..."></textarea></div>
+        <div class="form-row"><label>Agenda</label><textarea id="mtgAgenda" placeholder="Topics, constraints, and decisions required...">Review 20-market ERP baseline ($936,545.60), weak-market recovery (UAE, UK, Azerbaijan, Kazakhstan), social media audit fixes, and EU MDR Class IIa gates.</textarea></div>
         <div class="form-row"><label>Select Participants</label>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             ${employees.map((e, i) => `
@@ -585,19 +585,30 @@ async function renderMeetings(el) {
   document.getElementById("meetingForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const parts = Array.from(document.querySelectorAll('input[name="mtgPart"]:checked')).map((c) => c.value);
+    if (!parts.length) {
+      alert("Please select at least one AI employee participant.");
+      return;
+    }
+    const titleVal = document.getElementById("mtgTitle").value.trim() || "Executive Marketing Sync";
+    const agendaVal = document.getElementById("mtgAgenda").value.trim() || "Review active campaigns, weak markets, and compliance gates.";
     const btn = e.target.querySelector("button");
     btn.disabled = true; btn.textContent = "Meeting in Progress...";
-    await api("/api/meetings", {
-      method: "POST",
-      body: JSON.stringify({
-        company_id: state.activeCompanyId,
-        title: document.getElementById("mtgTitle").value,
-        meeting_type: document.getElementById("mtgType").value,
-        agenda: document.getElementById("mtgAgenda").value,
-        participant_ids: parts,
-      }),
-    });
-    await renderView();
+    try {
+      await api("/api/meetings", {
+        method: "POST",
+        body: JSON.stringify({
+          company_id: state.activeCompanyId,
+          title: titleVal,
+          meeting_type: document.getElementById("mtgType").value,
+          agenda: agendaVal,
+          participant_ids: parts,
+        }),
+      });
+      await renderView();
+    } catch (err) {
+      alert("Meeting error: " + err.message);
+      btn.disabled = false; btn.textContent = "Start AI Conference Session";
+    }
   });
 }
 
