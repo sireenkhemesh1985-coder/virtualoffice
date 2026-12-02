@@ -114,33 +114,85 @@ def make_frame(t: float) -> np.ndarray:
             if t > 0.4 + i * 0.2:
                 draw_neon_tab(draw, 145 + i * 202, 430 + y_off, 186, 42, pl, active=(i == 0))
 
-    # SCENE 2 (3.5 - 8.5s): 3D Virtual Office + 15 AI Employees
+    # SCENE 2 (3.5 - 8.5s): True 3D Architectural Virtual Office + 15 AI Employees
     elif t < 8.5:
         lt = t - 3.5
         x1, y1, x2, y2 = draw_app_shell(draw, "Virtual Office", "Privacy-Safe Demo Mode")
-        # 3D perspective stage
         draw.rounded_rectangle([x1, y1, x2, y2], radius=12, fill=(11, 18, 32), outline=(56, 189, 248), width=2)
-        cx, cy = (x1 + x2) // 2 - 20, (y1 + y2) // 2 + 25
-        angle = lt * 0.22
-        sw, sh = int(380 * math.cos(angle * 0.3)), 175
-        draw.polygon([(cx, cy - sh), (cx + sw, cy), (cx, cy + sh), (cx - sw, cy)], fill=(22, 34, 56), outline=(56, 189, 248), width=2)
 
-        roles = [
-            ("CMO", -130, -85, (29, 78, 216)), ("Project Mgr", -30, -100, (2, 132, 199)),
-            ("Market Intel", -220, -10, (13, 148, 136)), ("Competitor", -120, 10, (13, 148, 136)),
-            ("Biz Dev", -210, 80, (3, 105, 161)), ("Lead Gen", -105, 95, (37, 99, 235)),
-            ("Creative Dir", 115, -55, (124, 58, 237)), ("Content", 215, -40, (109, 40, 217)),
-            ("Copywriter", 115, 25, (139, 92, 246)), ("Designer", 215, 40, (147, 51, 234)),
-            ("Social Media", 100, 105, (219, 39, 119)), ("SEO & GEO", 200, 115, (5, 150, 105)),
-            ("Paid Ads", 285, 85, (217, 119, 6)), ("Data Analyst", -20, 130, (79, 70, 229)),
-            ("Compliance QA", 55, 145, (185, 28, 28)),
+        # True 3D perspective projection matching office3d.js
+        cx, cy = (x1 + x2) // 2 - (120 if lt > 2.4 else 0), (y1 + y2) // 2 + 40
+        yaw = -0.55 + lt * 0.16
+        pitch = 0.56
+        cy_cos, cy_sin = math.cos(yaw), math.sin(yaw)
+        cp_cos, cp_sin = math.cos(pitch), math.sin(pitch)
+
+        def proj(x: float, y: float, z: float) -> tuple[int, int, float]:
+            # Rotate around Y (yaw), then X (pitch)
+            rx = x * cy_cos - z * cy_sin
+            rz = x * cy_sin + z * cy_cos
+            ry = y * cp_cos - rz * cp_sin
+            rz2 = y * cp_sin + rz * cp_cos + 28.0
+            scale = 760.0 / max(8.0, rz2)
+            return int(cx + rx * scale), int(cy - ry * scale), rz2
+
+        def draw_box3d(bx: float, by: float, bz: float, bw: float, bh: float, bd: float, top_c, side_c, out_c=None) -> None:
+            hx, hz = bw / 2, bd / 2
+            pts_b = [proj(bx - hx, by, bz - hz), proj(bx + hx, by, bz - hz), proj(bx + hx, by, bz + hz), proj(bx - hx, by, bz + hz)]
+            pts_t = [proj(bx - hx, by + bh, bz - hz), proj(bx + hx, by + bh, bz - hz), proj(bx + hx, by + bh, bz + hz), proj(bx - hx, by + bh, bz + hz)]
+            for i in range(4):
+                ni = (i + 1) % 4
+                draw.polygon([(pts_b[i][0], pts_b[i][1]), (pts_b[ni][0], pts_b[ni][1]), (pts_t[ni][0], pts_t[ni][1]), (pts_t[i][0], pts_t[i][1])], fill=side_c, outline=out_c)
+            draw.polygon([(p[0], p[1]) for p in pts_t], fill=top_c, outline=out_c)
+
+        # 3D Main Floor Slab & Grid
+        draw_box3d(0, -0.35, 0, 24, 0.35, 19, (30, 41, 59), (15, 23, 42), (51, 65, 85))
+        for gx in range(-12, 13, 3):
+            p1, p2 = proj(gx, 0.02, -9.5), proj(gx, 0.02, 9.5)
+            draw.line([(p1[0], p1[1]), (p2[0], p2[1])], fill=(45, 60, 88), width=1)
+        for gz in range(-9, 10, 3):
+            p1, p2 = proj(-12, 0.02, gz), proj(12, 0.02, gz)
+            draw.line([(p1[0], p1[1]), (p2[0], p2[1])], fill=(45, 60, 88), width=1)
+
+        # Colored 3D Department Floor Zones & Glass Partitions
+        draw_box3d(-6.5, 0.03, -5.8, 9.5, 0.05, 5.4, (30, 58, 138), (23, 37, 84))   # Exec
+        draw_box3d(0.5, 0.03, -5.8, 3.6, 0.05, 5.4, (51, 65, 85), (30, 41, 59))     # Conference
+        draw_box3d(6.8, 0.03, -5.8, 8.2, 0.05, 5.4, (30, 64, 175), (23, 37, 84))    # Mission Control
+        draw_box3d(-6.2, 0.03, 1.5, 10.5, 0.05, 6.4, (17, 94, 89), (19, 78, 74))    # Intel & Growth
+        draw_box3d(6.2, 0.03, 1.5, 10.5, 0.05, 6.4, (91, 33, 182), (76, 29, 149))   # Creative
+        draw_box3d(-6.2, 0.03, 6.8, 10.5, 0.05, 3.8, (30, 58, 138), (23, 37, 84))   # Ops & QA
+        draw_box3d(6.2, 0.03, 6.8, 10.5, 0.05, 3.8, (157, 23, 77), (131, 24, 67))   # Digital Mktg
+
+        # 3D Back Perimeter Wall & Conference Screen
+        draw_box3d(0, 0, -9.2, 24, 2.2, 0.25, (71, 85, 105), (51, 65, 85), (100, 116, 139))
+        draw_box3d(0.5, 1.0, -8.9, 2.6, 1.1, 0.1, (56, 189, 248), (29, 78, 216), (125, 211, 252))
+        draw_box3d(0.5, 0.05, -5.8, 2.4, 0.72, 1.6, (226, 232, 240), (148, 163, 184), (248, 250, 252))
+
+        roles_3d = [
+            ("CMO", -8.2, -5.8, (29, 78, 216)), ("Project Mgr", -4.5, -5.8, (2, 132, 199)),
+            ("Market Intel", -9.0, 0.2, (13, 148, 136)), ("Competitor", -4.8, 0.2, (13, 148, 136)),
+            ("Biz Dev", -9.0, 3.2, (3, 105, 161)), ("Lead Gen", -4.8, 3.2, (37, 99, 235)),
+            ("Creative Dir", 4.6, 0.2, (124, 58, 237)), ("Content", 8.8, 0.2, (109, 40, 217)),
+            ("Copywriter", 4.6, 3.2, (139, 92, 246)), ("Designer", 8.8, 3.2, (147, 51, 234)),
+            ("Data Analyst", -8.2, 6.8, (79, 70, 229)), ("Compliance QA", -4.2, 6.8, (185, 28, 28)),
+            ("Social Media", 3.6, 6.8, (219, 39, 119)), ("SEO & GEO", 7.0, 6.8, (5, 150, 105)),
+            ("Paid Ads", 10.2, 6.8, (217, 119, 6)),
         ]
-        for idx, (rname, dx, dy, col) in enumerate(roles):
-            px, py = cx + dx, cy + dy
-            draw.ellipse([px - 11, py - 11, px + 11, py + 11], fill=col, outline=(248, 250, 252), width=2)
-            draw.ellipse([px + 6, py - 13, px + 13, py - 6], fill=(34, 197, 94))
-            draw.rounded_rectangle([px - 44, py + 13, px + 44, py + 31], radius=5, fill=(15, 23, 42), outline=(71, 85, 105), width=1)
-            draw_centered(draw, py + 14, rname, F_XS, (248, 250, 252), px - 44, 88)
+        # Depth-sort 3D desks + characters back-to-front
+        sorted_roles = sorted(roles_3d, key=lambda r: proj(r[1], 0, r[2])[2], reverse=True)
+        for rname, rx, rz, col in sorted_roles:
+            # 3D Oak Desk + Glowing Monitor
+            draw_box3d(rx, 0.65, rz, 1.9, 0.1, 0.95, (214, 176, 136), (176, 137, 104), (140, 98, 57))
+            draw_box3d(rx, 0.78, rz - 0.2, 1.0, 0.5, 0.08, (56, 189, 248), (30, 58, 138), (125, 211, 252))
+            # 3D Articulated Employee Torso + Head
+            draw_box3d(rx, 0.05, rz + 0.65, 0.55, 0.85, 0.45, col, col, (248, 250, 252))
+            hx, hy, _ = proj(rx, 1.18, rz + 0.65)
+            draw.ellipse([hx - 7, hy - 7, hx + 7, hy + 7], fill=(253, 230, 138), outline=(15, 23, 42))
+            # Floating 3D Nameplate Pill
+            lx, ly, _ = proj(rx, 1.65, rz + 0.65)
+            draw.rounded_rectangle([lx - 42, ly - 18, lx + 42, ly], radius=9, fill=(15, 23, 42), outline=(56, 189, 248), width=1)
+            draw.ellipse([lx - 37, ly - 12, lx - 30, ly - 5], fill=(34, 197, 94))
+            draw.text((lx - 26, ly - 16), rname[:11], font=F_XS, fill=(248, 250, 252))
 
         # Slide-over Employee Drawer appearing at lt > 2.2s
         if lt > 2.2:
