@@ -88,7 +88,10 @@ with st.sidebar:
     active_cid = st.selectbox("Active Workspace", workspace_options, index=default_idx, format_func=_fmt_ws)
 
     if active_cid != "global" and comp_map[active_cid].get("is_medtech"):
-        st.warning("MedTech Governance Active (MDR/IVDR)")
+        st.markdown(
+            '<div style="background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.55);color:#fef3c7;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:500;margin:6px 0 10px 0;">⚠️ MedTech Governance Active (MDR/IVDR)</div>',
+            unsafe_allow_html=True,
+        )
 
     nav = st.radio(
         "Navigation",
@@ -125,6 +128,8 @@ st.markdown(
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     html, body, [class*="css"] {{ font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; }}
     .stApp {{ background-color: {_main_bg} !important; color: {_main_fg} !important; }}
+    header[data-testid="stHeader"] {{ background-color: {_main_bg} !important; color: {_main_fg} !important; }}
+    header[data-testid="stHeader"] * {{ color: {_main_fg} !important; }}
     [data-testid="stMain"] h1,
     [data-testid="stMain"] h2,
     [data-testid="stMain"] h3,
@@ -144,6 +149,24 @@ st.markdown(
         border-color: {_card_bd} !important;
     }}
     [data-testid="stMain"] [data-baseweb="select"] svg {{ fill: {_main_fg} !important; }}
+    [data-testid="stMain"] [data-testid="stExpander"] details,
+    [data-testid="stMain"] [data-testid="stExpander"] summary {{
+        background-color: {_card_bg} !important;
+        color: {_main_fg} !important;
+        border-color: {_card_bd} !important;
+    }}
+    [data-testid="stBottom"],
+    [data-testid="stBottom"] > div,
+    [data-testid="stChatInput"],
+    [data-testid="stChatInput"] > div {{
+        background-color: {_main_bg} !important;
+        color: {_main_fg} !important;
+    }}
+    [data-testid="stChatInput"] textarea {{
+        background-color: {_card_bg} !important;
+        color: {_main_fg} !important;
+        border: 1px solid {_card_bd} !important;
+    }}
     [data-baseweb="popover"] [data-baseweb="menu"],
     [data-baseweb="popover"] ul[role="listbox"],
     [data-baseweb="popover"] ul[role="listbox"] li {{
@@ -155,56 +178,53 @@ st.markdown(
         border-color: {_card_bd};
         border-radius: 10px;
     }}
-    [data-testid="stSidebar"] {{ background: #0f172a !important; border-right: 1px solid #1e293b; }}
-    [data-testid="stSidebar"] * {{ color: #e2e8f0; }}
-    [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 {{ color: #ffffff !important; }}
-    [data-testid="stSidebar"] [data-baseweb="select"] > div,
-    [data-testid="stSidebar"] [data-baseweb="select"] > div > div,
-    [data-testid="stSidebar"] [data-baseweb="select"] span,
-    [data-testid="stSidebar"] [data-baseweb="select"] input {{
+    section[data-testid="stSidebar"] {{ background: #0f172a !important; border-right: 1px solid #1e293b; }}
+    section[data-testid="stSidebar"] * {{ color: #e2e8f0; }}
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3 {{ color: #ffffff !important; }}
+    section[data-testid="stSidebar"] [data-baseweb="select"],
+    section[data-testid="stSidebar"] [data-baseweb="select"] > div,
+    section[data-testid="stSidebar"] [data-baseweb="select"] > div > div,
+    section[data-testid="stSidebar"] [data-baseweb="select"] div,
+    section[data-testid="stSidebar"] [data-baseweb="select"] span,
+    section[data-testid="stSidebar"] [data-baseweb="select"] input {{
         background-color: #1e293b !important;
         color: #f8fafc !important;
         border-color: #334155 !important;
     }}
-    [data-testid="stSidebar"] [data-baseweb="select"] svg {{ fill: #f8fafc !important; }}
-    [data-testid="stSidebar"] [data-testid="stAlert"] {{
-        background-color: rgba(245, 158, 11, 0.18) !important;
-        border: 1px solid rgba(245, 158, 11, 0.5) !important;
-    }}
-    [data-testid="stSidebar"] [data-testid="stAlert"] * {{
-        color: #fef3c7 !important;
-    }}
-    [data-testid="stSidebar"] code, [data-testid="stSidebar"] pre {{
+    section[data-testid="stSidebar"] [data-baseweb="select"] svg {{ fill: #f8fafc !important; }}
+    section[data-testid="stSidebar"] code, section[data-testid="stSidebar"] pre {{
         background-color: #0b1220 !important; color: #93c5fd !important; border: 1px solid #1e293b !important;
     }}
-    [data-testid="stSidebar"] [data-testid="stRadio"],
-    [data-testid="stSidebar"] [data-testid="stRadio"] > div,
-    [data-testid="stSidebar"] div[role="radiogroup"] {{
+    section[data-testid="stSidebar"] [data-testid="stRadio"],
+    section[data-testid="stSidebar"] [data-testid="stRadio"] > div,
+    section[data-testid="stSidebar"] div[role="radiogroup"],
+    section[data-testid="stSidebar"] div[role="radiogroup"] > div {{
         width: 100% !important;
-        min-width: 100% !important;
+        max-width: 100% !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: stretch !important;
     }}
-    [data-testid="stSidebar"] div[role="radiogroup"] > label {{
+    section[data-testid="stSidebar"] div[role="radiogroup"] label {{
         width: 100% !important;
-        min-width: 100% !important;
+        max-width: 100% !important;
         height: 44px !important;
         min-height: 44px !important;
         max-height: 44px !important;
         box-sizing: border-box !important;
         display: flex !important;
         align-items: center !important;
-        flex: 0 0 44px !important;
-        background: linear-gradient(180deg, #162238 0%, #0f172a 100%);
-        border: 1px solid rgba(56, 189, 248, 0.25);
-        border-radius: 8px;
+        background: linear-gradient(180deg, #162238 0%, #0f172a 100%) !important;
+        border: 1px solid rgba(56, 189, 248, 0.25) !important;
+        border-radius: 8px !important;
         padding: 0 12px !important;
-        margin-bottom: 6px !important;
-        box-shadow: 0 3px 0 #050a14, 0 0 8px rgba(56, 189, 248, 0.15);
+        margin: 0 0 6px 0 !important;
+        box-shadow: 0 3px 0 #050a14, 0 0 8px rgba(56, 189, 248, 0.15) !important;
         transition: all 0.15s ease;
     }}
-    [data-testid="stSidebar"] div[role="radiogroup"] > label > div:last-child {{
+    section[data-testid="stSidebar"] div[role="radiogroup"] label > div:last-child {{
         flex: 1 1 auto !important;
         white-space: nowrap !important;
         overflow: hidden !important;
@@ -554,9 +574,10 @@ elif nav == "CEO Office":
             height=460,
             margin=dict(t=10, b=10, l=10, r=10),
             paper_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#f1f5f9" if dark_mode else "#0f172a"),
+            font=dict(color=_main_fg),
+            legend=dict(font=dict(color=_main_fg)),
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, use_container_width=True, theme=None)
 
         weak = [p for p in portfolio if "Tier 3" in p["tier"] or "Tier 4" in p["tier"]]
         st.subheader("Weak & Prospective Markets — Strategies to Implement")
@@ -595,9 +616,10 @@ elif nav == "Global Markets":
             height=460,
             margin=dict(t=10, b=10, l=10, r=10),
             paper_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#f1f5f9" if dark_mode else "#0f172a"),
+            font=dict(color=_main_fg),
+            legend=dict(font=dict(color=_main_fg)),
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, use_container_width=True, theme=None)
 
     c1, c2 = st.columns(2)
     with c1:
