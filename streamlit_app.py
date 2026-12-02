@@ -36,6 +36,10 @@ st.markdown(
         box-shadow: 0 3px 0 #050a14, 0 0 8px rgba(56, 189, 248, 0.15);
         transition: all 0.15s ease;
     }
+    [data-testid="stSidebar"] div[role="radiogroup"] label,
+    [data-testid="stSidebar"] div[role="radiogroup"] label * {
+        color: #f8fafc !important;
+    }
     [data-testid="stSidebar"] div[role="radiogroup"] label:hover {
         border-color: #38bdf8;
         box-shadow: 0 4px 0 #050a14, 0 0 14px rgba(56, 189, 248, 0.45);
