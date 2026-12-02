@@ -1,0 +1,18 @@
+# Secrets & local environment
+.env
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime SQLite database
+data/*.db
+data/*.db-journal
+
+# Large local media files (exceeds GitHub 100MB limit)
+DVD_082931_0.mpg
+*.mpg
+*.mp4

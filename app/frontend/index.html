@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MARKETING HQ — Virtual AI Marketing Office</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <i data-lucide="building-2" class="brand-icon"></i>
+        <div>
+          <div class="brand-title">MARKETING HQ</div>
+          <div class="brand-sub">Virtual AI Agency</div>
+        </div>
+      </div>
+
+      <div class="workspace-selector">
+        <label for="companySelect">Active Workspace</label>
+        <select id="companySelect"></select>
+        <div id="medtechBadge" class="badge badge-warn hidden">MedTech Governance Active</div>
+      </div>
+
+      <nav class="nav-menu" id="navMenu">
+        <button class="nav-item active" data-view="virtual-office"><i data-lucide="building-2"></i>Virtual Office</button>
+        <button class="nav-item" data-view="dashboard"><i data-lucide="layout-dashboard"></i>CEO Office</button>
+        <button class="nav-item" data-view="team"><i data-lucide="users"></i>AI Employees (15)</button>
+        <button class="nav-item" data-view="meetings"><i data-lucide="video"></i>Meetings</button>
+        <button class="nav-item" data-view="mission-control"><i data-lucide="cpu"></i>Mission Control</button>
+        <button class="nav-item" data-view="approvals"><i data-lucide="check-square"></i>Approval Center <span id="approvalCountPill" class="pill">0</span></button>
+        <button class="nav-item" data-view="campaigns"><i data-lucide="megaphone"></i>Campaigns &amp; Studio</button>
+        <button class="nav-item" data-view="crm"><i data-lucide="briefcase"></i>CRM &amp; Leads</button>
+        <button class="nav-item" data-view="knowledge"><i data-lucide="book-open"></i>Knowledge Base</button>
+        <button class="nav-item" data-view="integrations"><i data-lucide="plug"></i>Integrations</button>
+        <button class="nav-item" data-view="analytics"><i data-lucide="bar-chart-3"></i>Analytics &amp; Audit</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="role-box">
+          <label for="roleSelect">CEO / RBAC Role</label>
+          <select id="roleSelect">
+            <option value="admin">Sireen (CEO / admin)</option>
+            <option value="marketing_director">marketing_director</option>
+            <option value="analyst">analyst (read + run)</option>
+            <option value="viewer">viewer (read-only)</option>
+          </select>
+        </div>
+        <div id="execModeBadge" class="mode-indicator">Mode: checking...</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <header class="topbar">
+        <h1 id="viewTitle">Virtual Office</h1>
+        <div class="topbar-actions">
+          <button id="themeToggleBtn" class="btn btn-secondary"><i data-lucide="moon"></i>Theme</button>
+          <button id="refreshBtn" class="btn btn-secondary"><i data-lucide="refresh-cw"></i>Refresh</button>
+        </div>
+      </header>
+
+      <section id="viewContainer" class="view-container"></section>
+    </main>
+  </div>
+
+  <!-- Interactive Employee Slide-Over Drawer -->
+  <div id="employeeDrawer" class="drawer hidden">
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawerEmpName">Employee</h2>
+          <div id="drawerEmpMeta" class="kpi-sub"></div>
+        </div>
+        <button id="closeDrawerBtn" class="btn btn-secondary btn-sm"><i data-lucide="x"></i>Close</button>
+      </div>
+      <div class="drawer-tabs" id="drawerTabs">
+        <button class="dtab active" data-dtab="chat">Direct Chat</button>
+        <button class="dtab" data-dtab="assign">Assign Task</button>
+        <button class="dtab" data-dtab="work">Deliverables</button>
+        <button class="dtab" data-dtab="profile">Profile &amp; Settings</button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
