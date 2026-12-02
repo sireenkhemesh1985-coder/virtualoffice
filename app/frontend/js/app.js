@@ -294,14 +294,27 @@ async function renderVirtualOffice(el) {
     wallBox(14.5, 15.2, 16.5, 16.2, 0.8, "#fca5a5", "#f87171", "#ef4444"),
     wallBox(17.2, 14.5, 18.2, 16.5, 0.8, "#fca5a5", "#f87171", "#ef4444"),
 
-    // Room Labels
-    `<text x="${iso(4.5, 1.6)[0]}" y="${iso(4.5, 1.6)[1]}" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="700">CEO &amp; EXEC SUITE</text>`,
-    `<g class="room-click" onclick="window.goView('meetings')"><text x="${iso(11.3, 1.6)[0]}" y="${iso(11.3, 1.6)[1]}" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">CONFERENCE ROOM</text></g>`,
-    `<g class="room-click" onclick="window.goView('mission-control')"><text x="${iso(17.3, 1.7)[0]}" y="${iso(17.3, 1.7)[1]}" text-anchor="middle" fill="#1d4ed8" font-size="10" font-weight="700">MISSION CONTROL</text></g>`,
-    `<text x="${iso(5.2, 7.3)[0]}" y="${iso(5.2, 7.3)[1]}" text-anchor="middle" fill="#0f766e" font-size="10" font-weight="700">INTELLIGENCE &amp; BIZ DEV</text>`,
-    `<text x="${iso(14.8, 7.3)[0]}" y="${iso(14.8, 7.3)[1]}" text-anchor="middle" fill="#6d28d9" font-size="10" font-weight="700">CREATIVE &amp; DESIGN STUDIO</text>`,
-    `<g class="room-click" onclick="window.goView('knowledge')"><text x="${iso(5.6, 13.8)[0]}" y="${iso(5.6, 13.8)[1]}" text-anchor="middle" fill="#1e40af" font-size="10" font-weight="700">ANALYTICS, COMPLIANCE &amp; KB</text></g>`,
-    `<text x="${iso(15.2, 13.8)[0]}" y="${iso(15.2, 13.8)[1]}" text-anchor="middle" fill="#991b1b" font-size="10" font-weight="700">DIGITAL MKTG &amp; LOUNGE</text>`,
+    // Room Labels (unobstructed pill badges)
+    (() => {
+      const lbl = (gx, gy, text, bg, fg, clickView = null) => {
+        const [lx, ly] = iso(gx, gy, 0.05);
+        const w = text.length * 6.2 + 14;
+        const inner = `
+          <rect x="${lx - w / 2}" y="${ly - 10}" width="${w}" height="18" rx="4" fill="${bg}" opacity="0.94" stroke="#cbd5e1" stroke-width="0.8"/>
+          <text x="${lx}" y="${ly + 2}" text-anchor="middle" fill="${fg}" font-size="9" font-weight="700" font-family="sans-serif">${text}</text>
+        `;
+        return clickView ? `<g class="room-click" onclick="window.goView('${clickView}')">${inner}</g>` : inner;
+      };
+      return (
+        lbl(4.5, 1.5, "EXECUTIVE MANAGEMENT", "#ffffff", "#1e293b") +
+        lbl(11.3, 1.5, "CONFERENCE ROOM", "#ffffff", "#0f172a", "meetings") +
+        lbl(17.3, 1.5, "MISSION CONTROL", "#1d4ed8", "#ffffff", "mission-control") +
+        lbl(4.8, 7.1, "INTELLIGENCE & GROWTH", "#ffffff", "#0f766e") +
+        lbl(14.8, 7.1, "CREATIVE & COMMUNICATIONS", "#ffffff", "#6d28d9") +
+        lbl(5.2, 13.6, "OPERATIONS & QUALITY (KB)", "#ffffff", "#1e40af", "knowledge") +
+        lbl(15.2, 13.6, "DIGITAL MARKETING & LOUNGE", "#ffffff", "#991b1b")
+      );
+    })(),
   ].join("");
 
   // Exact isometric grid coordinates for all 15 AI employees
@@ -350,16 +363,58 @@ async function renderVirtualOffice(el) {
     `;
   }).join("");
 
+  const deptOrder = [
+    "Executive Management",
+    "Intelligence & Growth",
+    "Creative & Communications",
+    "Digital Marketing",
+    "Operations & Quality",
+  ];
+  const byDept = {};
+  for (const e of employees) {
+    (byDept[e.department] = byDept[e.department] || []).push(e);
+  }
+  const deptDirectoryHtml = deptOrder
+    .filter((d) => byDept[d]?.length)
+    .map((d) => `
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">${escapeHtml(d)}</span>
+          <span class="badge badge-neutral">${byDept[d].length} AI Employee(s)</span>
+        </div>
+        <div class="grid-2">
+          ${byDept[d].map((e) => `
+            <div class="desk-item">
+              <div class="desk-header">
+                <div>
+                  <span class="desk-name">${escapeHtml(e.name)}</span>
+                  <div class="kpi-sub"><strong>${escapeHtml(e.role)}</strong></div>
+                </div>
+                ${statusBadge(e.status)}
+              </div>
+              <p style="font-size:12.5px; color:var(--navy-800); margin-top:4px;">${escapeHtml(e.system_instructions)}</p>
+              <div style="display:flex; gap:6px; margin-top:8px;">
+                <button class="btn btn-primary btn-sm" onclick="window.openEmployeeDrawer('${e.id}', 'chat')">Chat</button>
+                <button class="btn btn-secondary btn-sm" onclick="window.openEmployeeDrawer('${e.id}', 'assign')">Assign Task</button>
+                <button class="btn btn-secondary btn-sm" onclick="window.openEmployeeDrawer('${e.id}', 'work')">Deliverables</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `).join("");
+
   el.innerHTML = toolbar + `
     <div class="iso-viewport" id="isoViewport">
       <div class="iso-stage" id="isoStage" style="transform: translate(${state.panX}px, ${state.panY}px) scale(${state.zoom});">
-        <svg class="iso-svg" viewBox="0 0 1120 680" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <svg class="iso-svg" viewBox="40 40 1040 620" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
           ${roomsSvg}
           ${pinsSvg}
         </svg>
       </div>
       <div id="empPopover" class="hidden" style="position:absolute; top:16px; right:16px; width:260px; background:var(--white); border:1px solid var(--slate-200); border-radius:10px; padding:14px; box-shadow:0 10px 25px rgba(15,23,42,0.15); z-index:20;"></div>
     </div>
+    ${deptDirectoryHtml}
   `;
 
   // Enable drag-to-pan on viewport

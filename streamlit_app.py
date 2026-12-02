@@ -151,6 +151,14 @@ if nav == "Virtual Office":
             use_container_width=True,
         )
 
+    st.subheader("Departments & AI Employee Responsibilities")
+    for dept in ["Executive Management", "Intelligence & Growth", "Creative & Communications", "Digital Marketing", "Operations & Quality"]:
+        members = [e for e in employees if e["department"] == dept]
+        if members:
+            with st.expander(f"{dept} ({len(members)} AI Employees)", expanded=True):
+                for m in members:
+                    st.markdown(f"**{m['name']} — {m['role']}** (`{m['status']}`): {m['system_instructions']}")
+
     st.subheader("Employee Desk Interaction")
     target_cid = "comp_zeus" if active_cid == "global" else active_cid
     emp_names = {e["id"]: f"{e['name']} — {e['role']} ({e['department']})" for e in employees}
