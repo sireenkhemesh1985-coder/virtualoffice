@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import importlib
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -21,13 +22,14 @@ from app.db.zeus_loader import ensure_zeus_workspace, get_zeus_market_portfolio,
 from app.integrations.adapters import get_all_integration_statuses
 from app.orchestrator.engine import OrchestratorEngine
 from app.services.country_discovery import TARGET_CATEGORY_OPTIONS, run_country_ivf_discovery
-from app.services.social_audit import (
-    RECOMMENDED_CONTENT_QUEUE,
-    ZEUS_SOCIAL_CHANNELS,
-    auto_run_daily_social_check_if_due,
-    get_daily_social_checks,
-    run_social_media_audit,
-)
+import app.services.social_audit as _social_audit_mod
+
+importlib.reload(_social_audit_mod)
+RECOMMENDED_CONTENT_QUEUE = _social_audit_mod.RECOMMENDED_CONTENT_QUEUE
+ZEUS_SOCIAL_CHANNELS = _social_audit_mod.ZEUS_SOCIAL_CHANNELS
+auto_run_daily_social_check_if_due = _social_audit_mod.auto_run_daily_social_check_if_due
+get_daily_social_checks = _social_audit_mod.get_daily_social_checks
+run_social_media_audit = _social_audit_mod.run_social_media_audit
 
 st.set_page_config(
     page_title="MARKETING HQ — Virtual AI Marketing Office",
