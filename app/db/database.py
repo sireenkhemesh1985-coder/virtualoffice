@@ -42,13 +42,10 @@ def db_session(db_path: Path | None = None) -> Iterator[sqlite3.Connection]:
 
 
 def init_db(db_path: Path | None = None) -> None:
-    """Apply relational schema and seed initial isolated company workspaces if empty."""
+    """Apply relational schema."""
     ddl = SCHEMA_PATH.read_text(encoding="utf-8")
     with db_session(db_path) as conn:
         conn.executescript(ddl)
-        count = conn.execute("SELECT COUNT(*) FROM companies").fetchone()[0]
-        if count == 0:
-            _seed_initial_workspaces(conn)
 
 
 def _seed_initial_workspaces(conn: sqlite3.Connection) -> None:
