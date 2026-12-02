@@ -811,10 +811,10 @@ async function renderGlobalMarkets(el) {
         <div class="card-header"><span class="card-title">Weak-Market Recovery Summary</span></div>
         <p class="kpi-sub" style="margin-bottom:10px;">Deploy AI specialists directly to stalled or low-penetration regions. External actions are gated in Approval Center.</p>
         <ul style="padding-left:18px; font-size:13px; display:flex; flex-direction:column; gap:6px;">
-          <li><strong>Consumable-to-Hardware Upsell:</strong> Azerbaijan (`$1,769`, 20 consumable invoices) &rarr; ZPS 26 bundle.</li>
-          <li><strong>Regulatory Unlock First:</strong> UK (`$1,440`) &rarr; UKCA/MHRA check before KOL outreach.</li>
-          <li><strong>Prepayment &amp; Freight Break-Even (`BE_qty`):</strong> Syria, Nigeria, Philippines &rarr; >8% logistics cap.</li>
-          <li><strong>Prospective Tender Entry:</strong> Algeria (`$0` ERP, 32 clinics) &rarr; French/English tender dossier.</li>
+          <li><strong>Consumable-to-Hardware Upsell:</strong> Azerbaijan ($1,769, 20 consumable invoices) &rarr; ZPS 26 bundle.</li>
+          <li><strong>Regulatory Unlock First:</strong> UK ($1,440) &rarr; UKCA/MHRA check before KOL outreach.</li>
+          <li><strong>Prepayment &amp; Freight Break-Even (<code>BE_qty</code>):</strong> Syria, Nigeria, Philippines &rarr; &gt;8% logistics cap.</li>
+          <li><strong>Prospective Tender Entry:</strong> Algeria ($0 ERP, 32 clinics) &rarr; French/English tender dossier.</li>
         </ul>
       </div>
     </div>
