@@ -13,7 +13,7 @@ OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 W, H = 1280, 720
 FPS = 24
-DURATION = 24.0
+DURATION = 28.0
 
 
 def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -279,15 +279,63 @@ def make_frame(t: float) -> np.ndarray:
         draw_neon_tab(draw, x1 + 240, y1 + 400, 120, 44, "Reject", active=False)
         draw_cursor(draw, x1 + 110, y1 + 420)
 
-    # SCENE 5 (16.5 - 20.5s): Knowledge Base, Integrations & Global Intelligence
+    # SCENE 5 (16.5 - 20.5s): Global Marketing, Finding New Customers & Solving Weak Markets
     elif t < 20.5:
         lt = t - 16.5
+        x1, y1, x2, y2 = draw_app_shell(draw, "CEO Office", "Global Growth & Recovery")
+        # Left: 3D Global Marketing Globe
+        draw.rounded_rectangle([x1, y1, x1 + 430, y2 - 20], radius=12, fill=(11, 18, 32), outline=(56, 189, 248), width=2)
+        draw.text((x1 + 20, y1 + 18), "Global Marketing Intelligence", font=F_MD, fill=(248, 250, 252))
+        gcx, gcy, r = x1 + 215, y1 + 275, 135
+        draw.ellipse([gcx - r, gcy - r, gcx + r, gcy + r], outline=(56, 189, 248), width=2, fill=(15, 23, 42))
+        phase = lt * 1.1
+        for offset in (-0.6, -0.2, 0.2, 0.6):
+            rx = max(6, int(abs(math.cos(phase + offset)) * r))
+            draw.ellipse([gcx - rx, gcy - r, gcx + rx, gcy + r], outline=(30, 64, 175), width=2)
+        for lat in (-60, 0, 60):
+            ry = int(math.sqrt(max(0, r * r - lat * lat)))
+            draw.line([(gcx - ry, gcy + lat), (gcx + ry, gcy + lat)], fill=(30, 64, 175), width=2)
+        # Market tier markers (privacy-safe)
+        markers = [(-45, -35, (59, 130, 246), "Stronghold"), (35, -20, (20, 184, 166), "Growth"), (-15, 45, (239, 68, 68), "Weak Market"), (55, 40, (168, 85, 247), "New Market")]
+        for mx, my, mcol, mtxt in markers:
+            draw.ellipse([gcx + mx - 8, gcy + my - 8, gcx + mx + 8, gcy + my + 8], fill=mcol, outline=(255, 255, 255), width=2)
+            draw.text((gcx + mx + 12, gcy + my - 7), mtxt, font=F_XS, fill=(226, 232, 240))
+
+        # Right Top: Finding New Customers
+        rx1 = x1 + 450
+        draw.rounded_rectangle([rx1, y1, x2, y1 + 275], radius=12, fill=(22, 34, 56), outline=(56, 189, 248) if lt > 0.4 else (51, 65, 85), width=2)
+        draw.text((rx1 + 20, y1 + 18), "Finding New Customers (Lead Gen & Expansion)", font=F_MD, fill=(56, 189, 248))
+        cust_pts = [
+            "AI ICP Prospect Discovery & Decision-Maker Mapping",
+            "Fit + Intent Lead Scoring & MQL-to-SQL Routing",
+            "Regional Distributor Qualification & Outreach Drafts",
+        ]
+        for ci, cp in enumerate(cust_pts):
+            draw.rounded_rectangle([rx1 + 20, y1 + 65 + ci * 64, x2 - 20, y1 + 115 + ci * 64], radius=8, fill=(15, 23, 42), outline=(51, 65, 85), width=1)
+            draw.text((rx1 + 34, y1 + 80 + ci * 64), cp, font=F_XS, fill=(248, 250, 252))
+
+        # Right Bottom: Solving Weak Markets
+        ry1 = y1 + 295
+        draw.rounded_rectangle([rx1, ry1, x2, y2 - 20], radius=12, fill=(22, 34, 56), outline=(239, 68, 68) if lt > 1.1 else (51, 65, 85), width=2)
+        draw.text((rx1 + 20, ry1 + 18), "Solving Weak Markets (Recovery Playbook)", font=F_MD, fill=(252, 165, 165))
+        weak_pts = [
+            "Diagnose Low-Penetration & Stalled Regions",
+            "Consumable-to-Hardware Upsell & Bundle Offers",
+            "Localized Compliance + Targeted B2B ABM Pilots",
+        ]
+        for wi, wp in enumerate(weak_pts):
+            draw.rounded_rectangle([rx1 + 20, ry1 + 65 + wi * 64, x2 - 20, ry1 + 115 + wi * 64], radius=8, fill=(15, 23, 42), outline=(51, 65, 85), width=1)
+            draw.text((rx1 + 34, ry1 + 80 + wi * 64), wp, font=F_XS, fill=(248, 250, 252))
+
+    # SCENE 6 (20.5 - 24.5s): Knowledge Base & 11+ Official Integrations
+    elif t < 24.5:
+        lt = t - 20.5
         x1, y1, x2, y2 = draw_app_shell(draw, "Knowledge Base", "Isolated & Connected")
         col_w = (x2 - x1 - 36) // 3
         cards = [
             ("Isolated Knowledge Base", ["Product Documentation", "Pricing & Margin Policy", "Brand Voice Rules", "Regulatory Compliance", "Zero Cross-Company Leak"]),
             ("11+ Official Integrations", ["LinkedIn Marketing API", "Meta Graph & Canva", "GA4 & Search Console", "Google Ads & Apollo.io", "Gmail, Drive, Supabase, n8n"]),
-            ("3D Global Intelligence", ["Interactive 3D Globe", "Stronghold vs Weak Markets", "Recovery Action Plans", "Real ERP Attribution", "Audit Logs & Cost Monitor"]),
+            ("Enterprise Governance", ["Role-Based Access Control", "Scientific & MDR Gates", "API Cost & Token Monitor", "Immutable Audit Logs", "CEO Final Authority"]),
         ]
         for ci, (ctitle, bullets) in enumerate(cards):
             cx1 = x1 + ci * (col_w + 18)
@@ -298,9 +346,9 @@ def make_frame(t: float) -> np.ndarray:
                 draw.rounded_rectangle([cx1 + 16, by, cx1 + col_w - 16, by + 54], radius=8, fill=(15, 23, 42), outline=(51, 65, 85), width=1)
                 draw.text((cx1 + 28, by + 16), b, font=F_XS, fill=(248, 250, 252))
 
-    # SCENE 6 (20.5 - 24.0s): Final CTA
+    # SCENE 7 (24.5 - 28.0s): Final CTA
     else:
-        lt = t - 20.5
+        lt = t - 24.5
         gcx, gcy, r = W // 2, 230, 105
         draw.ellipse([gcx - r, gcy - r, gcx + r, gcy + r], outline=(56, 189, 248), width=3, fill=(15, 23, 42))
         phase = lt * 1.5
