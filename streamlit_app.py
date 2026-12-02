@@ -136,6 +136,7 @@ with st.sidebar:
         format_func=lambda r: "Sireen (CEO / admin)" if r == "admin" else r,
     )
     st.code(f"Mode: {settings.execution_mode} ({settings.llm_provider})")
+    st.caption("Conceived & Directed by Sireen Khemesh")
 
 
 # --- Views ---

@@ -1,0 +1,250 @@
+"""Generate a privacy-safe 24-second full-feature social media promo video (1280x720 MP4) for MARKETING HQ."""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from moviepy import VideoClip
+
+OUT_PATH = Path("assets/marketing_hq_social_promo.mp4")
+OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+W, H = 1280, 720
+FPS = 24
+DURATION = 24.0
+
+
+def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    candidates = [
+        "C:/Windows/Fonts/segoeuib.ttf" if bold else "C:/Windows/Fonts/segoeui.ttf",
+        "C:/Windows/Fonts/arialbd.ttf" if bold else "C:/Windows/Fonts/arial.ttf",
+    ]
+    for path in candidates:
+        if Path(path).exists():
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
+F_XL = load_font(48, bold=True)
+F_LG = load_font(30, bold=True)
+F_MD = load_font(20, bold=False)
+F_SM = load_font(15, bold=True)
+F_XS = load_font(13, bold=False)
+
+
+def ease_out(x: float) -> float:
+    x = max(0.0, min(1.0, x))
+    return 1.0 - (1.0 - x) ** 3
+
+
+def draw_centered(draw: ImageDraw.ImageDraw, y: int, text: str, font, fill, x_start: int = 0, width: int = W) -> None:
+    bbox = draw.textbbox((0, 0), text, font=font)
+    tw = bbox[2] - bbox[0]
+    draw.text((x_start + (width - tw) // 2, y), text, font=font, fill=fill)
+
+
+def draw_neon_tab(draw: ImageDraw.ImageDraw, x: int, y: int, w: int, h: int, text: str, active: bool = False) -> None:
+    bg = (29, 78, 216) if active else (22, 34, 56)
+    border = (56, 189, 248) if active else (45, 65, 95)
+    draw.rounded_rectangle([x, y + 3, x + w, y + h + 3], radius=8, fill=(5, 10, 20))
+    draw.rounded_rectangle([x, y, x + w, y + h], radius=8, fill=bg, outline=border, width=2 if active else 1)
+    draw.text((x + 14, y + (h - 16) // 2 - 1), text, font=F_XS if len(text) > 16 else F_SM, fill=(248, 250, 252))
+
+
+def draw_app_shell(draw: ImageDraw.ImageDraw, active_tab: str, caption: str) -> tuple[int, int, int, int]:
+    """Draw privacy-safe MARKETING HQ app frame with 3D neon sidebar tabs."""
+    # Sidebar
+    draw.rectangle([0, 0, 240, H], fill=(11, 18, 32))
+    draw.line([(240, 0), (240, H)], fill=(30, 41, 59), width=2)
+    draw.text((22, 22), "MARKETING HQ", font=F_MD, fill=(248, 250, 252))
+    draw.text((22, 48), "VIRTUAL AI AGENCY", font=F_XS, fill=(56, 189, 248))
+
+    tabs = [
+        "Virtual Office",
+        "CEO Office",
+        "AI Employees (15)",
+        "Meetings",
+        "Mission Control",
+        "Approval Center",
+        "Campaigns & Studio",
+        "CRM & Leads",
+        "Knowledge Base",
+        "Integrations",
+    ]
+    for i, tname in enumerate(tabs):
+        draw_neon_tab(draw, 16, 84 + i * 48, 208, 38, tname, active=(tname == active_tab))
+
+    # Top bar
+    draw.rectangle([242, 0, W, 62], fill=(15, 23, 42))
+    draw.line([(242, 62), (W, 62)], fill=(30, 41, 59), width=2)
+    draw.text((270, 18), active_tab, font=F_LG, fill=(248, 250, 252))
+    draw.rounded_rectangle([W - 330, 14, W - 24, 48], radius=8, fill=(22, 34, 56), outline=(56, 189, 248), width=1)
+    draw.text((W - 314, 23), caption, font=F_XS, fill=(125, 211, 252))
+
+    return 264, 82, W - 24, H - 24
+
+
+def draw_cursor(draw: ImageDraw.ImageDraw, x: int, y: int) -> None:
+    pts = [(x, y), (x, y + 20), (x + 6, y + 15), (x + 12, y + 24), (x + 15, y + 22), (x + 9, y + 13), (x + 16, y + 12)]
+    draw.polygon(pts, fill=(248, 250, 252), outline=(15, 23, 42))
+
+
+def make_frame(t: float) -> np.ndarray:
+    img = Image.new("RGB", (W, H), (15, 23, 42))
+    draw = ImageDraw.Draw(img)
+
+    # Subtle grid
+    for gx in range(0, W, 64):
+        draw.line([(gx, 0), (gx, H)], fill=(20, 31, 52), width=1)
+    for gy in range(0, H, 64):
+        draw.line([(0, gy), (W, gy)], fill=(20, 31, 52), width=1)
+
+    # SCENE 1 (0 - 3.5s): What MARKETING HQ Does
+    if t < 3.5:
+        p = ease_out(t / 0.9)
+        y_off = int((1 - p) * 26)
+        draw_neon_tab(draw, W // 2 - 140, 140 + y_off, 280, 40, "MARKETING HQ  |  3D AI", active=True)
+        draw_centered(draw, 215 + y_off, "Your Complete AI Marketing Agency", F_XL, (248, 250, 252))
+        draw_centered(draw, 282 + y_off, "Plan • Research • Create • Govern • Launch", F_LG, (56, 189, 248))
+        draw_centered(draw, 345 + y_off, "15 Specialized AI Employees inside an Interactive 3D Workspace", F_MD, (148, 163, 184))
+        pills = ["3D Office", "AI Meetings", "Approval Center", "Knowledge Base", "11+ Integrations"]
+        for i, pl in enumerate(pills):
+            if t > 0.4 + i * 0.2:
+                draw_neon_tab(draw, 145 + i * 202, 430 + y_off, 186, 42, pl, active=(i == 0))
+
+    # SCENE 2 (3.5 - 8.5s): 3D Virtual Office + 15 AI Employees
+    elif t < 8.5:
+        lt = t - 3.5
+        x1, y1, x2, y2 = draw_app_shell(draw, "Virtual Office", "Privacy-Safe Demo Mode")
+        # 3D perspective stage
+        draw.rounded_rectangle([x1, y1, x2, y2], radius=12, fill=(11, 18, 32), outline=(56, 189, 248), width=2)
+        cx, cy = (x1 + x2) // 2 - 20, (y1 + y2) // 2 + 25
+        angle = lt * 0.22
+        sw, sh = int(380 * math.cos(angle * 0.3)), 175
+        draw.polygon([(cx, cy - sh), (cx + sw, cy), (cx, cy + sh), (cx - sw, cy)], fill=(22, 34, 56), outline=(56, 189, 248), width=2)
+
+        roles = [
+            ("CMO", -130, -85, (29, 78, 216)), ("Project Mgr", -30, -100, (2, 132, 199)),
+            ("Market Intel", -220, -10, (13, 148, 136)), ("Competitor", -120, 10, (13, 148, 136)),
+            ("Biz Dev", -210, 80, (3, 105, 161)), ("Lead Gen", -105, 95, (37, 99, 235)),
+            ("Creative Dir", 115, -55, (124, 58, 237)), ("Content", 215, -40, (109, 40, 217)),
+            ("Copywriter", 115, 25, (139, 92, 246)), ("Designer", 215, 40, (147, 51, 234)),
+            ("Social Media", 100, 105, (219, 39, 119)), ("SEO & GEO", 200, 115, (5, 150, 105)),
+            ("Paid Ads", 285, 85, (217, 119, 6)), ("Data Analyst", -20, 130, (79, 70, 229)),
+            ("Compliance QA", 55, 145, (185, 28, 28)),
+        ]
+        for idx, (rname, dx, dy, col) in enumerate(roles):
+            px, py = cx + dx, cy + dy
+            draw.ellipse([px - 11, py - 11, px + 11, py + 11], fill=col, outline=(248, 250, 252), width=2)
+            draw.ellipse([px + 6, py - 13, px + 13, py - 6], fill=(34, 197, 94))
+            draw.rounded_rectangle([px - 44, py + 13, px + 44, py + 31], radius=5, fill=(15, 23, 42), outline=(71, 85, 105), width=1)
+            draw_centered(draw, py + 14, rname, F_XS, (248, 250, 252), px - 44, 88)
+
+        # Slide-over Employee Drawer appearing at lt > 2.2s
+        if lt > 2.2:
+            dp = ease_out((lt - 2.2) / 0.6)
+            dx = int(x2 - 330 * dp)
+            if dx < x2 - 60:
+                draw.rounded_rectangle([dx, y1 + 10, x2 - 10, y2 - 10], radius=10, fill=(15, 23, 42), outline=(56, 189, 248), width=2)
+            if dp > 0.65:
+                draw.text((dx + 18, y1 + 26), "Market Intel Analyst", font=F_SM, fill=(248, 250, 252))
+                draw_neon_tab(draw, dx + 18, y1 + 60, 130, 30, "Direct Chat", active=True)
+                draw_neon_tab(draw, dx + 158, y1 + 60, 130, 30, "Assign Task", active=False)
+                draw.rounded_rectangle([dx + 18, y1 + 110, x2 - 28, y1 + 185], radius=8, fill=(29, 78, 216))
+                draw.text((dx + 28, y1 + 124), "Analyze target region demand", font=F_XS, fill=(255, 255, 255))
+                draw.text((dx + 28, y1 + 144), "& regulatory entry path.", font=F_XS, fill=(255, 255, 255))
+                draw.rounded_rectangle([dx + 18, y1 + 200, x2 - 28, y1 + 310], radius=8, fill=(22, 34, 56), outline=(51, 65, 85), width=1)
+                draw.text((dx + 28, y1 + 214), "Report ready with citations,", font=F_XS, fill=(125, 211, 252))
+                draw.text((dx + 28, y1 + 236), "confidence score & limitations.", font=F_XS, fill=(125, 211, 252))
+        draw_cursor(draw, cx - 200 + int(lt * 70), cy - 10)
+
+    # SCENE 3 (8.5 - 12.5s): Virtual Conference Room (Meetings)
+    elif t < 12.5:
+        lt = t - 8.5
+        x1, y1, x2, y2 = draw_app_shell(draw, "Meetings", "AI Conference Room")
+        draw.rounded_rectangle([x1, y1, x2, y1 + 125], radius=10, fill=(22, 34, 56), outline=(51, 65, 85), width=1)
+        draw.text((x1 + 20, y1 + 18), "Virtual Conference Room — Strategic Planning", font=F_MD, fill=(248, 250, 252))
+        draw.text((x1 + 20, y1 + 50), "Participants: CMO  •  Market Intel  •  Creative Dir  •  Compliance QA", font=F_XS, fill=(148, 163, 184))
+        draw_neon_tab(draw, x1 + 20, y1 + 78, 230, 34, "Session Completed", active=True)
+
+        msgs = [
+            ("Market Intel", "Identified high-growth underserved regions and channel gaps.", (13, 148, 136)),
+            ("Creative Dir", "Prepared modular campaign brief & brand-consistent visuals.", (124, 58, 237)),
+            ("Compliance QA", "Verified citations & gated external publishing for CEO sign-off.", (185, 28, 28)),
+            ("CMO", "Consolidated 90-day roadmap & queued 4 items in Approval Center.", (29, 78, 216)),
+        ]
+        for i, (who, txt, col) in enumerate(msgs):
+            if lt > i * 0.65:
+                my = y1 + 145 + i * 108
+                draw.rounded_rectangle([x1, my, x2, my + 90], radius=10, fill=(15, 23, 42), outline=(56, 189, 248) if i == 3 else (51, 65, 85), width=2 if i == 3 else 1)
+                draw.rounded_rectangle([x1 + 16, my + 16, x1 + 146, my + 42], radius=6, fill=col)
+                draw_centered(draw, my + 21, who, F_XS, (255, 255, 255), x1 + 16, 130)
+                draw.text((x1 + 165, my + 22), txt, font=F_MD, fill=(248, 250, 252))
+
+    # SCENE 4 (12.5 - 16.5s): Approval Center & AI Discussion
+    elif t < 16.5:
+        lt = t - 12.5
+        x1, y1, x2, y2 = draw_app_shell(draw, "Approval Center", "Human-in-the-Loop Gate")
+        draw.rounded_rectangle([x1, y1, x2, y2 - 20], radius=12, fill=(15, 23, 42), outline=(56, 189, 248), width=2)
+        draw.text((x1 + 24, y1 + 22), "Proposed Action: Pilot B2B Campaign & External Post", font=F_LG, fill=(248, 250, 252))
+        draw_neon_tab(draw, x1 + 24, y1 + 68, 210, 32, "REGULATORY REVIEW", active=False)
+        draw_neon_tab(draw, x1 + 248, y1 + 68, 140, 32, "PENDING", active=True)
+
+        # CEO & AI Discussion
+        draw.rounded_rectangle([x1 + 24, y1 + 120, x2 - 24, y1 + 370], radius=10, fill=(22, 34, 56), outline=(51, 65, 85), width=1)
+        draw.text((x1 + 42, y1 + 135), "CEO & AI Discussion Thread", font=F_SM, fill=(56, 189, 248))
+        draw.rounded_rectangle([x1 + 42, y1 + 170, x2 - 180, y1 + 225], radius=8, fill=(29, 78, 216))
+        draw.text((x1 + 58, y1 + 188), "CEO: Provide lower-budget alternatives before launch.", font=F_MD, fill=(255, 255, 255))
+        if lt > 0.9:
+            draw.rounded_rectangle([x1 + 120, y1 + 242, x2 - 42, y1 + 345], radius=8, fill=(15, 23, 42), outline=(56, 189, 248), width=1)
+            draw.text((x1 + 138, y1 + 258), "AI Specialist: 3 tiers ready — Lean Organic ($0-$500/mo),", font=F_MD, fill=(125, 211, 252))
+            draw.text((x1 + 138, y1 + 292), "Micro-Pilot ($1,000/mo), or Standard Pilot ($2,500/mo).", font=F_MD, fill=(125, 211, 252))
+
+        approved = lt > 2.5
+        draw_neon_tab(draw, x1 + 24, y1 + 400, 200, 44, "Approved & Applied" if approved else "Approve & Apply", active=approved)
+        draw_neon_tab(draw, x1 + 240, y1 + 400, 120, 44, "Reject", active=False)
+        draw_cursor(draw, x1 + 110, y1 + 420)
+
+    # SCENE 5 (16.5 - 20.5s): Knowledge Base, Integrations & Global Intelligence
+    elif t < 20.5:
+        lt = t - 16.5
+        x1, y1, x2, y2 = draw_app_shell(draw, "Knowledge Base", "Isolated & Connected")
+        col_w = (x2 - x1 - 36) // 3
+        cards = [
+            ("Isolated Knowledge Base", ["Product Documentation", "Pricing & Margin Policy", "Brand Voice Rules", "Regulatory Compliance", "Zero Cross-Company Leak"]),
+            ("11+ Official Integrations", ["LinkedIn Marketing API", "Meta Graph & Canva", "GA4 & Search Console", "Google Ads & Apollo.io", "Gmail, Drive, Supabase, n8n"]),
+            ("3D Global Intelligence", ["Interactive 3D Globe", "Stronghold vs Weak Markets", "Recovery Action Plans", "Real ERP Attribution", "Audit Logs & Cost Monitor"]),
+        ]
+        for ci, (ctitle, bullets) in enumerate(cards):
+            cx1 = x1 + ci * (col_w + 18)
+            draw.rounded_rectangle([cx1, y1, cx1 + col_w, y2 - 20], radius=12, fill=(22, 34, 56), outline=(56, 189, 248) if lt > ci * 0.6 else (51, 65, 85), width=2)
+            draw.text((cx1 + 18, y1 + 22), ctitle, font=F_MD, fill=(56, 189, 248))
+            for bi, b in enumerate(bullets):
+                by = y1 + 80 + bi * 74
+                draw.rounded_rectangle([cx1 + 16, by, cx1 + col_w - 16, by + 54], radius=8, fill=(15, 23, 42), outline=(51, 65, 85), width=1)
+                draw.text((cx1 + 28, by + 16), b, font=F_XS, fill=(248, 250, 252))
+
+    # SCENE 6 (20.5 - 24.0s): Final CTA
+    else:
+        lt = t - 20.5
+        gcx, gcy, r = W // 2, 230, 105
+        draw.ellipse([gcx - r, gcy - r, gcx + r, gcy + r], outline=(56, 189, 248), width=3, fill=(15, 23, 42))
+        phase = lt * 1.5
+        for offset in (-0.6, -0.2, 0.2, 0.6):
+            rx = max(6, int(abs(math.cos(phase + offset)) * r))
+            draw.ellipse([gcx - rx, gcy - r, gcx + rx, gcy + r], outline=(30, 64, 175), width=2)
+        draw_centered(draw, 365, "MARKETING HQ", F_XL, (248, 250, 252))
+        draw_centered(draw, 432, "3D Virtual AI Marketing Office", F_LG, (56, 189, 248))
+        draw_centered(draw, 485, "15 AI Employees • Virtual Meetings • Approval Center • Full Governance", F_MD, (148, 163, 184))
+        draw_neon_tab(draw, W // 2 - 180, 540, 360, 46, "Enterprise Control • Privacy First", active=True)
+        draw_centered(draw, 615, "Conceived & Directed by Sireen Khemesh", F_MD, (226, 232, 240))
+
+    return np.array(img)
+
+
+if __name__ == "__main__":
+    clip = VideoClip(make_frame, duration=DURATION)
+    clip.write_videofile(str(OUT_PATH), fps=FPS, codec="libx264", audio=False, logger=None)
+    print(f"Created {OUT_PATH} ({OUT_PATH.stat().st_size} bytes)")
