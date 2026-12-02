@@ -120,21 +120,23 @@ def make_frame(t: float) -> np.ndarray:
         x1, y1, x2, y2 = draw_app_shell(draw, "Virtual Office", "Privacy-Safe Demo Mode")
         draw.rounded_rectangle([x1, y1, x2, y2], radius=12, fill=(11, 18, 32), outline=(56, 189, 248), width=2)
 
-        # True 3D perspective projection matching office3d.js
-        cx, cy = (x1 + x2) // 2 - (120 if lt > 2.4 else 0), (y1 + y2) // 2 + 40
-        yaw = -0.55 + lt * 0.16
-        pitch = 0.56
+        # True 3D lookAt perspective projection matching office3d.js
+        cx, cy = (x1 + x2) // 2 - (125 if lt > 2.4 else 0), (y1 + y2) // 2 + 25
+        yaw = -0.38 + lt * 0.12
+        cam_y, cam_z = 16.0, 24.0
+        dist = math.hypot(cam_y, cam_z)
+        cp_cos, cp_sin = cam_z / dist, cam_y / dist
         cy_cos, cy_sin = math.cos(yaw), math.sin(yaw)
-        cp_cos, cp_sin = math.cos(pitch), math.sin(pitch)
 
         def proj(x: float, y: float, z: float) -> tuple[int, int, float]:
-            # Rotate around Y (yaw), then X (pitch)
             rx = x * cy_cos - z * cy_sin
             rz = x * cy_sin + z * cy_cos
-            ry = y * cp_cos - rz * cp_sin
-            rz2 = y * cp_sin + rz * cp_cos + 28.0
-            scale = 760.0 / max(8.0, rz2)
-            return int(cx + rx * scale), int(cy - ry * scale), rz2
+            dy = y - cam_y
+            dz = rz - cam_z
+            cy_cam = dy * cp_cos - dz * cp_sin
+            depth = -(dy * cp_sin + dz * cp_cos)
+            scale = 700.0 / max(6.0, depth)
+            return int(cx + rx * scale), int(cy - cy_cam * scale), depth
 
         def draw_box3d(bx: float, by: float, bz: float, bw: float, bh: float, bd: float, top_c, side_c, out_c=None) -> None:
             hx, hz = bw / 2, bd / 2
