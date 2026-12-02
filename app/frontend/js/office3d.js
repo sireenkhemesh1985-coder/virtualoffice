@@ -323,7 +323,7 @@ export function mount3DOffice(canvas, labelLayer, employees, statusColors, onSel
 
   // Department 3D Floating Tags
   const deptTags = [
-    { text: "SIREEN — HEAD MANAGER", pos: [0.0, 2.7, 0.2] },
+    { text: "SIREEN — HEAD MANAGER", pos: [0.0, 3.25, 0.2] },
     { text: "EXECUTIVE SUITE", pos: [-7.5, 2.9, -9.2] },
     { text: "CONFERENCE ROOM", pos: [0.5, 2.9, -9.2] },
     { text: "MISSION CONTROL", pos: [7.8, 2.9, -9.2] },
@@ -397,11 +397,11 @@ export function mount3DOffice(canvas, labelLayer, employees, statusColors, onSel
     for (let i = 0; i < labelEntries.length; i++) {
       const item = labelEntries[i];
       if (!item.isHead) {
-        const cycle = (tSec + item.phase) % 16;
-        if (cycle < 6) {
+        const cycle = (tSec + item.phase) % 24;
+        if (cycle < 4) {
           item.target.copy(item.home);
-        } else if (cycle < 11) {
-          const spot = meetingSpots[(i + Math.floor(tSec / 16)) % meetingSpots.length];
+        } else if (cycle < 16) {
+          const spot = meetingSpots[(i + Math.floor(tSec / 24)) % meetingSpots.length];
           item.target.set(spot.x + ((i % 3) - 1) * 0.8, 0, spot.z + ((i % 2) - 0.5) * 0.6);
         } else {
           item.target.copy(item.home);
@@ -409,13 +409,13 @@ export function mount3DOffice(canvas, labelLayer, employees, statusColors, onSel
         const dist = item.group.position.distanceTo(item.target);
         if (dist > 0.08) {
           const dir = item.target.clone().sub(item.group.position).normalize();
-          item.group.position.addScaledVector(dir, Math.min(dist, 0.032));
+          item.group.position.addScaledVector(dir, Math.min(dist, 0.085));
           item.group.position.y = Math.abs(Math.sin(tSec * 8 + i)) * 0.06;
           item.group.rotation.y = Math.atan2(dir.x, dir.z);
           item.bubble.style.display = "none";
         } else {
           item.group.position.y = 0;
-          const isCollaborating = cycle >= 6 && cycle < 11;
+          const isCollaborating = cycle >= 4 && cycle < 16;
           item.bubble.style.display = isCollaborating ? "block" : "none";
           if (isCollaborating) {
             item.group.lookAt(0, 0, 0.2);
