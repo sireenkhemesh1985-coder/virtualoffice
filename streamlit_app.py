@@ -38,8 +38,9 @@ st.markdown(
     }
     [data-testid="stSidebar"] * { color: #e2e8f0; }
     [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: #ffffff !important; }
-    [data-testid="stSidebar"] div[data-baseweb="select"] > div {
-        background: #1e293b !important; color: #ffffff !important; border-color: #334155 !important;
+    [data-testid="stSidebar"] div[data-baseweb="select"] > div,
+    [data-testid="stSidebar"] div[data-baseweb="select"] > div * {
+        background-color: #1e293b !important; color: #f8fafc !important; border-color: #334155 !important;
     }
     [data-testid="stSidebar"] div[role="radiogroup"] label {
         background: linear-gradient(180deg, #162238 0%, #0f172a 100%);
