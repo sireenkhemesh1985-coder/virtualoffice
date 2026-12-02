@@ -26,6 +26,36 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+st.markdown(
+    """
+    <style>
+    [data-testid="stSidebar"] div[role="radiogroup"] label {
+        background: linear-gradient(180deg, #162238 0%, #0f172a 100%);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 8px; padding: 8px 12px; margin-bottom: 6px;
+        box-shadow: 0 3px 0 #050a14, 0 0 8px rgba(56, 189, 248, 0.15);
+        transition: all 0.15s ease;
+    }
+    [data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+        border-color: #38bdf8;
+        box-shadow: 0 4px 0 #050a14, 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+    .stTabs [data-baseweb="tab"] {
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        color: #cbd5e1; border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 8px; padding: 6px 14px; margin-right: 6px;
+        box-shadow: 0 3px 0 #020617;
+    }
+    .stTabs [aria-selected="true"] {
+        background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%) !important;
+        color: #ffffff !important; border-color: #7dd3fc !important;
+        box-shadow: 0 3px 0 #1e3a8a, 0 0 14px rgba(56, 189, 248, 0.65) !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 
 @st.cache_resource
 def bootstrap_backend() -> Repository:
