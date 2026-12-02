@@ -169,7 +169,13 @@ async function renderView() {
 
 /* ==================== 2.5D ISOMETRIC VIRTUAL OFFICE ==================== */
 async function renderVirtualOffice(el) {
-  const employees = await api("/api/employees");
+  const cid = state.activeCompanyId === "global" ? (state.companies[0]?.id || "comp_zeus") : state.activeCompanyId;
+  const [employees, meetings] = await Promise.all([
+    api("/api/employees"),
+    api(`/api/meetings?company_id=${cid}`).catch(() => []),
+  ]);
+  // Put Sireen (Head Manager) at the very top of Executive Management
+  employees.sort((a, b) => (a.id === "emp_alex" ? -1 : b.id === "emp_alex" ? 1 : a.name.localeCompare(b.name)));
   const isList = state.officeMode === "list";
 
   const toolbar = `
@@ -405,15 +411,50 @@ async function renderVirtualOffice(el) {
       </div>
     `).join("");
 
+  const latestHuddle = meetings[0];
+  const huddleHtml = `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="card-title">Live Office Collaboration &amp; Strategy Huddle</span>
+          <div class="kpi-sub">Employees meet, challenge assumptions, and co-develop strategies under Head Manager <strong>Sireen</strong>.</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input id="huddleTopic" value="20-Market Growth, Weak-Market Recovery &amp; Social Strategy" style="padding:6px 10px; border:1px solid var(--slate-300); border-radius:6px; width:280px;" />
+          <button class="btn btn-primary btn-sm" id="runHuddleBtn">Hold Office Huddle</button>
+        </div>
+      </div>
+      ${latestHuddle ? `
+        <div class="kpi-sub" style="margin-bottom:8px;"><strong>${escapeHtml(latestHuddle.title)}</strong> &mdash; ${escapeHtml(latestHuddle.executive_summary)}</div>
+        <div class="msg-feed">
+          ${(latestHuddle.transcript_json || []).map((t) => `
+            <div class="msg-row"><strong>${escapeHtml(t.name)} (${escapeHtml(t.role)}):</strong> ${escapeHtml(t.statement)}</div>
+          `).join("")}
+        </div>
+      ` : `<p class="kpi-sub">Click "Hold Office Huddle" to have your AI team meet and discuss strategy together.</p>`}
+    </div>
+  `;
+
   el.innerHTML = toolbar + `
     <div class="office-3d-wrap" id="office3dWrap">
       <canvas id="office3dCanvas"></canvas>
       <div class="labels-3d-layer" id="labels3dLayer"></div>
-      <div class="hud-3d-hint">Drag to rotate 360° &bull; Scroll to zoom &bull; Click any AI employee to chat or assign tasks</div>
+      <div class="hud-3d-hint">Head Manager: Sireen &bull; Drag to rotate 360° &bull; Scroll to zoom &bull; Click any AI employee</div>
       <div id="empPopover" class="hidden" style="position:absolute; top:16px; right:16px; width:265px; background:var(--white); border:1px solid var(--slate-200); border-radius:10px; padding:14px; box-shadow:0 12px 28px rgba(15,23,42,0.22); z-index:20;"></div>
     </div>
+    ${huddleHtml}
     ${deptDirectoryHtml}
   `;
+
+  document.getElementById("runHuddleBtn")?.addEventListener("click", async () => {
+    const btn = document.getElementById("runHuddleBtn");
+    btn.disabled = true; btn.textContent = "Team Discussing...";
+    await api("/api/office/collaborate", {
+      method: "POST",
+      body: JSON.stringify({ company_id: cid, topic: document.getElementById("huddleTopic").value }),
+    });
+    await renderView();
+  });
 
   const canvas3d = document.getElementById("office3dCanvas");
   const labels3d = document.getElementById("labels3dLayer");

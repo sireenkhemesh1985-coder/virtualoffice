@@ -12,6 +12,7 @@ from app.agents.employees import (
     chat_with_employee,
     discuss_approval_request,
     execute_employee_assignment,
+    run_office_collaboration,
     run_virtual_meeting,
     seed_permanent_employees,
 )
@@ -573,6 +574,21 @@ async def create_meeting(body: MeetingCreateRequest, actor=Depends(require_permi
         return await run_virtual_meeting(
             repo, body.company_id, body.title, body.meeting_type, body.agenda, body.participant_ids
         )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+class OfficeHuddleRequest(BaseModel):
+    company_id: str
+    topic: str = "Cross-Department Growth, Weak-Market Recovery & Social Strategy Huddle"
+
+
+@router.post("/office/collaborate")
+async def post_office_collaborate(
+    body: OfficeHuddleRequest, actor=Depends(require_permission("missions:create"))
+) -> dict[str, Any]:
+    try:
+        return await run_office_collaboration(repo, body.company_id, body.topic)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 

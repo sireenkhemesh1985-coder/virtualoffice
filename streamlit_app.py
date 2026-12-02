@@ -10,6 +10,7 @@ from app.agents.employees import (
     chat_with_employee,
     discuss_approval_request,
     execute_employee_assignment,
+    run_office_collaboration,
     run_virtual_meeting,
     seed_permanent_employees,
 )
@@ -182,8 +183,9 @@ st.markdown(
 
 # --- Views ---
 if nav == "Virtual Office":
-    st.header("Virtual Office — 15 AI Employees")
+    st.header("Virtual Office — Head Manager: Sireen (15 AI Employees)")
     employees = repo.list_employees()
+    employees.sort(key=lambda e: (0 if e["id"] == "emp_alex" else 1, e["name"]))
 
     view_mode = st.segmented_control("Office View", ["3D WebGL Office", "Department Directory"], default="3D WebGL Office")
     if view_mode == "3D WebGL Office":
@@ -342,6 +344,20 @@ if nav == "Virtual Office":
             ],
             use_container_width=True,
         )
+
+    st.subheader("Live Office Collaboration & Strategy Huddle")
+    h_cid = "comp_zeus" if active_cid == "global" else active_cid
+    h_topic = st.text_input("Huddle Topic", "20-Market Growth, Weak-Market Recovery & Social Strategy")
+    if st.button("Hold Office Strategy Huddle") and has_perm(role, "missions:create"):
+        run_async(run_office_collaboration(repo, h_cid, h_topic))
+        st.rerun()
+    huddles = repo.list_meetings(h_cid)
+    if huddles:
+        latest_h = huddles[0]
+        with st.expander(f"Latest Discussion: {latest_h['title']}", expanded=True):
+            st.caption(latest_h["executive_summary"])
+            for t in latest_h.get("transcript_json", []):
+                st.markdown(f"**{t['name']} ({t['role']}):** {t['statement']}")
 
     st.subheader("Departments & AI Employee Responsibilities")
     for dept in ["Executive Management", "Intelligence & Growth", "Creative & Communications", "Digital Marketing", "Operations & Quality"]:

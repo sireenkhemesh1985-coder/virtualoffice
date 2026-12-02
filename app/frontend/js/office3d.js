@@ -268,8 +268,13 @@ export function mount3DOffice(canvas, labelLayer, employees, statusColors, onSel
     // Floating HTML Nameplate Pill
     const pin = document.createElement("div");
     pin.className = "label-3d-pin";
+    if (emp.id === "emp_alex") {
+      pin.style.borderColor = "#f59e0b";
+      pin.style.boxShadow = "0 0 12px rgba(245, 158, 11, 0.55)";
+    }
     const dotColor = statusColors[String(emp.status || "available").toLowerCase()] || "#16a34a";
-    pin.innerHTML = `<span class="label-3d-dot" style="background:${dotColor}"></span><span>${emp.name}</span>`;
+    const badgeTxt = emp.id === "emp_alex" ? `${emp.name} (Head Mgr)` : emp.name;
+    pin.innerHTML = `<span class="label-3d-dot" style="background:${dotColor}"></span><span>${badgeTxt}</span>`;
     pin.addEventListener("click", (ev) => {
       ev.stopPropagation();
       onSelectEmployee(emp.id);

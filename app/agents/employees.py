@@ -32,13 +32,13 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
     {
         "id": "emp_alex",
         "name": "Sireen",
-        "role": "Chief Marketing Officer & Managing Director",
+        "role": "Head Manager & Chief Marketing Officer",
         "department": "Executive Management",
-        "personality": "Strategic, decisive, ROI-focused executive director leading all 5 departments.",
-        "system_instructions": "Develop marketing strategies, translate executive objectives into actionable plans, coordinate all 5 departments, resolve conflicts, and present final approvals.",
+        "personality": "Strategic, decisive, ROI-focused head manager leading all 5 departments.",
+        "system_instructions": "Top-level Head Manager: set strategic direction, coordinate all 5 departments, lead executive huddles, resolve conflicts, and hold final approval authority.",
         "room_id": "exec",
-        "desk_x": 360,
-        "desk_y": 175,
+        "desk_x": 455,
+        "desk_y": 145,
         "avatar_color": "#1d4ed8",
         "tools": ["kb_retriever", "dag_planner", "conflict_detector", "approval_router"],
         "permissions": ["orchestrate:all", "missions:synthesize", "budgets:propose"],
@@ -624,3 +624,85 @@ def _build_direct_approval_answer(
         f"- Grounded in {len(kb_docs)} {cname} KB document(s) ({kb_titles}).\n"
         f"- Action remains paused in PENDING state and will only execute after you click 'Approve & Apply'."
     )
+
+
+async def run_office_collaboration(
+    repo: Repository,
+    company_id: str,
+    topic: str = "Cross-Department Growth, Weak-Market Recovery & Social Strategy Huddle",
+) -> dict[str, Any]:
+    """Run a natural multi-employee office huddle where specialists discuss and build on each other's ideas."""
+    huddle_ids = ["emp_daniel", "emp_victoria", "emp_adrian", "emp_isabella", "emp_charlotte", "emp_alex"]
+    company = repo.get_company(company_id)
+    if not company:
+        raise ValueError(f"Company '{company_id}' not found")
+    kb_docs = repo.list_kb_docs(company_id)
+
+    transcript: list[dict[str, Any]] = []
+    decisions: list[str] = []
+    action_items: list[dict[str, Any]] = []
+
+    for eid in huddle_ids:
+        emp = repo.get_employee(eid)
+        if not emp:
+            continue
+        repo.update_employee_status(eid, "Collaborating")
+        brain_id = EMPLOYEE_TO_AGENT_BRAIN.get(eid, "cmo")
+        runner = BaseAgent(brain_id)
+        prior_context = [
+            {"from_employee": t["name"], "role": t["role"], "point": t["statement"]}
+            for t in transcript[-2:]
+        ]
+        out, metrics = await runner.run(
+            AgentInput(
+                mission_id="office_huddle",
+                company_id=company_id,
+                objective=(
+                    f"Office Huddle Topic: {topic}\n"
+                    f"Respond naturally to your colleagues ({', '.join(t['name'] for t in transcript[-2:]) or 'team kickoff'}) "
+                    "and propose concrete ideas from your domain."
+                ),
+                task_title=f"Office Huddle: {emp['name']} ({emp['role']})",
+                company_profile=company,
+                knowledge_docs=kb_docs,
+                upstream_messages=prior_context,
+                linked_skills_summary=emp.get("skills_json", []),
+            )
+        )
+        repo.log_api_usage(
+            agent_id=eid,
+            provider=metrics.provider,
+            model=metrics.model,
+            prompt_tokens=metrics.prompt_tokens,
+            completion_tokens=metrics.completion_tokens,
+            cost_usd=metrics.cost_usd,
+        )
+        prev_ref = f"Building on {transcript[-1]['name']}'s input: " if transcript else ""
+        rec = out.recommendations[0] if out.recommendations else out.summary
+        statement = f"{prev_ref}{out.key_findings[0] if out.key_findings else out.summary} — Proposal: {rec}"
+        transcript.append({
+            "employee_id": eid,
+            "name": emp["name"],
+            "role": emp["role"],
+            "statement": statement,
+            "confidence": out.confidence,
+            "timestamp": utc_now(),
+        })
+        if out.recommendations:
+            decisions.append(f"[{emp['name']}] {out.recommendations[0]}")
+            action_items.append({"owner": emp["name"], "employee_id": eid, "action": out.recommendations[0]})
+        repo.update_employee_status(eid, "Available")
+
+    summary = f"Office Strategy Huddle '{topic}' concluded by Head Manager Sireen with {len(transcript)} collaborating employees."
+    meeting = repo.create_meeting(
+        company_id=company_id,
+        title=f"Office Huddle: {topic}",
+        meeting_type="Office Collaboration",
+        agenda=topic,
+        participants=huddle_ids,
+        transcript=transcript,
+        executive_summary=summary,
+        decisions=decisions,
+        action_items=action_items,
+    )
+    return meeting
