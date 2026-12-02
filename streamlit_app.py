@@ -155,6 +155,13 @@ st.markdown(
         color: {_main_fg} !important;
         border-color: {_card_bd} !important;
     }}
+    [data-testid="stMain"] [data-testid="stSegmentedControl"] button,
+    [data-testid="stMain"] [data-testid="stBaseButton-segmented_control"],
+    [data-testid="stMain"] [data-testid="stBaseButton-segmented_controlActive"] {{
+        background-color: {_card_bg} !important;
+        color: {_main_fg} !important;
+        border-color: {_card_bd} !important;
+    }}
     [data-testid="stBottom"],
     [data-testid="stBottom"] > div,
     [data-testid="stChatInput"],
@@ -187,18 +194,21 @@ st.markdown(
     section[data-testid="stSidebar"] h1,
     section[data-testid="stSidebar"] h2,
     section[data-testid="stSidebar"] h3 {{ color: #ffffff !important; }}
-    section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"],
-    section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
-    section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div > div,
-    section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] div,
-    section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] span,
-    section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] input {{
+    section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"],
+    section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] > div,
+    [data-testid="stSidebar"] div[data-baseweb="select"],
+    [data-testid="stSidebar"] div[data-baseweb="select"] > div {{
         background: #1e293b !important;
         background-color: #1e293b !important;
-        color: #f8fafc !important;
         border-color: #334155 !important;
     }}
-    section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] svg {{ fill: #f8fafc !important; }}
+    section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] > div *,
+    [data-testid="stSidebar"] div[data-baseweb="select"] > div * {{
+        color: #f8fafc !important;
+        background-color: transparent !important;
+    }}
+    section[data-testid="stSidebar"] .stSelectbox svg,
+    [data-testid="stSidebar"] div[data-baseweb="select"] svg {{ fill: #f8fafc !important; }}
     section[data-testid="stSidebar"] code, section[data-testid="stSidebar"] pre {{
         background-color: #0b1220 !important; color: #93c5fd !important; border: 1px solid #1e293b !important;
     }}
