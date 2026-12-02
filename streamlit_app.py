@@ -167,6 +167,10 @@ st.markdown(
         color: {_main_fg} !important;
         border: 1px solid {_card_bd} !important;
     }}
+    [data-testid="stChatInput"] textarea::placeholder {{
+        color: #94a3b8 !important;
+        opacity: 1 !important;
+    }}
     [data-baseweb="popover"] [data-baseweb="menu"],
     [data-baseweb="popover"] ul[role="listbox"],
     [data-baseweb="popover"] ul[role="listbox"] li {{
@@ -183,20 +187,23 @@ st.markdown(
     section[data-testid="stSidebar"] h1,
     section[data-testid="stSidebar"] h2,
     section[data-testid="stSidebar"] h3 {{ color: #ffffff !important; }}
-    section[data-testid="stSidebar"] [data-baseweb="select"],
-    section[data-testid="stSidebar"] [data-baseweb="select"] > div,
-    section[data-testid="stSidebar"] [data-baseweb="select"] > div > div,
-    section[data-testid="stSidebar"] [data-baseweb="select"] div,
-    section[data-testid="stSidebar"] [data-baseweb="select"] span,
-    section[data-testid="stSidebar"] [data-baseweb="select"] input {{
+    section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"],
+    section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+    section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div > div,
+    section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] div,
+    section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] span,
+    section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] input {{
+        background: #1e293b !important;
         background-color: #1e293b !important;
         color: #f8fafc !important;
         border-color: #334155 !important;
     }}
-    section[data-testid="stSidebar"] [data-baseweb="select"] svg {{ fill: #f8fafc !important; }}
+    section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] svg {{ fill: #f8fafc !important; }}
     section[data-testid="stSidebar"] code, section[data-testid="stSidebar"] pre {{
         background-color: #0b1220 !important; color: #93c5fd !important; border: 1px solid #1e293b !important;
     }}
+    section[data-testid="stSidebar"] [data-testid="stElementContainer"]:has([data-testid="stRadio"]),
+    section[data-testid="stSidebar"] .stRadio,
     section[data-testid="stSidebar"] [data-testid="stRadio"],
     section[data-testid="stSidebar"] [data-testid="stRadio"] > div,
     section[data-testid="stSidebar"] div[role="radiogroup"],
