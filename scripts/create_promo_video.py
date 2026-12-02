@@ -180,21 +180,39 @@ def make_frame(t: float) -> np.ndarray:
             ("Social Media", 3.6, 6.8, (219, 39, 119)), ("SEO & GEO", 7.0, 6.8, (5, 150, 105)),
             ("Paid Ads", 10.2, 6.8, (217, 119, 6)),
         ]
-        # Depth-sort 3D desks + characters back-to-front
-        sorted_roles = sorted(roles_3d, key=lambda r: proj(r[1], 0, r[2])[2], reverse=True)
-        for rname, rx, rz, col in sorted_roles:
+        # Depth-sort 3D desks + sculpted corporate characters back-to-front
+        female_roles = {"CMO", "Competitor", "Lead Gen", "Creative Dir", "Content", "Copywriter", "Social Media", "Compliance QA"}
+        hair_cols = [(30, 41, 59), (146, 64, 14), (217, 119, 6), (69, 26, 3), (51, 65, 85), (180, 83, 9)]
+        tie_cols = [(252, 165, 165), (147, 197, 253), (134, 239, 172), (253, 224, 71), (196, 181, 253)]
+        sorted_roles = sorted(enumerate(roles_3d), key=lambda item: proj(item[1][1], 0, item[1][2])[2], reverse=True)
+        for orig_i, (rname, rx, rz, col) in sorted_roles:
             # 3D Oak Desk + Glowing Monitor
             draw_box3d(rx, 0.65, rz, 1.9, 0.1, 0.95, (214, 176, 136), (176, 137, 104), (140, 98, 57))
             draw_box3d(rx, 0.78, rz - 0.2, 1.0, 0.5, 0.08, (56, 189, 248), (30, 58, 138), (125, 211, 252))
-            # 3D Articulated Employee Torso + Head
-            draw_box3d(rx, 0.05, rz + 0.65, 0.55, 0.85, 0.45, col, col, (248, 250, 252))
-            hx, hy, _ = proj(rx, 1.18, rz + 0.65)
-            draw.ellipse([hx - 7, hy - 7, hx + 7, hy + 7], fill=(253, 230, 138), outline=(15, 23, 42))
-            # Floating 3D Nameplate Pill
-            lx, ly, _ = proj(rx, 1.65, rz + 0.65)
-            draw.rounded_rectangle([lx - 42, ly - 18, lx + 42, ly], radius=9, fill=(15, 23, 42), outline=(56, 189, 248), width=1)
-            draw.ellipse([lx - 37, ly - 12, lx - 30, ly - 5], fill=(34, 197, 94))
-            draw.text((lx - 26, ly - 16), rname[:11], font=F_XS, fill=(248, 250, 252))
+            # 3D Sculpted Corporate Suit + White Collar + Tie + Arms
+            dark_suit = (max(0, col[0] - 28), max(0, col[1] - 28), max(0, col[2] - 28))
+            draw_box3d(rx, 0.05, rz + 0.65, 0.68, 0.85, 0.44, col, dark_suit, (248, 250, 252))
+            draw_box3d(rx, 0.88, rz + 0.65, 0.36, 0.10, 0.30, (248, 250, 252), (226, 232, 240))
+            tie_c = tie_cols[orig_i % len(tie_cols)]
+            tx, ty, _ = proj(rx, 0.62, rz + 0.88)
+            draw.polygon([(tx - 3, ty - 7), (tx + 3, ty - 7), (tx, ty + 8)], fill=tie_c)
+            # Head, Ears, Eyes & Sculpted Hair
+            hx, hy, _ = proj(rx, 1.24, rz + 0.65)
+            hcol = hair_cols[orig_i % len(hair_cols)]
+            if rname in female_roles:
+                draw.ellipse([hx - 11, hy - 10, hx + 11, hy + 13], fill=hcol)
+            draw.ellipse([hx - 12, hy - 3, hx - 7, hy + 3], fill=(253, 224, 198))
+            draw.ellipse([hx + 7, hy - 3, hx + 12, hy + 3], fill=(253, 224, 198))
+            draw.ellipse([hx - 9, hy - 9, hx + 9, hy + 9], fill=(253, 224, 198), outline=(30, 41, 59))
+            draw.chord([hx - 10, hy - 12, hx + 10, hy + 2], start=180, end=360, fill=hcol)
+            draw.ellipse([hx - 4, hy - 2, hx - 2, hy + 1], fill=(15, 23, 42))
+            draw.ellipse([hx + 2, hy - 2, hx + 4, hy + 1], fill=(15, 23, 42))
+            # Floating 3D Nameplate Pill (full text, no truncation)
+            lx, ly, _ = proj(rx, 1.72, rz + 0.65)
+            pw = max(78, len(rname) * 7 + 26)
+            draw.rounded_rectangle([lx - pw // 2, ly - 18, lx + pw // 2, ly], radius=9, fill=(15, 23, 42), outline=(56, 189, 248), width=1)
+            draw.ellipse([lx - pw // 2 + 6, ly - 12, lx - pw // 2 + 13, ly - 5], fill=(34, 197, 94))
+            draw.text((lx - pw // 2 + 17, ly - 16), rname, font=F_XS, fill=(248, 250, 252))
 
         # Slide-over Employee Drawer appearing at lt > 2.2s
         if lt > 2.2:
