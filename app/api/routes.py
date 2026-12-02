@@ -619,3 +619,20 @@ async def post_markets_discover(
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
+
+class SocialAuditRequest(BaseModel):
+    company_id: str
+    custom_focus: str = ""
+
+
+@router.post("/social/audit")
+async def post_social_audit(
+    body: SocialAuditRequest, actor=Depends(require_permission("missions:create"))
+) -> dict[str, Any]:
+    from app.services.social_audit import run_social_media_audit
+
+    try:
+        return await run_social_media_audit(repo, body.company_id, body.custom_focus)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+

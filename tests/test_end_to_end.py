@@ -169,3 +169,17 @@ def test_country_ivf_discovery_and_employee_workflow(client) -> None:
     assert {w["name"] for w in data["employee_work_log"]} == {"Emma", "Daniel", "Adrian", "Charlotte", "Olivia"}
     assert data["approval_request"]["status"] == "pending"
     assert "DMP" in data["regulatory_pathway"]
+
+
+def test_social_media_audit_workflow(client) -> None:
+    res = client.post(
+        "/api/social/audit",
+        json={"company_id": "comp_zeus", "custom_focus": "Reels & EU MDR compliance"},
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert len(data["channels"]) == 3
+    assert len(data["recommended_posts"]) == 3
+    assert len(data["employee_work_log"]) == 5
+    assert {w["name"] for w in data["employee_work_log"]} == {"Isabella", "Sophia", "Noah", "Olivia", "Charlotte"}
+    assert data["approval_request"]["status"] == "pending"

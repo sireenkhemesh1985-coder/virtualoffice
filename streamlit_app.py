@@ -21,6 +21,7 @@ from app.db.zeus_loader import ensure_zeus_workspace, get_zeus_market_portfolio,
 from app.integrations.adapters import get_all_integration_statuses
 from app.orchestrator.engine import OrchestratorEngine
 from app.services.country_discovery import TARGET_CATEGORY_OPTIONS, run_country_ivf_discovery
+from app.services.social_audit import RECOMMENDED_CONTENT_QUEUE, ZEUS_SOCIAL_CHANNELS, run_social_media_audit
 
 st.set_page_config(
     page_title="MARKETING HQ — Virtual AI Marketing Office",
@@ -495,6 +496,23 @@ if nav == "Virtual Office":
             st.caption(latest_h["executive_summary"])
             for t in latest_h.get("transcript_json", []):
                 st.markdown(f"**{t['name']} ({t['role']}):** {t['statement']}")
+
+    st.subheader("Social Media Audit & Content Hub (YouTube · Instagram · Facebook)")
+    st.caption("Channels: YouTube @ZeusBioscience | Instagram @zeus.bioscience | Facebook ID 61584302085998")
+    sm_focus = st.text_input("Optional Social Focus (e.g., Mismatch Blocker Reels, distributor leads)", "")
+    if st.button("Run Social Media Team Audit (Isabella, Sophia, Noah, Olivia & Charlotte)") and has_perm(role, "missions:create"):
+        with st.spinner("Social Media team is auditing YouTube, Instagram & Facebook..."):
+            sm_res = run_async(run_social_media_audit(repo, h_cid, sm_focus))
+        st.session_state["last_social_audit"] = sm_res
+        st.success(sm_res["executive_summary"])
+    with st.expander("Channel Audit: What to Improve, How to Improve & What to Share", expanded=True):
+        st.dataframe(ZEUS_SOCIAL_CHANNELS, use_container_width=True)
+        st.markdown("**Ready-to-Share MDR-Compliant Posts & Reels**")
+        st.dataframe(RECOMMENDED_CONTENT_QUEUE, use_container_width=True)
+    sm_res = st.session_state.get("last_social_audit")
+    if sm_res:
+        st.markdown("**Social Media Team Execution Log**")
+        st.dataframe(sm_res["employee_work_log"], use_container_width=True)
 
     st.subheader("Departments & AI Employee Responsibilities")
     for dept in ["Executive Management", "Intelligence & Growth", "Creative & Communications", "Digital Marketing", "Operations & Quality"]:
