@@ -360,8 +360,19 @@ class Repository:
         mission_id: str | None = None,
         requires_scientific_review: bool = False,
     ) -> dict[str, Any]:
-        aid = new_id("apr")
         with db_session(self.db_path) as conn:
+            existing = conn.execute(
+                """
+                SELECT * FROM approval_requests
+                WHERE company_id = ? AND action_type = ? AND title = ? AND status = 'pending'
+                LIMIT 1
+                """,
+                (company_id, action_type, title),
+            ).fetchone()
+            if existing:
+                return self._parse_row(existing, json_fields=("payload_json",))
+
+            aid = new_id("apr")
             conn.execute(
                 """
                 INSERT INTO approval_requests
