@@ -32,7 +32,25 @@ def bootstrap_backend() -> Repository:
     init_db()
     ensure_zeus_workspace()
     seed_permanent_employees()
-    return Repository()
+    r = Repository()
+    if not r.list_missions(company_id="comp_zeus"):
+        engine = OrchestratorEngine(repo=r)
+        asyncio.run(
+            engine.execute_mission(
+                company_id="comp_zeus",
+                title="ZEUS 20-Market MDR & Weak-Market Recovery",
+                objective="Expand Piezo Pulse (ZPS 26) & 1-Year Lyophilized Powder across all 20 markets under EU MDR Class IIa governance.",
+            )
+        )
+    if not r.list_assignments(company_id="comp_zeus"):
+        for eid, title, instr in [
+            ("emp_alex", "Q1 20-Market Executive Growth Strategy", "Consolidate Q1 strategy across Tier 1-4 markets."),
+            ("emp_daniel", "20-Market & Weak-Market Demand Analysis", "Analyze demand gaps in weak markets and Algeria."),
+            ("emp_isabella", "YouTube & LinkedIn Audit Fix Proposal", "Propose YouTube/LinkedIn SEO & Carousel updates (gated)."),
+            ("emp_charlotte", "EU MDR Class IIa & Approval Gate Audit", "Enforce EU MDR Class IIa & MEA >= 80% citations."),
+        ]:
+            asyncio.run(execute_employee_assignment(r, "comp_zeus", eid, title, instr))
+    return r
 
 
 repo = bootstrap_backend()
@@ -97,45 +115,73 @@ if nav == "Virtual Office":
 
     view_mode = st.segmented_control("Office View", ["2.5D Isometric Map", "Department Directory"], default="2.5D Isometric Map")
     if view_mode == "2.5D Isometric Map":
-        pins = "".join(
-            f"""
-            <g transform="translate({e['desk_x']},{e['desk_y']})">
-              <polygon points="-24,8 0,-4 24,8 0,20" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
-              <rect x="-8" y="-2" width="16" height="9" rx="1.5" fill="#1e293b"/>
-              <circle cx="0" cy="-22" r="17" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
-              <circle cx="0" cy="-22" r="13.5" fill="{e.get('avatar_color', '#1d4ed8')}"/>
-              <text x="0" y="-18" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">{e['name'][:2].upper()}</text>
-              <circle cx="12" cy="-34" r="5" fill="#16a34a" stroke="#fff" stroke-width="1.5"/>
-              <rect x="-34" y="16" width="68" height="15" rx="3" fill="#0f172a"/>
-              <text x="0" y="26.5" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="600" font-family="sans-serif">{e['name']}</text>
-            </g>
-            """
-            for e in employees
-        )
-        svg_html = f"""
-        <div style="background:#dce8ee;border-radius:10px;border:1px solid #cbd5e1;overflow:hidden;">
-          <svg viewBox="0 0 920 640" style="width:100%;height:560px;display:block;">
-            <polygon points="460,40 870,245 460,610 50,245" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
-            <polygon points="460,60 600,130 460,245 310,170" fill="#e0e7ff" stroke="#475569" stroke-width="1.5"/>
-            <text x="455" y="112" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700" font-family="sans-serif">CEO OFFICE (SIREEN) &amp; EXEC</text>
-            <polygon points="605,135 805,235 670,305 470,205" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
-            <ellipse cx="640" cy="220" rx="45" ry="22" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
-            <text x="645" y="185" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700" font-family="sans-serif">CONFERENCE ROOM</text>
-            <polygon points="145,250 325,180 515,275 340,365" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-            <text x="275" y="255" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="700" font-family="sans-serif">INTELLIGENCE &amp; GROWTH</text>
-            <polygon points="340,365 515,275 560,435 395,480" fill="#eff6ff" stroke="#64748b" stroke-width="1.5"/>
-            <text x="435" y="345" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="700" font-family="sans-serif">BIZ DEV &amp; LEAD GEN</text>
-            <polygon points="545,260 765,265 760,465 555,445" fill="#f5f3ff" stroke="#64748b" stroke-width="1.5"/>
-            <text x="650" y="275" text-anchor="middle" fill="#6d28d9" font-size="11" font-weight="700" font-family="sans-serif">CREATIVE STUDIO</text>
-            <polygon points="480,455 755,470 725,600 475,570" fill="#fdf2f8" stroke="#64748b" stroke-width="1.5"/>
-            <text x="615" y="478" text-anchor="middle" fill="#be185d" font-size="11" font-weight="700" font-family="sans-serif">DIGITAL MARKETING</text>
-            <polygon points="185,435 450,465 440,595 210,550" fill="#fef2f2" stroke="#64748b" stroke-width="1.5"/>
-            <text x="315" y="458" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="700" font-family="sans-serif">ANALYTICS &amp; COMPLIANCE</text>
-            {pins}
-          </svg>
-        </div>
-        """
-        components.html(svg_html, height=580)
+        ox, oy, sx, sy = 560, 110, 24, 12
+
+        def iso(x: float, y: float, z: float = 0.0) -> tuple[int, int]:
+            return round(ox + (x - y) * sx), round(oy + (x + y) * sy - z * 20)
+
+        def poly(pts, fill, stroke="#cbd5e1", sw=1, op=1.0) -> str:
+            pstr = " ".join(f"{p[0]},{p[1]}" for p in pts)
+            return f'<polygon points="{pstr}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" opacity="{op}"/>'
+
+        def wall_box(x1, y1, x2, y2, h=2.6, top="#f1f5f9", left="#e2e8f0", right="#cbd5e1") -> str:
+            p2, p3, p4 = iso(x2, y1, 0), iso(x2, y2, 0), iso(x1, y2, 0)
+            t1, t2, t3, t4 = iso(x1, y1, h), iso(x2, y1, h), iso(x2, y2, h), iso(x1, y2, h)
+            return poly([p4, p3, t3, t4], left, "#94a3b8", 0.8) + poly([p3, p2, t2, t3], right, "#94a3b8", 0.8) + poly([t1, t2, t3, t4], top, "#94a3b8", 0.8)
+
+        def desk_svg(x, y) -> str:
+            top = poly([iso(x - 0.7, y - 0.4, 0.7), iso(x + 0.7, y - 0.4, 0.7), iso(x + 0.7, y + 0.4, 0.7), iso(x - 0.7, y + 0.4, 0.7)], "#e2c49f", "#b08968", 0.9)
+            front = poly([iso(x - 0.7, y + 0.4, 0), iso(x + 0.7, y + 0.4, 0), iso(x + 0.7, y + 0.4, 0.7), iso(x - 0.7, y + 0.4, 0.7)], "#c8a27a", "#9c744f", 0.8)
+            mon = poly([iso(x - 0.3, y - 0.1, 0.75), iso(x + 0.3, y - 0.1, 0.75), iso(x + 0.3, y - 0.1, 1.25), iso(x - 0.3, y - 0.1, 1.25)], "#1e293b", "#0f172a", 0.8)
+            return front + top + mon
+
+        rooms = "".join([
+            poly([iso(0, 0, -0.2), iso(21, 0, -0.2), iso(21, 19, -0.2), iso(0, 19, -0.2)], "#cbd5e1", "none", 0, 0.5),
+            poly([iso(1, 1), iso(8, 1), iso(8, 6.5), iso(1, 6.5)], "#f3ede2", "#94a3b8", 1.2),
+            poly([iso(8.2, 1), iso(14.5, 1), iso(14.5, 6.5), iso(8.2, 6.5)], "#f8fafc", "#94a3b8", 1.2),
+            poly([iso(14.7, 1), iso(20, 1), iso(20, 7.5), iso(14.7, 7.5)], "#eef2ff", "#94a3b8", 1.2),
+            poly([iso(1, 6.7), iso(9.5, 6.7), iso(9.5, 13), iso(1, 13)], "#f1f5f9", "#94a3b8", 1.2),
+            poly([iso(9.7, 6.7), iso(20, 6.7), iso(20, 13), iso(9.7, 13)], "#f5f3ff", "#94a3b8", 1.2),
+            poly([iso(1, 13.2), iso(10.5, 13.2), iso(10.5, 18.5), iso(1, 18.5)], "#dbeafe", "#94a3b8", 1.2),
+            poly([iso(10.7, 13.2), iso(20, 13.2), iso(20, 18.5), iso(10.7, 18.5)], "#fee2e2", "#94a3b8", 1.2),
+            wall_box(1, 0.8, 20, 1, 2.7),
+            wall_box(0.8, 1, 1, 18.5, 2.7),
+            f'<ellipse cx="{iso(11.3, 3.8, 0.65)[0]}" cy="{iso(11.3, 3.8, 0.65)[1]}" rx="54" ry="26" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>',
+        ])
+
+        grid_pos = {
+            "emp_alex": (3.2, 3.6), "emp_morgan": (6.0, 4.4), "emp_daniel": (2.8, 8.6),
+            "emp_victoria": (5.4, 8.6), "emp_adrian": (3.4, 11.2), "emp_emma": (6.4, 11.2),
+            "emp_sophia": (11.5, 8.8), "emp_olivia": (14.6, 8.8), "emp_mia": (12.0, 11.4),
+            "emp_lucas": (15.2, 11.4), "emp_james": (3.2, 15.6), "emp_charlotte": (6.8, 15.6),
+            "emp_isabella": (12.2, 15.6), "emp_noah": (15.4, 15.6), "emp_ethan": (18.2, 11.4),
+        }
+        pins_list = []
+        for idx, e in enumerate(employees):
+            gx, gy = grid_pos.get(e["id"], (10.0, 8.0))
+            px, py = iso(gx, gy, 0.7)
+            col = e.get("avatar_color", "#1d4ed8")
+            pins_list.append(
+                desk_svg(gx, gy)
+                + f'<g transform="translate({px},{py - 8})">'
+                + '<path d="M 0,4 C -14,-8 -18,-20 -18,-28 A 18,18 0 1,1 18,-28 C 18,-20 14,-8 0,4 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>'
+                + '<circle cx="0" cy="-28" r="14.5" fill="#e2e8f0"/>'
+                + f'<path d="M -10,-18 C -10,-24 10,-24 10,-18 Z" fill="{col}"/>'
+                + '<circle cx="0" cy="-30" r="6.5" fill="#fde68a"/>'
+                + '<circle cx="13" cy="-41" r="5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5"/>'
+                + '<rect x="-32" y="8" width="64" height="14" rx="3" fill="#0f172a"/>'
+                + f'<text x="0" y="18" text-anchor="middle" fill="#f8fafc" font-size="8.5" font-weight="600" font-family="sans-serif">{e["name"]}</text>'
+                + "</g>"
+            )
+        pins = "".join(pins_list)
+        labels = "".join([
+            f'<rect x="{iso(4.2,0.7,2.75)[0]-75}" y="{iso(4.2,0.7,2.75)[1]-11}" width="150" height="20" rx="5" fill="#fff" stroke="#94a3b8"/><text x="{iso(4.2,0.7,2.75)[0]}" y="{iso(4.2,0.7,2.75)[1]+3}" text-anchor="middle" fill="#1e293b" font-size="9.5" font-weight="700" font-family="sans-serif">EXECUTIVE MANAGEMENT</text>',
+            f'<rect x="{iso(11.3,0.7,2.75)[0]-65}" y="{iso(11.3,0.7,2.75)[1]-11}" width="130" height="20" rx="5" fill="#fff" stroke="#94a3b8"/><text x="{iso(11.3,0.7,2.75)[0]}" y="{iso(11.3,0.7,2.75)[1]+3}" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="700" font-family="sans-serif">CONFERENCE ROOM</text>',
+            f'<rect x="{iso(1.2,9.8,2.75)[0]-75}" y="{iso(1.2,9.8,2.75)[1]-11}" width="150" height="20" rx="5" fill="#fff" stroke="#94a3b8"/><text x="{iso(1.2,9.8,2.75)[0]}" y="{iso(1.2,9.8,2.75)[1]+3}" text-anchor="middle" fill="#0f766e" font-size="9.5" font-weight="700" font-family="sans-serif">INTELLIGENCE &amp; GROWTH</text>',
+            f'<rect x="{iso(19.2,7.2,2.75)[0]-85}" y="{iso(19.2,7.2,2.75)[1]-11}" width="170" height="20" rx="5" fill="#fff" stroke="#94a3b8"/><text x="{iso(19.2,7.2,2.75)[0]}" y="{iso(19.2,7.2,2.75)[1]+3}" text-anchor="middle" fill="#6d28d9" font-size="9.5" font-weight="700" font-family="sans-serif">CREATIVE &amp; COMMUNICATIONS</text>',
+        ])
+        svg_html = f'<div style="background:#dce8ee;border-radius:10px;border:1px solid #cbd5e1;overflow:hidden;"><svg viewBox="0 20 1120 660" style="width:100%;height:580px;display:block;">{rooms}{pins}{labels}</svg></div>'
+        components.html(svg_html, height=600)
     else:
         st.dataframe(
             [
