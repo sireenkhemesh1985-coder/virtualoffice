@@ -187,3 +187,16 @@ def test_social_media_audit_workflow(client) -> None:
     hist = client.get("/api/social/daily-checks", params={"company_id": "comp_zeus"})
     assert hist.status_code == 200
     assert len(hist.json()) >= 1
+
+
+def test_marketing_analysis_and_ceo_report(client) -> None:
+    res = client.post(
+        "/api/markets/analysis-report",
+        json={"company_id": "comp_zeus", "focus_scope": "Weak markets & IVF distributor growth"},
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert data["markets_analyzed"] >= 20
+    assert data["weak_markets_count"] >= 7
+    assert len(data["employee_reports"]) == 6
+    assert data["approval_request"]["status"] == "pending"

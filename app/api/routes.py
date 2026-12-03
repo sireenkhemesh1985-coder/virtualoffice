@@ -648,3 +648,20 @@ def list_daily_social_checks(
 
     return get_daily_social_checks(repo, company_id)
 
+
+class MarketingAnalysisRequest(BaseModel):
+    company_id: str
+    focus_scope: str = "20-Market Portfolio, Weak-Market Recovery & IVF Distributor Development"
+
+
+@router.post("/markets/analysis-report")
+async def post_marketing_analysis_report(
+    body: MarketingAnalysisRequest, actor=Depends(require_permission("missions:create"))
+) -> dict[str, Any]:
+    from app.services.marketing_analysis import run_marketing_analysis_and_development
+
+    try:
+        return await run_marketing_analysis_and_development(repo, body.company_id, body.focus_scope)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+

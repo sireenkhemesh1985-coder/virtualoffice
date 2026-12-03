@@ -24,6 +24,7 @@ from app.db.zeus_loader import ensure_zeus_workspace, get_zeus_market_portfolio,
 from app.integrations.adapters import get_all_integration_statuses
 from app.orchestrator.engine import OrchestratorEngine
 from app.services.country_discovery import TARGET_CATEGORY_OPTIONS, run_country_ivf_discovery
+from app.services.marketing_analysis import run_marketing_analysis_and_development
 import app.services.social_audit as _social_audit_mod
 
 importlib.reload(_social_audit_mod)
@@ -233,6 +234,10 @@ st.markdown(
     }}
     [data-testid="stMain"] [data-baseweb="select"] svg,
     [data-testid="stMain"] .react-aria-ComboBox svg {{ fill: {_main_fg} !important; color: {_main_fg} !important; }}
+    [data-testid="stMain"] [data-baseweb="tag"],
+    [data-testid="stMain"] [data-baseweb="tag"] span {{
+        color: #ffffff !important;
+    }}
     [data-testid="stMain"] [data-testid="stExpander"] details,
     [data-testid="stMain"] [data-testid="stExpander"] summary {{
         background-color: {_card_bg} !important;
@@ -827,6 +832,31 @@ elif nav == "Global Markets":
 
         st.markdown("**AI Employee Team Work Log (Executed by Employees)**")
         st.dataframe(disc["employee_work_log"], use_container_width=True)
+
+    st.divider()
+    st.subheader("Marketing Analysis & Development — Team Report to CEO")
+    st.caption("Dispatch Daniel, Victoria, Emma, Adrian, Olivia & Charlotte to analyze all 20 markets, develop recovery/growth plans, and report to Sireen.")
+    ma_scope = st.text_input(
+        "Analysis & Development Focus",
+        "20-Market Portfolio, Weak-Market Recovery & IVF Distributor Development",
+    )
+    if st.button("Run Team Marketing Analysis & Report to CEO") and has_perm(role, "missions:create"):
+        cid_ma = "comp_zeus" if active_cid == "global" else active_cid
+        with st.spinner("6 AI Specialists are analyzing markets, competitors, distributors & MDR gates..."):
+            ma_res = run_async(run_marketing_analysis_and_development(repo, cid_ma, ma_scope))
+        st.session_state["last_marketing_analysis"] = ma_res
+        st.success(ma_res["ceo_summary"])
+
+    ma_res = st.session_state.get("last_marketing_analysis")
+    if ma_res:
+        k1, k2, k3 = st.columns(3)
+        k1.metric("Markets Analyzed", ma_res["markets_analyzed"])
+        k2.metric("Weak / Prospective Markets", ma_res["weak_markets_count"])
+        k3.metric("Employee Reports Submitted", len(ma_res["employee_reports"]))
+        st.markdown("**Employee Analysis & Development Reports to CEO**")
+        st.dataframe(ma_res["employee_reports"], use_container_width=True)
+        st.markdown("**Recommended CEO Action Items**")
+        st.dataframe(ma_res["action_items"], use_container_width=True)
 
 elif nav == "Meetings":
     st.header("Virtual Conference Room")
