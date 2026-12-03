@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import hmac
 import importlib
+import os
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -75,6 +77,69 @@ def has_perm(role: str, perm: str) -> bool:
     return perm in RBAC_ROLES.get(role, set())
 
 
+def _get_auth_credentials() -> tuple[str, str]:
+    """Read login credentials from Streamlit Secrets or env vars with initial fallback."""
+    expected_user = os.getenv("APP_LOGIN_USERNAME", "sireen")
+    expected_pass = os.getenv("APP_LOGIN_PASSWORD", "zeus2026")
+    try:
+        if "AUTH_USERNAME" in st.secrets:
+            expected_user = str(st.secrets["AUTH_USERNAME"])
+        if "AUTH_PASSWORD" in st.secrets:
+            expected_pass = str(st.secrets["AUTH_PASSWORD"])
+    except Exception:
+        pass
+    return expected_user, expected_pass
+
+
+def _render_login_gate() -> None:
+    """Require username & password before accessing MARKETING HQ."""
+    if st.session_state.get("authenticated"):
+        return
+
+    st.markdown(
+        """
+        <style>
+        [data-testid="stSidebar"] { display: none !important; }
+        .stApp { background-color: #0b1220 !important; color: #f8fafc !important; }
+        [data-testid="stMain"] h1, [data-testid="stMain"] h2, [data-testid="stMain"] p, [data-testid="stMain"] label {
+            color: #f8fafc !important;
+        }
+        [data-testid="stMain"] input {
+            background-color: #1e293b !important; color: #f8fafc !important; border: 1px solid #334155 !important;
+        }
+        .stButton > button, [data-testid="stFormSubmitButton"] > button {
+            background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%) !important;
+            color: #ffffff !important; border: 1px solid #38bdf8 !important; width: 100%;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    _, col_mid, _ = st.columns([1, 1.4, 1])
+    with col_mid:
+        if os.path.exists("assets/zeus_virtual_office_logo.jpg"):
+            st.image("assets/zeus_virtual_office_logo.jpg", use_container_width=True)
+        st.title("MARKETING HQ")
+        st.caption("ZEUS Bioscience — Virtual AI Marketing Office")
+        with st.form("login_form"):
+            u_in = st.text_input("Username", placeholder="Enter username")
+            p_in = st.text_input("Password", type="password", placeholder="Enter password")
+            submitted = st.form_submit_button("Sign In")
+        if submitted:
+            exp_u, exp_p = _get_auth_credentials()
+            if hmac.compare_digest(u_in.strip(), exp_u) and hmac.compare_digest(p_in, exp_p):
+                st.session_state["authenticated"] = True
+                st.session_state["auth_user"] = u_in.strip()
+                st.rerun()
+            else:
+                st.error("Invalid username or password.")
+        st.caption("Conceived & Directed by Sireen Khemesh")
+    st.stop()
+
+
+_render_login_gate()
+
+
 # --- Sidebar ---
 with st.sidebar:
     from pathlib import Path as _Path
@@ -125,6 +190,11 @@ with st.sidebar:
         format_func=lambda r: "Sireen (CEO / admin)" if r == "admin" else r,
     )
     st.code(f"Mode: {settings.execution_mode} ({settings.llm_provider})")
+    st.caption(f"Signed in as: {st.session_state.get('auth_user', 'sireen')}")
+    if st.button("Sign Out", use_container_width=True):
+        st.session_state["authenticated"] = False
+        st.session_state.pop("auth_user", None)
+        st.rerun()
     st.caption("Conceived & Directed by Sireen Khemesh")
 
 # Apply unified Light / Dark Theme CSS + uniform tab sizing + crisp selectbox contrast
