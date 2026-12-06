@@ -116,10 +116,14 @@ def _render_login_gate() -> None:
         """,
         unsafe_allow_html=True,
     )
-    _, col_mid, _ = st.columns([1, 1.4, 1])
+    _, col_mid, _ = st.columns([0.7, 2.0, 0.7])
     with col_mid:
         if os.path.exists("assets/zeus_virtual_office_logo.jpg"):
             st.image("assets/zeus_virtual_office_logo.jpg", use_container_width=True)
+        st.markdown(
+            '<div style="text-align:center;font-size:16px;font-weight:600;color:#93c5fd;letter-spacing:0.6px;margin:-4px 0 10px 0;">Virtual Office — Sireen Khemesh</div>',
+            unsafe_allow_html=True,
+        )
         st.title("MARKETING HQ")
         st.caption("ZEUS Bioscience — Virtual AI Marketing Office")
         with st.form("login_form"):
@@ -146,6 +150,10 @@ with st.sidebar:
     from pathlib import Path as _Path
     if _Path("assets/zeus_virtual_office_logo.jpg").exists():
         st.image("assets/zeus_virtual_office_logo.jpg", use_container_width=True)
+    st.markdown(
+        '<div style="text-align:center;background:#060d1a;border:1px solid rgba(56,189,248,0.28);border-radius:8px;padding:6px 10px;margin:-6px 0 10px 0;font-size:14px;font-weight:600;color:#f1f5f9;letter-spacing:0.4px;">Virtual Office — Sireen Khemesh</div>',
+        unsafe_allow_html=True,
+    )
     st.title("MARKETING HQ")
     st.caption("Virtual AI Marketing Agency")
     dark_mode = st.toggle("Dark Mode", value=False)
@@ -287,7 +295,17 @@ st.markdown(
         border-color: {_card_bd};
         border-radius: 10px;
     }}
-    section[data-testid="stSidebar"] {{ background: #0f172a !important; border-right: 1px solid #1e293b; }}
+    section[data-testid="stSidebar"] {{
+        background: #0f172a !important;
+        border-right: 1px solid #1e293b;
+        min-width: 340px !important;
+        max-width: 340px !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stImage"] img {{
+        border-radius: 10px;
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        width: 100% !important;
+    }}
     section[data-testid="stSidebar"] * {{ color: #e2e8f0; }}
     section[data-testid="stSidebar"] h1,
     section[data-testid="stSidebar"] h2,
