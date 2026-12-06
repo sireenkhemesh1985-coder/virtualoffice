@@ -619,12 +619,24 @@ if nav == "Virtual Office":
             st.markdown("**Live Channel Check Snapshots**")
             st.dataframe(sm_res["live_snapshots"], use_container_width=True)
         st.markdown("**Today's Social Media Team Feedback**")
-        st.dataframe(sm_res["employee_work_log"], use_container_width=True)
+        for sw in sm_res["employee_work_log"]:
+            with st.container(border=True):
+                st.markdown(f"**{sw['name']}** — *{sw['role']}* (`{sw['task']}` · Conf: `{sw['confidence']}`)")
+                st.write(sw["output_summary"])
 
     with st.expander("Channel Audit: What to Improve, How to Improve & What to Share", expanded=True):
-        st.dataframe(ZEUS_SOCIAL_CHANNELS, use_container_width=True)
+        for ch in ZEUS_SOCIAL_CHANNELS:
+            with st.container(border=True):
+                st.markdown(f"**{ch['platform']}** (`{ch['handle']}`) — {ch['observed_stats']}")
+                st.markdown(f"- **What to Improve:** {ch['what_to_improve']}")
+                st.markdown(f"- **How to Improve:** {ch['how_to_improve']}")
+                st.markdown(f"- **What to Share:** {ch['what_to_share']}")
         st.markdown("**Ready-to-Share MDR-Compliant Posts & Reels**")
-        st.dataframe(RECOMMENDED_CONTENT_QUEUE, use_container_width=True)
+        for post in RECOMMENDED_CONTENT_QUEUE:
+            with st.container(border=True):
+                st.markdown(f"**{post['title']}** (`{post['platform']}`)")
+                st.markdown(f"- **Hook:** {post['hook']}")
+                st.caption(f"Compliance: {post['compliance_note']}")
 
     daily_logs = get_daily_social_checks(repo, h_cid)
     if daily_logs:
@@ -833,7 +845,10 @@ elif nav == "Global Markets":
     with c2:
         st.subheader("Solving Weak Markets (Recovery Playbook)")
         weak = [p for p in portfolio if "Tier 3" in p["tier"] or "Tier 4" in p["tier"]]
-        st.dataframe(weak, use_container_width=True)
+        for wm in weak:
+            with st.container(border=True):
+                st.markdown(f"**{wm['country']}** — `{wm['tier']}` · Revenue: `${wm['revenue_usd']:,.2f}`")
+                st.write(wm["strategy"])
 
     disc = st.session_state.get("last_country_discovery")
     if disc:
@@ -846,10 +861,19 @@ elif nav == "Global Markets":
         st.info(f"**Regulatory Pathway:** {disc['regulatory_pathway']}  \n**Market Context:** {disc['market_context']}")
 
         st.markdown("**Discovered IVF Clinics, Distributors & Target Accounts**")
-        st.dataframe(disc["discovered_accounts"], use_container_width=True)
+        for acc in disc["discovered_accounts"]:
+            with st.container(border=True):
+                st.markdown(
+                    f"**{acc['account_name']}** · `{acc['category']}` · {acc['city_region']} "
+                    f"(Fit: `{acc['fit_score']}`, Intent: `{acc['intent_score']}`, {acc.get('saved_to_crm', 'CRM')})"
+                )
+                st.caption(f"Source: {acc['source']} — {acc['reference']}")
 
         st.markdown("**AI Employee Team Work Log (Executed by Employees)**")
-        st.dataframe(disc["employee_work_log"], use_container_width=True)
+        for wl in disc["employee_work_log"]:
+            with st.container(border=True):
+                st.markdown(f"**{wl['name']}** — *{wl['role']}* (`{wl['task']}` · Conf: `{wl['confidence']}`)")
+                st.write(wl["output_summary"])
 
     st.divider()
     st.subheader("Marketing Analysis & Development — Team Report to CEO")
@@ -871,10 +895,34 @@ elif nav == "Global Markets":
         k1.metric("Markets Analyzed", ma_res["markets_analyzed"])
         k2.metric("Weak / Prospective Markets", ma_res["weak_markets_count"])
         k3.metric("Employee Reports Submitted", len(ma_res["employee_reports"]))
+
+        if ma_res.get("market_upgrade_actions"):
+            st.markdown("**How to Make Current & Growth Markets Stronger (4 Strategic Pillars)**")
+            for act in ma_res["market_upgrade_actions"]:
+                with st.container(border=True):
+                    st.markdown(f"**{act['pillar']}**")
+                    st.write(act["what_to_do"])
+
+        if ma_res.get("weak_market_playbooks"):
+            st.markdown("**How to Reach & Recover Each Weak / Prospective Market**")
+            for pb in ma_res["weak_market_playbooks"]:
+                with st.expander(f"{pb['country']} — {pb['tier']} (Revenue: {pb['current_revenue']})", expanded=True):
+                    st.markdown(f"- **Target Buyers:** {pb['target_buyers']}")
+                    st.markdown(f"- **Regulatory Gate:** {pb['regulatory_gate']}")
+                    st.markdown(f"- **How to Reach & Convert:** {pb['how_to_reach']}")
+                    st.markdown(f"- **90-Day Milestone:** {pb['milestone_90d']}")
+
         st.markdown("**Employee Analysis & Development Reports to CEO**")
-        st.dataframe(ma_res["employee_reports"], use_container_width=True)
+        for er in ma_res["employee_reports"]:
+            with st.container(border=True):
+                st.markdown(f"**{er['employee']}** — *{er['role']}* (`{er['workstream']}` · Conf: `{er['confidence']}`)")
+                st.markdown(f"**Finding:** {er['finding']}")
+                st.markdown(f"**Recommendation:** {er['recommendation']}")
+
         st.markdown("**Recommended CEO Action Items**")
-        st.dataframe(ma_res["action_items"], use_container_width=True)
+        for ai in ma_res["action_items"]:
+            with st.container(border=True):
+                st.markdown(f"**{ai['owner']}** (`{ai['employee_id']}`): {ai['action']}")
 
 elif nav == "Meetings":
     st.header("Virtual Conference Room")
