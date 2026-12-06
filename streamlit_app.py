@@ -110,6 +110,15 @@ def _render_login_gate() -> None:
         [data-testid="stMain"] input {
             background-color: #1e293b !important; color: #f8fafc !important; border: 1px solid #334155 !important;
         }
+        [data-testid="stMain"] input::placeholder {
+            color: #94a3b8 !important; opacity: 1 !important;
+        }
+        [data-testid="stMain"] [data-testid="stTextInput"] button {
+            background-color: #1e293b !important; color: #f8fafc !important; border: 1px solid #334155 !important;
+        }
+        [data-testid="stMain"] [data-testid="stTextInput"] button svg {
+            fill: #f8fafc !important; color: #f8fafc !important;
+        }
         .stButton > button, [data-testid="stFormSubmitButton"] > button {
             background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%) !important;
             color: #ffffff !important; border: 1px solid #38bdf8 !important; width: 100%;
@@ -118,14 +127,13 @@ def _render_login_gate() -> None:
         """,
         unsafe_allow_html=True,
     )
-    _, col_mid, _ = st.columns([0.6, 2.2, 0.6])
+    _, col_mid, _ = st.columns([1, 1.5, 1])
     with col_mid:
-        lc1, lc2 = st.columns([1.3, 1])
-        with lc1:
-            if os.path.exists("assets/zeus_virtual_office_logo.jpg"):
-                st.image("assets/zeus_virtual_office_logo.jpg", use_container_width=True)
-        with lc2:
-            if os.path.exists("assets/sireen_khemesh_logo.png"):
+        if os.path.exists("assets/zeus_virtual_office_logo.jpg"):
+            st.image("assets/zeus_virtual_office_logo.jpg", use_container_width=True)
+        if os.path.exists("assets/sireen_khemesh_logo.png"):
+            _, sk_c, _ = st.columns([1, 1.1, 1])
+            with sk_c:
                 st.image("assets/sireen_khemesh_logo.png", use_container_width=True)
         st.markdown(
             '<div style="text-align:center;font-size:16px;font-weight:600;color:#93c5fd;letter-spacing:0.6px;margin:-4px 0 10px 0;">Virtual Office — Sireen Khemesh</div>',
@@ -158,7 +166,9 @@ with st.sidebar:
     if _Path("assets/zeus_virtual_office_logo.jpg").exists():
         st.image("assets/zeus_virtual_office_logo.jpg", use_container_width=True)
     if _Path("assets/sireen_khemesh_logo.png").exists():
-        st.image("assets/sireen_khemesh_logo.png", use_container_width=True)
+        _, sb_sk, _ = st.columns([0.35, 1.3, 0.35])
+        with sb_sk:
+            st.image("assets/sireen_khemesh_logo.png", use_container_width=True)
     st.markdown(
         '<div style="text-align:center;background:#060d1a;border:1px solid rgba(56,189,248,0.28);border-radius:8px;padding:6px 10px;margin:-4px 0 10px 0;font-size:14px;font-weight:600;color:#f1f5f9;letter-spacing:0.4px;">Virtual Office — Sireen Khemesh</div>',
         unsafe_allow_html=True,
