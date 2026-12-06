@@ -24,9 +24,11 @@ from app.db.zeus_loader import ensure_zeus_workspace, get_zeus_market_portfolio,
 from app.integrations.adapters import get_all_integration_statuses
 from app.orchestrator.engine import OrchestratorEngine
 from app.services.country_discovery import TARGET_CATEGORY_OPTIONS, run_country_ivf_discovery
-from app.services.marketing_analysis import run_marketing_analysis_and_development
+import app.services.marketing_analysis as _marketing_analysis_mod
 import app.services.social_audit as _social_audit_mod
 
+importlib.reload(_marketing_analysis_mod)
+run_marketing_analysis_and_development = _marketing_analysis_mod.run_marketing_analysis_and_development
 importlib.reload(_social_audit_mod)
 RECOMMENDED_CONTENT_QUEUE = _social_audit_mod.RECOMMENDED_CONTENT_QUEUE
 ZEUS_SOCIAL_CHANNELS = _social_audit_mod.ZEUS_SOCIAL_CHANNELS
