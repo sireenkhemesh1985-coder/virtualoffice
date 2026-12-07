@@ -24,6 +24,7 @@ from app.db.zeus_loader import ensure_zeus_workspace, get_zeus_market_portfolio,
 from app.integrations.adapters import get_all_integration_statuses
 from app.orchestrator.engine import OrchestratorEngine
 from app.services.country_discovery import TARGET_CATEGORY_OPTIONS, run_country_ivf_discovery
+from app.services.implementation_chat import ask_implementation_coach
 import app.services.marketing_analysis as _marketing_analysis_mod
 import app.services.social_audit as _social_audit_mod
 
@@ -32,7 +33,10 @@ run_marketing_analysis_and_development = _marketing_analysis_mod.run_marketing_a
 importlib.reload(_social_audit_mod)
 RECOMMENDED_CONTENT_QUEUE = _social_audit_mod.RECOMMENDED_CONTENT_QUEUE
 ZEUS_SOCIAL_CHANNELS = _social_audit_mod.ZEUS_SOCIAL_CHANNELS
+ZEUS_DEVICE_SOCIAL_PLAYBOOK = _social_audit_mod.ZEUS_DEVICE_SOCIAL_PLAYBOOK
 auto_run_daily_social_check_if_due = _social_audit_mod.auto_run_daily_social_check_if_due
+detect_social_accounts_from_website = _social_audit_mod.detect_social_accounts_from_website
+generate_device_social_pack = _social_audit_mod.generate_device_social_pack
 get_daily_social_checks = _social_audit_mod.get_daily_social_checks
 run_social_media_audit = _social_audit_mod.run_social_media_audit
 
@@ -202,6 +206,7 @@ with st.sidebar:
             "Virtual Office",
             "CEO Office",
             "Global Markets",
+            "Social Media Expert",
             "Meetings",
             "Mission Control",
             "Approval Center",
@@ -503,10 +508,10 @@ if nav == "Virtual Office":
           const ct=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,0.1,24),new THREE.MeshStandardMaterial({{color:0xf8fafc}})); ct.scale.set(1,1,1.5); ct.position.set(0.5,0.78,-6.6); scene.add(ct);
           const ws=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.4,0.08),new THREE.MeshStandardMaterial({{color:0x0f172a,emissive:0x1d4ed8,emissiveIntensity:0.4}})); ws.position.set(0.5,1.7,-10.55); scene.add(ws);
 
-          const posMap = {{emp_alex:[0.0,0.2],emp_morgan:[-6.5,-6.5],emp_daniel:[-10.5,0.2],emp_victoria:[-6,0.2],emp_adrian:[-10.5,3.6],emp_emma:[-6,3.6],emp_sophia:[5.8,0.2],emp_olivia:[10.3,0.2],emp_mia:[5.8,3.6],emp_lucas:[10.3,3.6],emp_james:[-9.5,7.6],emp_charlotte:[-5.2,7.6],emp_isabella:[4.2,7.6],emp_noah:[8,7.6],emp_ethan:[11.6,7.6]}};
+          const posMap = {{emp_alex:[0.0,0.2],emp_morgan:[-6.5,-6.5],emp_daniel:[-10.5,0.2],emp_victoria:[-6,0.2],emp_adrian:[-10.5,3.6],emp_emma:[-6,3.6],emp_sophia:[6.4,1.8],emp_olivia:[10.2,1.8],emp_james:[-10.8,7.6],emp_charlotte:[-7.2,7.6],emp_cengizhan:[-3.8,7.6],emp_isabella:[3.6,7.6],emp_layla:[6.6,7.6],emp_noah:[9.6,7.6],emp_ethan:[12.2,7.6]}};
           const hairs = [0x1e293b, 0x92400e, 0xd97706, 0x451a03, 0x334155, 0xb45309];
           const ties = [0xfca5a5, 0x93c5fd, 0x86efac, 0xfde047, 0xc4b5fd];
-          const fem = new Set(['emp_alex','emp_victoria','emp_emma','emp_sophia','emp_olivia','emp_mia','emp_isabella','emp_charlotte']);
+          const fem = new Set(['emp_alex','emp_victoria','emp_emma','emp_olivia','emp_isabella','emp_layla','emp_charlotte']);
           const sCols = {{available:'#16a34a',completed:'#16a34a',working:'#d97706','awaiting approval':'#ea580c'}};
           const items = [];
           emps.forEach((e,i)=>{{
@@ -626,7 +631,7 @@ if nav == "Virtual Office":
             st.session_state["last_social_audit"] = auto_res
 
     sm_focus = st.text_input("Optional Social Focus (e.g., Mismatch Blocker Reels, distributor leads)", "")
-    if st.button("Run Daily Social Media Check Now (Isabella, Sophia, Noah, Olivia & Charlotte)") and has_perm(role, "missions:create"):
+    if st.button("Run Daily Social Media Check Now (Layla, Isabella, Sercan, Noah, Zeynep & Charlotte)") and has_perm(role, "missions:create"):
         with st.spinner("Social Media team is checking YouTube, Instagram & Facebook..."):
             sm_res = run_async(run_social_media_audit(repo, h_cid, sm_focus))
         st.session_state["last_social_audit"] = sm_res
@@ -656,6 +661,75 @@ if nav == "Virtual Office":
                 st.markdown(f"**{post['title']}** (`{post['platform']}`)")
                 st.markdown(f"- **Hook:** {post['hook']}")
                 st.caption(f"Compliance: {post['compliance_note']}")
+
+    # Interactive AI Chat right below the Social Media recommendations on Virtual Office
+    with st.container(border=True):
+        st.subheader("💬 Talk to AI — Clarify & Learn How to Implement Any Recommendation")
+        st.caption(
+            "Ask Layla (Social Media Growth & Video Expert) any question about the YouTube, Instagram, Facebook, "
+            "or LinkedIn recommendations above — including exact step-by-step instructions, where to click, and ready-to-paste copy."
+        )
+        vo_topic_options = ["General / All Social & Marketing Recommendations"] + [
+            f"{c['platform']} ({c['handle']}): {c['how_to_improve'][:140]}" for c in ZEUS_SOCIAL_CHANNELS
+        ] + [f"Device — {d['device']}" for d in ZEUS_DEVICE_SOCIAL_PLAYBOOK]
+
+        vc_sel, vc_clr = st.columns([4, 1])
+        with vc_sel:
+            vo_chat_topic = st.selectbox("Which recommendation do you want to discuss?", vo_topic_options, key="vo_ai_topic")
+        with vc_clr:
+            st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+            if st.button("Clear Chat", key="vo_ai_clear", use_container_width=True):
+                st.session_state["vo_ai_chat_history"] = []
+                st.rerun()
+
+        if "vo_ai_chat_history" not in st.session_state:
+            st.session_state["vo_ai_chat_history"] = []
+
+        vq1, vq2, vq3 = st.columns(3)
+        vo_quick: str | None = None
+        if vq1.button("🧭 Show me step-by-step how to do this", key="vo_qp_1", use_container_width=True):
+            vo_quick = f"Explain step-by-step (with exact clicks and actions) how to implement: {vo_chat_topic}"
+        if vq2.button("✍️ Write the exact bio / text to copy-paste", key="vo_qp_2", use_container_width=True):
+            vo_quick = f"Write the exact ready-to-copy bio, links, or post text I should paste for: {vo_chat_topic}"
+        if vq3.button("❓ Clarify what this means & why it matters", key="vo_qp_3", use_container_width=True):
+            vo_quick = f"Clarify in simple terms what this recommendation means, why it matters, and what I should do first: {vo_chat_topic}"
+
+        for msg in st.session_state["vo_ai_chat_history"]:
+            with st.chat_message(msg["role"]):
+                st.markdown(msg["content"])
+                if msg.get("meta"):
+                    st.caption(msg["meta"])
+
+        vo_typed = st.chat_input(
+            "Ask AI any question (e.g., 'How do I create Story Highlights on Instagram?' or 'How do I add chapters to our YouTube video?')...",
+            key="vo_ai_chat_input",
+        )
+        vo_prompt = vo_quick or vo_typed
+        if vo_prompt:
+            st.session_state["vo_ai_chat_history"].append({"role": "user", "content": vo_prompt})
+            with st.chat_message("user"):
+                st.markdown(vo_prompt)
+            with st.chat_message("assistant"):
+                with st.spinner("Layla (AI Social Media & Implementation Coach) is answering..."):
+                    vo_res = ask_implementation_coach(
+                        repo=repo,
+                        company_id=h_cid,
+                        user_question=vo_prompt,
+                        history=st.session_state["vo_ai_chat_history"][:-1],
+                        social_channels=ZEUS_SOCIAL_CHANNELS,
+                        device_playbook=ZEUS_DEVICE_SOCIAL_PLAYBOOK,
+                        social_detection=st.session_state.get("last_social_detection"),
+                        selected_topic=vo_chat_topic,
+                        persona_name="Layla (Social Media Growth & Video Expert) & Implementation Coach",
+                    )
+                st.markdown(vo_res["answer"])
+                vo_meta = f"Provider: {vo_res['provider']} · Model: {vo_res['model']} · Est. Cost: ${vo_res['cost_usd']:.5f}"
+                st.caption(vo_meta)
+            st.session_state["vo_ai_chat_history"].append(
+                {"role": "assistant", "content": vo_res["answer"], "meta": vo_meta}
+            )
+            if vo_quick:
+                st.rerun()
 
     daily_logs = get_daily_social_checks(repo, h_cid)
     if daily_logs:
@@ -849,7 +923,7 @@ elif nav == "Global Markets":
         final_target = custom_mkt.strip() or target_mkt
         if st.button("Search Country & Dispatch AI Employees") and has_perm(role, "missions:create"):
             cid_t = "comp_zeus" if active_cid == "global" else active_cid
-            with st.spinner(f"Emma, Daniel, Adrian, Charlotte & Olivia are researching {final_target}..."):
+            with st.spinner(f"Emma, Daniel, Adrian, Charlotte & Zeynep are researching {final_target}..."):
                 discovery = run_async(
                     run_country_ivf_discovery(
                         repo,
@@ -896,7 +970,7 @@ elif nav == "Global Markets":
 
     st.divider()
     st.subheader("Marketing Analysis & Development — Team Report to CEO")
-    st.caption("Dispatch Daniel, Victoria, Emma, Adrian, Olivia & Charlotte to analyze all 20 markets, develop recovery/growth plans, and report to Sireen.")
+    st.caption("Dispatch Daniel, Victoria, Emma, Adrian, Zeynep & Charlotte to analyze all 20 markets, develop recovery/growth plans, and report to Sireen.")
     ma_scope = st.text_input(
         "Analysis & Development Focus",
         "20-Market Portfolio, Weak-Market Recovery & IVF Distributor Development",
@@ -942,6 +1016,287 @@ elif nav == "Global Markets":
         for ai in ma_res["action_items"]:
             with st.container(border=True):
                 st.markdown(f"**{ai['owner']}** (`{ai['employee_id']}`): {ai['action']}")
+
+    # --- AI Implementation Chat (Context-Aware Coach for Recommendations) ---
+    st.divider()
+    st.subheader("💬 AI Implementation Coach — Ask How to Implement Recommendations")
+    st.caption(
+        "Ask step-by-step questions about how to execute any Weak Market recovery strategy, "
+        "Country Discovery lead plan, or Team Marketing Analysis recommendation."
+    )
+
+    weak_for_chat = [p for p in (portfolio or []) if "Tier 3" in p["tier"] or "Tier 4" in p["tier"]]
+    topic_options = ["General / All Recommendations"]
+    for wm in weak_for_chat:
+        topic_options.append(f"Weak Market — {wm['country']} ({wm['tier']}): {wm['strategy']}")
+    if disc:
+        topic_options.append(f"Country Discovery — {disc['country']} ({disc.get('live_hits_count', 0)} hits)")
+    if ma_res:
+        for act in ma_res.get("market_upgrade_actions") or []:
+            topic_options.append(f"Pillar — {act['pillar']}: {act['what_to_do'][:120]}")
+        for ai in ma_res.get("action_items") or []:
+            topic_options.append(f"Action ({ai['owner']}): {ai['action'][:120]}")
+
+    chat_ctrl_1, chat_ctrl_2 = st.columns([4, 1])
+    with chat_ctrl_1:
+        selected_rec_topic = st.selectbox(
+            "Focus Recommendation (optional)",
+            topic_options,
+            key="gm_impl_chat_topic",
+        )
+    with chat_ctrl_2:
+        st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+        if st.button("Clear Chat", key="gm_impl_chat_clear", use_container_width=True):
+            st.session_state["gm_impl_chat_history"] = []
+            st.rerun()
+
+    if "gm_impl_chat_history" not in st.session_state:
+        st.session_state["gm_impl_chat_history"] = []
+
+    qp1, qp2, qp3 = st.columns(3)
+    quick_prompt: str | None = None
+    if qp1.button("📋 Step-by-step execution plan", key="gm_qp_steps", use_container_width=True):
+        quick_prompt = f"Give me a concrete step-by-step implementation plan with timeline and owners for: {selected_rec_topic}"
+    if qp2.button("✉️ Draft outreach email & checklist", key="gm_qp_email", use_container_width=True):
+        quick_prompt = f"Draft a practical B2B outreach email and distributor/clinic qualification checklist to implement: {selected_rec_topic}"
+    if qp3.button("🛡️ MDR / regulatory & risk checklist", key="gm_qp_mdr", use_container_width=True):
+        quick_prompt = f"What EU MDR/IVDR compliance documents, pricing/freight guardrails, and approval steps are needed before executing: {selected_rec_topic}"
+
+    for msg in st.session_state["gm_impl_chat_history"]:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+            if msg.get("meta"):
+                st.caption(msg["meta"])
+
+    typed_prompt = st.chat_input(
+        "Ask AI how to implement a recommendation (e.g., 'How do we execute Slovakia Tier 3 recovery step-by-step?')...",
+        key="gm_impl_chat_input",
+    )
+    active_prompt = quick_prompt or typed_prompt
+    if active_prompt:
+        cid_chat = "comp_zeus" if active_cid == "global" else active_cid
+        st.session_state["gm_impl_chat_history"].append({"role": "user", "content": active_prompt})
+        with st.chat_message("user"):
+            st.markdown(active_prompt)
+        with st.chat_message("assistant"):
+            with st.spinner("AI Implementation Coach is preparing your step-by-step guide..."):
+                res = ask_implementation_coach(
+                    repo=repo,
+                    company_id=cid_chat,
+                    user_question=active_prompt,
+                    history=st.session_state["gm_impl_chat_history"][:-1],
+                    weak_markets=weak_for_chat,
+                    marketing_analysis=ma_res,
+                    country_discovery=disc,
+                    selected_topic=selected_rec_topic,
+                )
+            st.markdown(res["answer"])
+            meta_txt = f"Provider: {res['provider']} · Model: {res['model']} · Est. Cost: ${res['cost_usd']:.5f}"
+            st.caption(meta_txt)
+        st.session_state["gm_impl_chat_history"].append(
+            {"role": "assistant", "content": res["answer"], "meta": meta_txt}
+        )
+        if quick_prompt:
+            st.rerun()
+
+elif nav == "Social Media Expert":
+    st.header("Social Media Expert — Layla (Account Detection, Growth & Device Content)")
+    st.caption(
+        "Led by **Layla (Social Media Growth & Video Expert)** with Isabella, Sercan, Noah, Zeynep & Charlotte. "
+        "Auto-detects ZEUS social media accounts from your website, diagnoses growth priorities, and builds EU MDR-compliant videos & posts for every ZEUS device."
+    )
+    sm_cid = "comp_zeus" if active_cid == "global" else active_cid
+
+    # 1. Auto-Detect Social Media Accounts from Website
+    st.subheader("1. Auto-Detect Social Media Accounts")
+    det_col1, det_col2 = st.columns([3, 1])
+    with det_col1:
+        site_to_scan = st.text_input("Website URL to Scan for Social Accounts", "https://zeusbioscience.com/", key="sm_scan_url")
+    with det_col2:
+        st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+        run_detect = st.button("Detect Social Accounts", key="sm_detect_btn", use_container_width=True)
+
+    if run_detect:
+        with st.spinner(f"Layla is scanning {site_to_scan} and verifying YouTube, Instagram, Facebook & LinkedIn..."):
+            det_res = run_async(detect_social_accounts_from_website(site_to_scan.strip() or "https://zeusbioscience.com/"))
+        st.session_state["last_social_detection"] = det_res
+
+    det_res = st.session_state.get("last_social_detection")
+    if det_res:
+        st.info(f"**Scan Status:** `{det_res['scan_status']}` — {det_res['scan_note']}")
+        if det_res.get("missing_from_website"):
+            st.warning(
+                "Missing social links on website header/footer: "
+                + ", ".join(det_res["missing_from_website"])
+                + " — Add these links to zeusbioscience.com so visitors & Google/AI crawlers connect all accounts."
+            )
+        for acc in det_res.get("accounts", []):
+            with st.container(border=True):
+                st.markdown(
+                    f"**{acc['platform']}** (`{acc['handle']}`) · Live: `{acc['live_status']}` · Website Link: `{acc['linked_on_website']}`"
+                )
+                st.markdown(f"- **URL:** {acc['url']}")
+                st.markdown(f"- **Observed Status:** {acc['observed_stats']}")
+                st.markdown(f"- **How to Develop This Account:** {acc['priority_fix']}")
+
+    # 2. Account Development Plan & Full Team Audit
+    st.divider()
+    st.subheader("2. How to Develop Each Account (YouTube, Instagram, Facebook, LinkedIn)")
+    sm_expert_focus = st.text_input(
+        "Optional Focus for Layla & Social Team",
+        "Grow followers, watch-time & B2B IVF distributor inquiries across YouTube, IG, FB & LinkedIn",
+        key="sm_expert_focus",
+    )
+    if st.button("Run Full Social Media Growth Audit (Layla + Team)", key="sm_expert_audit_btn") and has_perm(role, "missions:create"):
+        with st.spinner("Layla, Isabella, Sercan, Noah, Zeynep & Charlotte are auditing all channels..."):
+            audit_res = run_async(run_social_media_audit(repo, sm_cid, sm_expert_focus))
+        st.session_state["last_social_audit"] = audit_res
+        st.success(audit_res["executive_summary"])
+
+    for ch in ZEUS_SOCIAL_CHANNELS:
+        with st.expander(f"{ch['platform']} ({ch['handle']}) — {ch['observed_stats']}", expanded=False):
+            st.markdown(f"**URL:** {ch['url']}")
+            st.markdown(f"- **What to Improve:** {ch['what_to_improve']}")
+            st.markdown(f"- **How to Develop:** {ch['how_to_improve']}")
+            st.markdown(f"- **What to Share:** {ch['what_to_share']}")
+
+    # 3. Video & Post Recommendations for EACH ZEUS Device
+    st.divider()
+    st.subheader("3. Video & Post Recommendations for Each ZEUS Device")
+    st.caption("Tailored EU MDR-compliant video scripts & post concepts for all 5 ZEUS Bioscience product lines.")
+    for item in ZEUS_DEVICE_SOCIAL_PLAYBOOK:
+        with st.expander(f"🔬 {item['device']}", expanded=True):
+            st.caption(f"Target Audience: {item['audience']}")
+            vc1, vc2 = st.columns(2)
+            with vc1:
+                v = item["video_recommendation"]
+                with st.container(border=True):
+                    st.markdown(f"**🎬 Video Recommendation** (`{v['format']}`)")
+                    st.markdown(f"**Title:** {v['title']}")
+                    st.markdown(f"- **3-Second Hook:** {v['hook']}")
+                    st.markdown(f"- **Shot-by-Shot Flow:** {v['shots']}")
+                    st.caption(f"EU MDR Compliance: {v['compliance']}")
+            with vc2:
+                p = item["post_recommendation"]
+                with st.container(border=True):
+                    st.markdown(f"**📝 Post / Carousel Recommendation** (`{p['format']}`)")
+                    st.markdown(f"**Title:** {p['title']}")
+                    st.markdown(f"- **Copy / Slides Outline:** {p['copy_outline']}")
+                    st.markdown(f"- **CTA & Link Routing:** {p['cta']}")
+
+    # 4. Live AI Video Script & Post Generator (Layla)
+    st.divider()
+    st.subheader("4. Ask Layla to Generate a Custom Video Script & Post Pack")
+    g1, g2, g3 = st.columns(3)
+    device_names = [d["device"] for d in ZEUS_DEVICE_SOCIAL_PLAYBOOK]
+    sel_device = g1.selectbox("Select ZEUS Device", device_names, key="layla_dev")
+    sel_platform = g2.selectbox(
+        "Target Platform(s)",
+        [
+            "Instagram Reels + YouTube Shorts + LinkedIn",
+            "LinkedIn PDF Carousel + Executive Post",
+            "YouTube 3-Minute Lab Walkthrough",
+            "Instagram Carousel (Saves & DM Sends)",
+            "Facebook Native Reel + Distributor Post",
+        ],
+        key="layla_plat",
+    )
+    sel_lang = g3.selectbox("Language", ["English", "Turkish", "French"], key="layla_lang")
+    sel_goal = st.text_input(
+        "Campaign Goal / Market Focus",
+        "Generate IVF clinic demo bookings & regional distributor inquiries (Algeria / MENA / EU)",
+        key="layla_goal",
+    )
+    if st.button("🎬 Generate Custom Video Script & Post Pack (Layla)", key="layla_gen_btn"):
+        with st.spinner(f"Layla is writing a custom {sel_lang} video script & post pack for {sel_device}..."):
+            pack = generate_device_social_pack(
+                repo=repo,
+                company_id=sm_cid,
+                device_name=sel_device,
+                platform=sel_platform,
+                language=sel_lang,
+                goal=sel_goal,
+            )
+        st.session_state["last_layla_pack"] = {"device": sel_device, "platform": sel_platform, "lang": sel_lang, **pack}
+
+    layla_pack = st.session_state.get("last_layla_pack")
+    if layla_pack:
+        with st.container(border=True):
+            st.markdown(f"**Layla's Generated Pack — {layla_pack['device']} ({layla_pack['platform']} · {layla_pack['lang']})**")
+            st.markdown(layla_pack["content"])
+            st.caption(
+                f"Provider: {layla_pack['provider']} · Model: {layla_pack['model']} · Est. Cost: ${layla_pack['cost_usd']:.5f}"
+            )
+
+    # 5. Interactive Chat with Layla (Ask Clarifications & Step-by-Step How-To)
+    st.divider()
+    st.subheader("5. 💬 Talk to Layla — Ask Questions & How to Implement Any Recommendation")
+    st.caption(
+        "Need clarification on any channel audit bullet, video idea, or post recommendation? "
+        "Ask Layla directly for click-by-click instructions, exact copy to paste, or filming tips."
+    )
+    sm_topic_options = (
+        ["General / All Social Media & Device Recommendations"]
+        + [f"{c['platform']} ({c['handle']}): {c['how_to_improve'][:140]}" for c in ZEUS_SOCIAL_CHANNELS]
+        + [f"Device — {d['device']}" for d in ZEUS_DEVICE_SOCIAL_PLAYBOOK]
+    )
+    sc1, sc2 = st.columns([4, 1])
+    with sc1:
+        sm_chat_topic = st.selectbox("Focus Topic (optional)", sm_topic_options, key="sm_ai_topic")
+    with sc2:
+        st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+        if st.button("Clear Chat", key="sm_ai_clear", use_container_width=True):
+            st.session_state["sm_ai_chat_history"] = []
+            st.rerun()
+
+    if "sm_ai_chat_history" not in st.session_state:
+        st.session_state["sm_ai_chat_history"] = []
+
+    sq1, sq2, sq3 = st.columns(3)
+    sm_quick: str | None = None
+    if sq1.button("🧭 How do I do this step-by-step?", key="sm_qp_1", use_container_width=True):
+        sm_quick = f"Walk me through step-by-step (where to click and what to enter) to implement: {sm_chat_topic}"
+    if sq2.button("✍️ Write exact copy / bio / hashtags", key="sm_qp_2", use_container_width=True):
+        sm_quick = f"Give me the exact ready-to-paste bio, caption, first-comment link, and hashtags for: {sm_chat_topic}"
+    if sq3.button("🎥 How do I film & edit this video?", key="sm_qp_3", use_container_width=True):
+        sm_quick = f"Explain simply how my team can film, edit, and post the recommended video for: {sm_chat_topic}"
+
+    for msg in st.session_state["sm_ai_chat_history"]:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+            if msg.get("meta"):
+                st.caption(msg["meta"])
+
+    sm_typed = st.chat_input(
+        "Ask Layla anything (e.g., 'What is a Trial Reel on Instagram and how do I post one?' or 'How do I claim facebook.com/ZeusBioscience?')...",
+        key="sm_ai_chat_input",
+    )
+    sm_prompt = sm_quick or sm_typed
+    if sm_prompt:
+        st.session_state["sm_ai_chat_history"].append({"role": "user", "content": sm_prompt})
+        with st.chat_message("user"):
+            st.markdown(sm_prompt)
+        with st.chat_message("assistant"):
+            with st.spinner("Layla is preparing your step-by-step answer..."):
+                sm_chat_res = ask_implementation_coach(
+                    repo=repo,
+                    company_id=sm_cid,
+                    user_question=sm_prompt,
+                    history=st.session_state["sm_ai_chat_history"][:-1],
+                    social_channels=ZEUS_SOCIAL_CHANNELS,
+                    device_playbook=ZEUS_DEVICE_SOCIAL_PLAYBOOK,
+                    social_detection=st.session_state.get("last_social_detection"),
+                    selected_topic=sm_chat_topic,
+                    persona_name="Layla (Social Media Growth & Video Expert)",
+                )
+            st.markdown(sm_chat_res["answer"])
+            sm_meta = f"Provider: {sm_chat_res['provider']} · Model: {sm_chat_res['model']} · Est. Cost: ${sm_chat_res['cost_usd']:.5f}"
+            st.caption(sm_meta)
+        st.session_state["sm_ai_chat_history"].append(
+            {"role": "assistant", "content": sm_chat_res["answer"], "meta": sm_meta}
+        )
+        if sm_quick:
+            st.rerun()
 
 elif nav == "Meetings":
     st.header("Virtual Conference Room")

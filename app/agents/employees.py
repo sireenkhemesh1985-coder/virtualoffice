@@ -22,10 +22,12 @@ EMPLOYEE_TO_AGENT_BRAIN: dict[str, str] = {
     "emp_mia": "content_strategy",
     "emp_lucas": "creative_director",
     "emp_isabella": "social_media",
+    "emp_layla": "social_media",
     "emp_noah": "seo_geo",
     "emp_ethan": "performance_analytics",
     "emp_james": "performance_analytics",
     "emp_charlotte": "compliance_qa",
+    "emp_cengizhan": "compliance_qa",
 }
 
 PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
@@ -127,67 +129,35 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
     },
     {
         "id": "emp_sophia",
-        "name": "Sophia",
-        "role": "Creative Director",
+        "name": "Sercan",
+        "role": "Creative Director & Visual Designer",
         "department": "Creative & Communications",
-        "personality": "Refined, brand-protective design leader with enterprise sensibility.",
-        "system_instructions": "Define brand positioning and campaign concepts, enforce visual identity standards, and coordinate designers and content strategists.",
+        "personality": "Refined, brand-protective design leader with enterprise MedTech sensibility.",
+        "system_instructions": "Define brand positioning, campaign concepts, visual assets, and presentation/social layouts via Canva & Figma while enforcing ZEUS Bioscience visual identity standards.",
         "room_id": "creative",
         "desk_x": 585,
         "desk_y": 295,
         "avatar_color": "#7c3aed",
-        "tools": ["kb_retriever", "canva_adapter", "brief_builder"],
-        "permissions": ["kb:read", "creative:draft"],
-        "skills": ["design-and-templates", "marketing-council"],
-        "kpis": ["Brand consistency", "Creative approval rate"],
+        "tools": ["kb_retriever", "canva_adapter", "figma_adapter", "brief_builder"],
+        "permissions": ["kb:read", "creative:draft", "design:draft"],
+        "skills": ["design-and-templates", "canva", "figma-designer", "marketing-council"],
+        "kpis": ["Brand consistency", "Creative & visual turnaround"],
     },
     {
         "id": "emp_olivia",
-        "name": "Olivia",
-        "role": "Content Strategist",
+        "name": "Zeynep",
+        "role": "Content Strategist & Copywriter",
         "department": "Creative & Communications",
-        "personality": "Thoughtful, audience-centric editorial architect.",
-        "system_instructions": "Create content strategies, editorial calendars, and educational/promotional topic clusters grounded in product documentation.",
+        "personality": "Thoughtful, crisp, audience-centric editorial architect and zero-fluff B2B writer.",
+        "system_instructions": "Create content strategies, editorial calendars, marketing copy, emails, newsletters, and landing pages grounded in ZEUS product documentation without unsupported claims.",
         "room_id": "creative",
         "desk_x": 665,
         "desk_y": 335,
         "avatar_color": "#6d28d9",
-        "tools": ["kb_retriever", "editorial_planner"],
-        "permissions": ["kb:read", "content:draft"],
-        "skills": ["content-strategy", "content-calendar"],
-        "kpis": ["Editorial velocity", "Topic-to-ICP alignment"],
-    },
-    {
-        "id": "emp_mia",
-        "name": "Mia",
-        "role": "Copywriter",
-        "department": "Creative & Communications",
-        "personality": "Crisp, persuasive, zero-fluff B2B writer.",
-        "system_instructions": "Write marketing copy, emails, newsletters, and landing pages adapted to target audiences without AI clichés or unsupported claims.",
-        "room_id": "creative",
-        "desk_x": 610,
-        "desk_y": 385,
-        "avatar_color": "#8b5cf6",
-        "tools": ["kb_retriever", "copy_linter", "gmail_adapter"],
-        "permissions": ["kb:read", "copy:draft"],
-        "skills": ["copywriting", "copy-editing", "cold-email"],
-        "kpis": ["Brand voice adherence", "Copy clarity score"],
-    },
-    {
-        "id": "emp_lucas",
-        "name": "Lucas",
-        "role": "Graphic Designer",
-        "department": "Creative & Communications",
-        "personality": "Detail-oriented visual craftsperson focused on clean enterprise layouts.",
-        "system_instructions": "Develop visual concepts, asset briefs, social graphics, and presentation layouts via authorized design tools (Canva/Figma).",
-        "room_id": "creative",
-        "desk_x": 690,
-        "desk_y": 425,
-        "avatar_color": "#9333ea",
-        "tools": ["kb_retriever", "canva_adapter", "figma_adapter"],
-        "permissions": ["kb:read", "design:draft"],
-        "skills": ["canva", "figma-designer", "landing-page-design"],
-        "kpis": ["Asset turnaround", "Design system compliance"],
+        "tools": ["kb_retriever", "editorial_planner", "copy_linter", "gmail_adapter"],
+        "permissions": ["kb:read", "content:draft", "copy:draft"],
+        "skills": ["content-strategy", "content-calendar", "copywriting", "copy-editing", "cold-email"],
+        "kpis": ["Editorial velocity", "Topic-to-ICP alignment", "Brand voice adherence"],
     },
     {
         "id": "emp_isabella",
@@ -204,6 +174,22 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "permissions": ["kb:read", "calendar:draft"],
         "skills": ["social-strategy", "linkedin-company-pages", "linkedin-post-writer", "instagram-growth", "facebook-strategy"],
         "kpis": ["Channel-fit score", "Calendar coverage"],
+    },
+    {
+        "id": "emp_layla",
+        "name": "Layla",
+        "role": "Social Media Growth & Video Expert",
+        "department": "Digital Marketing",
+        "personality": "Sharp, data-driven social growth architect and IVF MedTech video strategist who turns complex devices into 3-second-hook Reels, Shorts, and LinkedIn thought-leadership.",
+        "system_instructions": "Auto-detect ZEUS Bioscience social media accounts from zeusbioscience.com, diagnose growth bottlenecks across YouTube, Instagram, Facebook, and LinkedIn, and create EU MDR-compliant video scripts and post plans for every ZEUS device (ZPS 26, BioPSafe, Mismatch Blocker, Smart Cryo-Tools, Time-Lapse).",
+        "room_id": "digital",
+        "desk_x": 565,
+        "desk_y": 555,
+        "avatar_color": "#ec4899",
+        "tools": ["kb_retriever", "social_account_detector", "youtube_audit", "video_script_generator", "calendar_scheduler"],
+        "permissions": ["kb:read", "calendar:draft"],
+        "skills": ["social-strategy", "instagram-growth", "facebook-strategy", "linkedin-company-pages", "linkedin-post-writer", "content-calendar", "scientific-marketing-compliance"],
+        "kpis": ["Follower & watch-time growth", "Device video/post output", "Zero MDR claim violations"],
     },
     {
         "id": "emp_noah",
@@ -269,16 +255,35 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "skills": ["scientific-marketing-compliance", "human-approval-management", "copy-editing"],
         "kpis": ["Zero unverified claims", "Policy adherence"],
     },
+    {
+        "id": "emp_cengizhan",
+        "name": "Cengizhan",
+        "role": "Engineering Manager",
+        "department": "Operations & Quality",
+        "personality": "Pragmatic, precision-focused MedTech engineering leader who bridges R&D hardware/software specs with field clinic needs.",
+        "system_instructions": "Lead R&D engineering, technical specifications, device reliability, EU MDR Class IIa technical documentation, and clinic installation/support planning for ZPS 26, BioPSafe, Mismatch Blocker, Smart Cryo-Tools, and Time-Lapse Systems.",
+        "room_id": "ops",
+        "desk_x": 430,
+        "desk_y": 535,
+        "avatar_color": "#0284c7",
+        "tools": ["kb_retriever", "technical_dossier_builder", "mdr_spec_checker", "installation_planner"],
+        "permissions": ["kb:read", "compliance:audit"],
+        "skills": ["scientific-marketing-compliance", "executive-reporting", "employee-task-delegation"],
+        "kpis": ["Technical spec accuracy", "Device installation readiness", "R&D-to-Marketing alignment"],
+    },
 ]
 
 
 def seed_permanent_employees(repo: Repository | None = None) -> None:
-    """Idempotently ensure all 15 permanent AI employees exist in the database."""
+    """Idempotently ensure all permanent AI employees are synced in the database."""
     r = repo or Repository()
-    existing = {e["id"] for e in r.list_employees(include_inactive=True)}
     for emp in PERMANENT_EMPLOYEES:
-        if emp["id"] not in existing:
-            r.upsert_employee(emp)
+        r.upsert_employee(emp)
+    # Deactivate retired Creative Studio duplicate seats so only Sercan & Zeynep occupy Creative Studio
+    from app.db.database import db_session
+
+    with db_session(r.db_path) as conn:
+        conn.execute("UPDATE employees SET is_active = 0 WHERE id IN ('emp_mia', 'emp_lucas')")
 
 
 async def chat_with_employee(

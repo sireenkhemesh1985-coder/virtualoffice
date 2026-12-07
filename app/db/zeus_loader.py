@@ -61,6 +61,36 @@ def ensure_zeus_workspace(db_path: Path | None = None) -> bool:
     with db_session(db_path) as conn:
         exists = conn.execute("SELECT id FROM companies WHERE id = 'comp_zeus'").fetchone()
         if exists:
+            conn.execute(
+                "UPDATE companies SET website = ? WHERE id = 'comp_zeus'",
+                ("https://zeusbioscience.com/",),
+            )
+            extra_kb = [
+                (
+                    "kb_zeus_07",
+                    "comp_zeus",
+                    "compliance",
+                    "Official Website Documentation, Certificates & Multilingual Manuals (zeusbioscience.com)",
+                    "Official website: https://zeusbioscience.com/. Support & documentation portal organized by product line (Pulse Stimulator, Mismatch Blocker, BioPSafe, Smart Cryo-Tools, Time-Lapse). Available assets: CE attestations, EMC & LVD conformity certificates, ISO 13485:2016, ISO 14001, ISO 45001 certificates; User Manuals & operating guidelines in English (EN), French (FR), and Turkish (TR) — directly accelerating Francophone market entry (Algeria, Morocco, Tunisia, Belgium, France); QC Test Reports including Bacterial Endotoxin (LAL), sterility reports, Standard Mouse Embryo Assay (MEA) reports, MSDS for Electroliquid & Electrodish; and peer-reviewed scientific publications on piezo-electric Artificial Oocyte Activation (AOA).",
+                    json.dumps({"website": "https://zeusbioscience.com/", "languages": ["EN", "FR", "TR"], "iso": ["ISO 13485:2016", "ISO 14001", "ISO 45001"]}),
+                ),
+                (
+                    "kb_zeus_08",
+                    "comp_zeus",
+                    "product",
+                    "Full 5-Product Ecosystem & Video Library (zeusbioscience.com)",
+                    "ZEUS Bioscience offers a 5-pillar IVF lab ecosystem beyond ZPS 26: (1) ZEUS Pulse Stimulator (ZPS 26) + 1-Year Lyophilized Electroliquid + Electrodish for AOA/TFF/severe male factor/ROSI; (2) ZEUS Black-Box BioPSafe — embryo biopsy & PCR-tube traceability down to individual embryo/biopsy level with real-time stereo-microscope tracking, dual trackball control, and automatic report printing; (3) ZEUS Mismatch Blocker — digital witnessing system preventing gamete/sample mix-ups; (4) ZEUS Smart Cryo-Tools — digital cryopreservation with up to 4x storage efficiency, cryo-resistant barcodes, and in-tank traceability; (5) Time-Lapse Systems for embryo development monitoring. Official YouTube & website demo videos exist for BioPSafe Overview, Pulse Stimulator Walkthrough (incl. lyophilized Electroliquid prep), and Smart Cryo-Tools Demo — ideal as ungated/gated sales enablement assets in distributor & clinic outreach.",
+                    json.dumps({"website": "https://zeusbioscience.com/", "product_lines": ["ZPS 26", "BioPSafe", "Mismatch Blocker", "Smart Cryo-Tools", "Time-Lapse"]}),
+                ),
+            ]
+            for did, cid, cat, title, content, meta in extra_kb:
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO knowledge_documents (id, company_id, category, title, content, metadata_json, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (did, cid, cat, title, content, meta, now),
+                )
             return True
 
         conn.execute(
@@ -73,7 +103,7 @@ def ensure_zeus_workspace(db_path: Path | None = None) -> bool:
                 "ZEUS Bioscience",
                 "MedTech / ART & IVF Laboratory Innovations",
                 1,
-                "https://github.com/sireenkhemesh1985-coder/Global-dashboard",
+                "https://zeusbioscience.com/",
                 json.dumps([
                     "Turkey", "Jordan-Iraq (JO/IQ)", "South Korea", "Qatar (QA)",
                     "Saudi Arabia (KSA)", "Kuwait", "Bulgaria", "Ukraine", "Oman",
@@ -141,6 +171,22 @@ def ensure_zeus_workspace(db_path: Path | None = None) -> bool:
                 "Full 20-Market Tiered Portfolio & Weak-Market Recovery Strategy",
                 "Tier 1 Strongholds: Turkey ($513,644.58, 673 invoices), Jordan-Iraq ($175,840.02). Tier 2 Mid-Market: South Korea ($53,250), Qatar ($42,700), Saudi Arabia ($29,200), Kuwait ($22,750), Bulgaria ($19,330), Ukraine ($16,680), Oman ($14,804), Belgium ($14,041), Albania ($13,240). Tier 3 Weak/Under-penetrated Markets requiring recovery strategy: Syria ($9,620), Nigeria ($5,000), Slovakia ($2,200), Azerbaijan ($1,769 across 20 consumable-heavy invoices — upsell ZPS 26 hardware), United Kingdom ($1,440 — post-Brexit UKCA evaluation), Philippines ($847), UAE ($110 — high-potential GCC gap), Kazakhstan ($80). Tier 4 Prospective: Algeria (32 IVF clinics, ~14,000 cycles).",
                 json.dumps({"total_markets": 20, "source": "Zeus_Sales_Export_2026-11-03.csv + MedTech_Evidence_Checklist_Dossier_4Markets.md"}),
+            ),
+            (
+                "kb_zeus_07",
+                "comp_zeus",
+                "compliance",
+                "Official Website Documentation, Certificates & Multilingual Manuals (zeusbioscience.com)",
+                "Official website: https://zeusbioscience.com/. Support & documentation portal organized by product line (Pulse Stimulator, Mismatch Blocker, BioPSafe, Smart Cryo-Tools, Time-Lapse). Available assets: CE attestations, EMC & LVD conformity certificates, ISO 13485:2016, ISO 14001, ISO 45001 certificates; User Manuals & operating guidelines in English (EN), French (FR), and Turkish (TR) — directly accelerating Francophone market entry (Algeria, Morocco, Tunisia, Belgium, France); QC Test Reports including Bacterial Endotoxin (LAL), sterility reports, Standard Mouse Embryo Assay (MEA) reports, MSDS for Electroliquid & Electrodish; and peer-reviewed scientific publications on piezo-electric Artificial Oocyte Activation (AOA).",
+                json.dumps({"website": "https://zeusbioscience.com/", "languages": ["EN", "FR", "TR"], "iso": ["ISO 13485:2016", "ISO 14001", "ISO 45001"]}),
+            ),
+            (
+                "kb_zeus_08",
+                "comp_zeus",
+                "product",
+                "Full 5-Product Ecosystem & Video Library (zeusbioscience.com)",
+                "ZEUS Bioscience offers a 5-pillar IVF lab ecosystem beyond ZPS 26: (1) ZEUS Pulse Stimulator (ZPS 26) + 1-Year Lyophilized Electroliquid + Electrodish for AOA/TFF/severe male factor/ROSI; (2) ZEUS Black-Box BioPSafe — embryo biopsy & PCR-tube traceability down to individual embryo/biopsy level with real-time stereo-microscope tracking, dual trackball control, and automatic report printing; (3) ZEUS Mismatch Blocker — digital witnessing system preventing gamete/sample mix-ups; (4) ZEUS Smart Cryo-Tools — digital cryopreservation with up to 4x storage efficiency, cryo-resistant barcodes, and in-tank traceability; (5) Time-Lapse Systems for embryo development monitoring. Official YouTube & website demo videos exist for BioPSafe Overview, Pulse Stimulator Walkthrough (incl. lyophilized Electroliquid prep), and Smart Cryo-Tools Demo — ideal as ungated/gated sales enablement assets in distributor & clinic outreach.",
+                json.dumps({"website": "https://zeusbioscience.com/", "product_lines": ["ZPS 26", "BioPSafe", "Mismatch Blocker", "Smart Cryo-Tools", "Time-Lapse"]}),
             ),
         ]
 

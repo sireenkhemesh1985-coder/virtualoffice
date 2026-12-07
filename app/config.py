@@ -22,7 +22,7 @@ class Settings:
     db_path: Path = DATA_DIR / "command_center.db"
     gemini_api_key: str = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or ""
     openai_api_key: str = os.getenv("OPENAI_API_KEY") or ""
-    default_gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    default_gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     default_openai_model: str = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
     max_retries: int = int(os.getenv("AGENT_MAX_RETRIES", "2"))
 
@@ -43,6 +43,7 @@ settings = Settings()
 
 # Approximate USD per 1M tokens for transparent API cost monitoring
 MODEL_COSTS_PER_1M_TOKENS: dict[str, tuple[float, float]] = {
+    "gemini-3.5-flash-lite": (0.10, 0.40),
     "gemini-2.5-flash": (0.15, 0.60),
     "gemini-2.5-pro": (1.25, 10.00),
     "gpt-4o-mini": (0.15, 0.60),

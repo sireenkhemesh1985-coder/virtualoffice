@@ -10,6 +10,7 @@ import httpx
 from app.agents.base import BaseAgent
 from app.agents.employees import EMPLOYEE_TO_AGENT_BRAIN, seed_permanent_employees
 from app.agents.schemas import AgentInput
+from app.config import estimate_cost_usd, settings
 from app.db.database import utc_now
 from app.db.repository import Repository
 
@@ -75,6 +76,114 @@ ZEUS_SOCIAL_CHANNELS: list[dict[str, Any]] = [
             "2x/week native Reels (MEFS 2026 booth walkthroughs, product demos) + "
             "1x/week trust-building post (distributor milestones, Ankara R&D team spotlight) with demo link in first comment."
         ),
+    },
+    {
+        "platform": "LinkedIn",
+        "handle": "ZEUS Bioscience (Company Page)",
+        "url": "https://www.linkedin.com/company/zeusbioscience",
+        "observed_stats": "Primary B2B IVF Clinic Director & MedTech Distributor channel (Employee Advocacy required)",
+        "what_to_improve": (
+            "1) Company pages alone get minimal organic feed reach without executive/employee advocacy; "
+            "2) Missing weekly PDF Document Carousels (ESHRE AOA protocols, ISO 13485/CE dossiers, distributor ROI); "
+            "3) External links placed inside post body reduce distribution."
+        ),
+        "how_to_improve": (
+            "Pair Company Page credibility posts with CEO Sireen & team personal posts (Employee Advocacy); "
+            "publish 1 native PDF Document Carousel/week + 1 short native demo video; "
+            "place zeusbioscience.com links in the FIRST COMMENT; run the 'Comment PROTOCOL' B2B lead magnet loop."
+        ),
+        "what_to_share": (
+            "2x/week: 1 technical PDF carousel (e.g., 1-Year Lyophilized Electroliquid vs 2-month liquid logistics, "
+            "BioPSafe biopsy traceability) + 1 native 45s device workflow video with 'Comment PROTOCOL' CTA."
+        ),
+    },
+]
+
+ZEUS_DEVICE_SOCIAL_PLAYBOOK: list[dict[str, Any]] = [
+    {
+        "device": "ZEUS Pulse Stimulator (ZPS 26) + 1-Year Lyophilized Electroliquid",
+        "audience": "Senior Embryologists, IVF Lab Directors, Regional MedTech Distributors (MENA, EU, APAC)",
+        "video_recommendation": {
+            "format": "YouTube Short / Instagram Reel / LinkedIn Native Video (35–45s) + 3-Min YouTube Lab Walkthrough",
+            "title": "How Lyophilized Electroliquid Solves the 2-Month Shelf-Life Bottleneck in Piezo AOA",
+            "hook": "Still throwing away expired AOA media every 60 days? Watch how 1-year lyophilized powder prepares in 30 seconds.",
+            "shots": "0–3s: Cold-chain expiry pain visual | 3–18s: Reconstituting lyophilized Electroliquid + loading Electrodish 1x2 | 18–35s: ZPS 26 controlled pulse interface | 35–45s: CTA to zeusbioscience.com/support for EN/FR/TR manuals & MEA reports.",
+            "compliance": "EU MDR Class IIa safe: focus on controlled calcium oscillation workflow, MEA >=80% at 96h QC, and logistics shelf-life; NEVER claim 'guaranteed pregnancy' or 'miracle IVF'.",
+        },
+        "post_recommendation": {
+            "format": "LinkedIn PDF Carousel (6 slides) + Instagram Saveable Carousel",
+            "title": "5 Lab Checks Before Assisted Oocyte Activation (ESHRE Good Practice + ZPS 26 Workflow)",
+            "copy_outline": "Slide 1: Hook on TFF/severe male factor workflow | Slide 2: ESHRE AOA protocol criteria | Slide 3: Why 1-Year Lyophilized Electroliquid cuts customs/freight waste | Slide 4: MEA >=80% & LAL endotoxin QC standards | Slide 5: EN/FR/TR manuals available | Slide 6: 'Comment PROTOCOL for the ZPS 26 Clinical & Distributor Pack'.",
+            "cta": "Put https://zeusbioscience.com/ documentation link in the FIRST COMMENT.",
+        },
+    },
+    {
+        "device": "ZEUS Black-Box BioPSafe",
+        "audience": "PGT-A / Embryo Biopsy Labs, Quality Managers, High-Volume IVF Clinics",
+        "video_recommendation": {
+            "format": "Instagram Reel / YouTube Short / LinkedIn Video (30–45s)",
+            "title": "Beyond Dish Matching: Tracking Every Individual Embryo & PCR Tube in Real Time",
+            "hook": "Standard witnessing stops at the dish. What happens when you biopsy 12 embryos into 12 PCR tubes?",
+            "shots": "0–3s: Close-up of biopsy pipette & PCR tubes | 3–20s: Stereo-microscope real-time tracking + dual trackball control | 20–35s: Automatic audit-ready biopsy report printing | 35–45s: CTA for live BioPSafe demo.",
+            "compliance": "Focus strictly on chain-of-custody traceability, error reduction workflow, and automated lab documentation.",
+        },
+        "post_recommendation": {
+            "format": "LinkedIn Thought-Leadership Post + Instagram Carousel",
+            "title": "Why PGT-A Labs Are Upgrading from Dish-Level to Embryo-Level Traceability",
+            "copy_outline": "Explain the biopsy-to-PCR-tube risk gap, show how BioPSafe's stereo-microscope tracking + dual trackball + automatic report printing protects both patients and embryologists, and link the BioPSafe overview video in the first comment.",
+            "cta": "DM 'BIOPSAFE' or comment 'DEMO' for the 2-minute lab walkthrough video.",
+        },
+    },
+    {
+        "device": "ZEUS Mismatch Blocker",
+        "audience": "IVF Clinic Owners, Lab Directors, Accreditation Auditors (CAP / ISO / EU)",
+        "video_recommendation": {
+            "format": "YouTube Short / IG Reel / FB Reel (30s)",
+            "title": "Zero-Error Witnessing: How Digital Verification Prevents Gamete Mix-Ups",
+            "hook": "One mislabeled dish can destroy a clinic's reputation forever. Here is how digital witnessing locks every step.",
+            "shots": "0–3s: Alert visual on mismatch warning | 3–18s: Step-by-step sample verification at the bench | 18–26s: Instant audit trail log | 26–30s: CTA to request a clinic witnessing audit.",
+            "compliance": "Emphasize digital double-witnessing compliance, lab safety workflow, and ISO 13485 quality standards.",
+        },
+        "post_recommendation": {
+            "format": "Facebook & LinkedIn Case-Style Post + Instagram Story Highlight",
+            "title": "Manual Double-Witnessing vs. Digital Witnessing: What Changes on a Busy Monday Morning?",
+            "copy_outline": "Compare interruptions/fatigue of manual colleague call-outs vs. continuous automated verification with ZEUS Mismatch Blocker. Invite clinic directors to comment their current witnessing setup.",
+            "cta": "Link zeusbioscience.com Mismatch Blocker specs in the first comment.",
+        },
+    },
+    {
+        "device": "ZEUS Smart Cryo-Tools",
+        "audience": "Cryo-Bank Managers, High-Volume IVF Labs, Fertility Preservation Centers",
+        "video_recommendation": {
+            "format": "YouTube Walkthrough (2–3 min with Chapters) + 30s IG/YT Short",
+            "title": "4x More Cryo Storage Without Buying Another Liquid Nitrogen Tank",
+            "hook": "Running out of liquid nitrogen tank space? See how Smart Cryo-Tools multiply storage capacity up to 4x.",
+            "shots": "0–3s: Crowded cryo tank problem | 3–18s: Smart Cryo-Tools ergonomic handling & cryo-resistant barcodes | 18–26s: Digital in-tank traceability lookup | 26–30s: CTA for Cryo-Tools spec sheet.",
+            "compliance": "Ground in ergonomic cryo handling, cryo-resistant barcode durability, and up to 4x storage efficiency from official ZEUS product materials.",
+        },
+        "post_recommendation": {
+            "format": "Instagram Saveable Infographic + LinkedIn Poll",
+            "title": "How Much Liquid Nitrogen Tank Capacity Is Your Lab Losing to Legacy Canes?",
+            "copy_outline": "Run a LinkedIn Poll ('What is your #1 cryo-bank headache? Tank space / Barcode readability / Sample retrieval speed / Audit logs') and follow up with a 4-slide Smart Cryo-Tools breakdown.",
+            "cta": "Link Smart Cryo-Tools YouTube demo in the first comment.",
+        },
+    },
+    {
+        "device": "ZEUS Time-Lapse Systems",
+        "audience": "IVF Medical Directors, Senior Embryologists, Premium Fertility Clinics",
+        "video_recommendation": {
+            "format": "YouTube Educational Clip + LinkedIn Native Video (45–60s)",
+            "title": "Continuous Embryo Monitoring Without Disturbing Culture Stability",
+            "hook": "Every time an incubator door opens, culture stability drops. Here is how integrated Time-Lapse protects your workflow.",
+            "shots": "0–5s: Incubator door-opening disruption visual | 5–30s: Continuous morphokinetic monitoring interface | 30–45s: Team review & patient communication value | 45–60s: CTA for Time-Lapse technical brochure.",
+            "compliance": "Position around uninterrupted culture environment and objective morphokinetic documentation; avoid unverified live-birth-rate promises.",
+        },
+        "post_recommendation": {
+            "format": "LinkedIn Technical Carousel + YouTube Community Post",
+            "title": "Building an Integrated Digital IVF Lab: Time-Lapse + Witnessing + Cryo Traceability",
+            "copy_outline": "Show how ZEUS connects all 5 lab pillars (ZPS 26, BioPSafe, Mismatch Blocker, Smart Cryo-Tools, Time-Lapse) under one ISO 13485:2016 manufacturer with EN/FR/TR documentation.",
+            "cta": "Invite distributors & lab directors to request the full 5-Product ZEUS Catalog via comment/DM.",
+        },
     },
 ]
 
@@ -170,9 +279,14 @@ async def run_social_media_audit(
 
     steps = [
         (
+            "emp_layla",
+            "Social Media Growth, Account Detection & Device Video Strategy",
+            f"As Social Media Growth & Video Expert, diagnose ZEUS Bioscience's social channels ({channel_brief}) and prioritize highest-ROI account growth fixes and device video hooks for ZPS 26, BioPSafe, Mismatch Blocker, Smart Cryo-Tools & Time-Lapse.{focus_note}",
+        ),
+        (
             "emp_isabella",
-            "Social Channel Audit (YouTube, Instagram, Facebook)",
-            f"Audit ZEUS Bioscience's 3 channels ({channel_brief}). Identify what to improve, how to improve, and weekly posting cadence.{focus_note}",
+            "Social Channel Audit (YouTube, Instagram, Facebook, LinkedIn)",
+            f"Audit ZEUS Bioscience's channels ({channel_brief}). Identify what to improve, how to improve, and weekly posting cadence.{focus_note}",
         ),
         (
             "emp_sophia",
@@ -322,3 +436,179 @@ async def auto_run_daily_social_check_if_due(
         check_mode="daily",
         allow_live_web=allow_live_web,
     )
+
+
+async def detect_social_accounts_from_website(
+    website_url: str = "https://zeusbioscience.com/",
+) -> dict[str, Any]:
+    """Scan the company website live to auto-detect linked social accounts, check reachability, and flag gaps."""
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; ZEUS-VirtualOffice-SocialDetector/1.0)"}
+    url_patterns: list[tuple[str, str]] = [
+        ("YouTube", r"https?://(?:www\.)?(?:youtube\.com/(?:@[\w\.-]+|channel/[\w-]+|c/[\w-]+|user/[\w-]+)|youtu\.be/[\w-]+)"),
+        ("Instagram", r"https?://(?:www\.)?instagram\.com/[\w\.-]+/?"),
+        ("Facebook", r"https?://(?:www\.)?facebook\.com/(?:profile\.php\?id=\d+|[\w\.-]+/?)"),
+        ("LinkedIn", r"https?://(?:www\.)?linkedin\.com/(?:company|in)/[\w%-]+/?"),
+        ("X / Twitter", r"https?://(?:www\.)?(?:twitter\.com|x\.com)/[\w_]+/?"),
+        ("TikTok", r"https?://(?:www\.)?tiktok\.com/@[\w\.-]+/?"),
+    ]
+
+    found_on_site: dict[str, list[str]] = {}
+    scan_status = "unreachable"
+    scan_note = ""
+
+    try:
+        async with httpx.AsyncClient(timeout=10.0, follow_redirects=True, headers=headers) as client:
+            resp = await client.get(website_url)
+            scan_status = f"HTTP {resp.status_code}"
+            html = resp.text or ""
+            for platform, pat in url_patterns:
+                matches = sorted(set(re.findall(pat, html, flags=re.IGNORECASE)))
+                cleaned = [m.rstrip('"\'<>);,') for m in matches if "sharer" not in m.lower() and "intent/tweet" not in m.lower()]
+                if cleaned:
+                    found_on_site[platform] = cleaned
+            scan_note = f"Scanned {website_url} ({len(html):,} chars); found {sum(len(v) for v in found_on_site.values())} social link(s)."
+    except Exception as exc:
+        scan_note = f"Website scan timeout/error ({type(exc).__name__}); using verified ZEUS channel registry."
+
+    detected_rows: list[dict[str, Any]] = []
+    known_by_platform = {c["platform"]: c for c in ZEUS_SOCIAL_CHANNELS}
+    all_platforms = list(known_by_platform.keys()) + [p for p in found_on_site.keys() if p not in known_by_platform]
+
+    async with httpx.AsyncClient(timeout=7.0, follow_redirects=True, headers=headers) as client:
+        for plat in all_platforms:
+            known = known_by_platform.get(plat)
+            site_urls = found_on_site.get(plat, [])
+            primary_url = site_urls[0] if site_urls else (known["url"] if known else "")
+            linked_on_site = "Yes (Detected on website)" if site_urls else "No (Missing from website header/footer!)"
+
+            live_status = "not_checked"
+            if primary_url:
+                try:
+                    r = await client.get(primary_url)
+                    live_status = f"HTTP {r.status_code}"
+                except Exception as exc:
+                    live_status = f"Timeout ({type(exc).__name__})"
+
+            detected_rows.append(
+                {
+                    "platform": plat,
+                    "handle": known["handle"] if known else primary_url.rstrip("/").split("/")[-1],
+                    "url": primary_url,
+                    "linked_on_website": linked_on_site,
+                    "live_status": live_status,
+                    "observed_stats": known["observed_stats"] if known else "Newly discovered from website",
+                    "priority_fix": known["how_to_improve"] if known else "Audit bio, add B2B CTA, and align posting cadence.",
+                }
+            )
+
+    missing_links = [r["platform"] for r in detected_rows if r["linked_on_website"].startswith("No")]
+    return {
+        "website_url": website_url,
+        "scan_status": scan_status,
+        "scan_note": scan_note,
+        "checked_at": utc_now(),
+        "accounts": detected_rows,
+        "missing_from_website": missing_links,
+    }
+
+
+def generate_device_social_pack(
+    repo: Repository,
+    company_id: str,
+    device_name: str,
+    platform: str = "Instagram Reels + YouTube Shorts + LinkedIn",
+    language: str = "English",
+    goal: str = "IVF Clinic Demos & Regional Distributor Leads",
+) -> dict[str, Any]:
+    """Have Layla (Social Media Growth & Video Expert) generate a custom Video Script & Post Pack for a ZEUS device."""
+    import time
+
+    company = repo.get_company(company_id) or {"id": company_id, "name": "ZEUS Bioscience", "is_medtech": True}
+    kb_docs = repo.list_kb_docs(company_id)
+    kb_summary = "\n".join(f"- {d['title']}: {str(d['content'])[:320]}" for d in kb_docs[:8])
+
+    device_entry = next((d for d in ZEUS_DEVICE_SOCIAL_PLAYBOOK if d["device"] == device_name), None)
+    device_hint = (
+        f"Audience: {device_entry['audience']}\n"
+        f"Baseline Video Idea: {device_entry['video_recommendation']}\n"
+        f"Baseline Post Idea: {device_entry['post_recommendation']}"
+        if device_entry
+        else ""
+    )
+
+    prompt = (
+        "You are Layla, Social Media Growth & Video Expert on CEO Sireen Khemesh's MARKETING HQ team at ZEUS Bioscience.\n"
+        f"Write a complete, ready-to-execute Social Media Video & Post Pack in {language} for:\n"
+        f"- Device: {device_name}\n"
+        f"- Target Platform(s): {platform}\n"
+        f"- Campaign Goal: {goal}\n\n"
+        f"=== VERIFIED ZEUS KNOWLEDGE BASE ===\n{kb_summary}\n\n"
+        f"=== DEVICE CONTEXT ===\n{device_hint}\n\n"
+        "Deliver the pack with these exact sections:\n"
+        "1. **Account Growth Strategy Note** (how this post builds reach/saves/DMs on the selected platform)\n"
+        "2. **Ready-to-Film Video Script (30–45 seconds)** — include: 3-Second Hook, Scene-by-Scene Visual + Voiceover table/steps, On-Screen Text, and Spoken CTA\n"
+        "3. **Ready-to-Publish Post / Carousel Caption** — include full caption, slide-by-slide outline (if carousel), **First-Comment Link & CTA** (linking https://zeusbioscience.com/), and 5–8 targeted B2B hashtags\n"
+        "4. **EU MDR / IVDR Compliance Check** — explicitly confirm zero unverified clinical outcome guarantees and cite only verified workflow/QC specs (CE, ISO 13485:2016, MEA >=80%, EN/FR/TR manuals).\n"
+    )
+
+    if settings.llm_provider == "gemini":
+        last_exc: Exception | None = None
+        for attempt in range(3):
+            try:
+                from google import genai
+                from google.genai import types
+
+                client = genai.Client(api_key=settings.gemini_api_key)
+                response = client.models.generate_content(
+                    model=settings.default_gemini_model,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(temperature=0.45),
+                )
+                content = (response.text or "").strip()
+                usage = getattr(response, "usage_metadata", None)
+                p_tok = getattr(usage, "prompt_token_count", 0) or 0
+                c_tok = getattr(usage, "candidates_token_count", 0) or 0
+                cost = estimate_cost_usd(settings.default_gemini_model, p_tok, c_tok)
+                repo.log_api_usage(
+                    agent_id="emp_layla",
+                    provider="gemini",
+                    model=settings.default_gemini_model,
+                    prompt_tokens=p_tok,
+                    completion_tokens=c_tok,
+                    cost_usd=cost,
+                    mission_id=None,
+                )
+                if content:
+                    return {
+                        "content": content,
+                        "provider": "gemini",
+                        "model": settings.default_gemini_model,
+                        "cost_usd": cost,
+                    }
+            except Exception as exc:
+                last_exc = exc
+                if attempt < 2 and ("503" in str(exc) or "429" in str(exc) or "UNAVAILABLE" in str(exc)):
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                break
+        return {
+            "content": f"⚠️ Gemini temporarily unavailable (`{type(last_exc).__name__}: {last_exc}`). Please retry in a few seconds.",
+            "provider": "fallback",
+            "model": settings.default_gemini_model,
+            "cost_usd": 0.0,
+        }
+
+    return {
+        "content": (
+            f"### {device_name} — {platform} Pack (Grounded Mode)\n\n"
+            f"**Video Idea:** {device_entry['video_recommendation']['title'] if device_entry else device_name}\n"
+            f"- **3s Hook:** {device_entry['video_recommendation']['hook'] if device_entry else 'See lab workflow precision.'}\n"
+            f"- **Shots:** {device_entry['video_recommendation']['shots'] if device_entry else 'Problem -> Bench Demo -> CTA'}\n\n"
+            f"**Post Idea:** {device_entry['post_recommendation']['title'] if device_entry else device_name}\n"
+            f"- **Outline:** {device_entry['post_recommendation']['copy_outline'] if device_entry else 'Highlight ISO 13485 & workflow benefits.'}\n"
+            f"- **CTA:** {device_entry['post_recommendation']['cta'] if device_entry else 'Link https://zeusbioscience.com/ in first comment.'}"
+        ),
+        "provider": "deterministic_kb",
+        "model": "deterministic-kb",
+        "cost_usd": 0.0,
+    }

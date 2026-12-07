@@ -61,9 +61,7 @@ class BaseAgent:
             ),
         )
         raw_text = response.text or "{}"
-        parsed = json.loads(raw_text)
-        parsed["agent_id"] = self.definition.id
-        parsed.setdefault("timestamp", utc_now())
+        parsed = self._normalize_llm_payload(json.loads(raw_text))
         output = AgentOutput.model_validate(parsed)
 
         usage = getattr(response, "usage_metadata", None)
@@ -87,14 +85,110 @@ class BaseAgent:
             temperature=0.2,
         )
         raw_text = resp.choices[0].message.content or "{}"
-        parsed = json.loads(raw_text)
-        parsed["agent_id"] = self.definition.id
-        parsed.setdefault("timestamp", utc_now())
+        parsed = self._normalize_llm_payload(json.loads(raw_text))
         output = AgentOutput.model_validate(parsed)
         usage = resp.usage
         p_tok = usage.prompt_tokens if usage else 0
         c_tok = usage.completion_tokens if usage else 0
         return output, ExecutionMetrics("openai", settings.default_openai_model, p_tok, c_tok)
+
+    @staticmethod
+    def _to_str(item: Any) -> str:
+        if isinstance(item, str):
+            return item
+        if isinstance(item, dict):
+            for key in ("description", "text", "summary", "finding", "recommendation", "title", "detail", "content", "name"):
+                val = item.get(key)
+                if isinstance(val, str) and val.strip():
+                    prefix = item.get("title") or item.get("finding_id") or item.get("recommendation_id") or item.get("source_id")
+                    if prefix and prefix != val:
+                        return f"{prefix}: {val}"
+                    return val
+            return "; ".join(f"{k}: {v}" for k, v in item.items() if v is not None)
+        return str(item)
+
+    def _normalize_llm_payload(self, parsed: Any) -> dict[str, Any]:
+        if not isinstance(parsed, dict):
+            parsed = {}
+        valid_action_types = {
+            "external_publish",
+            "email_send",
+            "ad_spend",
+            "crm_mutation",
+            "data_export",
+            "medtech_claim",
+        }
+        raw_findings = parsed.get("key_findings") or []
+        if not isinstance(raw_findings, list):
+            raw_findings = [raw_findings]
+        raw_recs = parsed.get("recommendations") or []
+        if not isinstance(raw_recs, list):
+            raw_recs = [raw_recs]
+        raw_sources = parsed.get("sources") or []
+        if not isinstance(raw_sources, list):
+            raw_sources = [raw_sources]
+
+        normalized_actions: list[dict[str, Any]] = []
+        raw_actions = parsed.get("proposed_actions") or []
+        if isinstance(raw_actions, list):
+            for act in raw_actions:
+                if not isinstance(act, dict):
+                    continue
+                atype = str(act.get("action_type", "")).strip().lower()
+                if atype not in valid_action_types:
+                    if "email" in atype or "outreach" in atype:
+                        atype = "email_send"
+                    elif "publish" in atype or "post" in atype or "social" in atype:
+                        atype = "external_publish"
+                    elif "ad" in atype or "budget" in atype or "spend" in atype:
+                        atype = "ad_spend"
+                    elif "crm" in atype or "lead" in atype or "distributor" in atype:
+                        atype = "crm_mutation"
+                    elif "export" in atype or "report" in atype:
+                        atype = "data_export"
+                    elif "medtech" in atype or "mdr" in atype or "clinical" in atype or "regulatory" in atype:
+                        atype = "medtech_claim"
+                    else:
+                        continue
+                payload_val = act.get("payload")
+                normalized_actions.append(
+                    {
+                        "action_type": atype,
+                        "title": self._to_str(act.get("title") or atype),
+                        "summary": self._to_str(act.get("summary") or act.get("description") or act.get("title") or ""),
+                        "payload": payload_val if isinstance(payload_val, dict) else {},
+                        "requires_scientific_review": bool(act.get("requires_scientific_review", False)),
+                    }
+                )
+
+        raw_handoff = parsed.get("handoff_notes")
+        handoff_notes: dict[str, str] = {}
+        if isinstance(raw_handoff, dict):
+            handoff_notes = {str(k): self._to_str(v) for k, v in raw_handoff.items()}
+
+        try:
+            confidence = float(parsed.get("confidence", 0.7))
+        except (TypeError, ValueError):
+            confidence = 0.7
+        confidence = max(0.0, min(1.0, confidence))
+
+        deliverable = parsed.get("structured_deliverable")
+        if not isinstance(deliverable, dict):
+            deliverable = {"details": deliverable} if deliverable is not None else {}
+
+        return {
+            "agent_id": self.definition.id,
+            "summary": self._to_str(parsed.get("summary") or f"[{self.definition.name}] Analysis completed."),
+            "key_findings": [self._to_str(x) for x in raw_findings if x is not None],
+            "recommendations": [self._to_str(x) for x in raw_recs if x is not None],
+            "structured_deliverable": deliverable,
+            "sources": [self._to_str(x) for x in raw_sources if x is not None],
+            "confidence": confidence,
+            "data_limitations": self._to_str(parsed.get("data_limitations") or "Grounded in workspace KB and live LLM synthesis."),
+            "proposed_actions": normalized_actions,
+            "handoff_notes": handoff_notes,
+            "timestamp": str(parsed.get("timestamp") or utc_now()),
+        }
 
     def _build_llm_prompt(self, agent_input: AgentInput) -> str:
         instructions = self.load_skill_instructions()
@@ -106,10 +200,18 @@ class BaseAgent:
             f"UPSTREAM AGENT MESSAGES:\n{json.dumps(agent_input.upstream_messages, indent=2)}\n\n"
             f"MISSION OBJECTIVE: {agent_input.objective}\n"
             f"ASSIGNED TASK: {agent_input.task_title}\n\n"
-            "Return JSON matching AgentOutput: "
-            "{agent_id, summary, key_findings[], recommendations[], structured_deliverable{}, "
-            "sources[], confidence (0-1), data_limitations, proposed_actions[{action_type, title, summary, payload, requires_scientific_review}], "
-            "handoff_notes{}, timestamp}."
+            "Return JSON matching AgentOutput strictly:\n"
+            "- agent_id: string\n"
+            "- summary: string\n"
+            "- key_findings: array of plain strings (NOT objects)\n"
+            "- recommendations: array of plain strings (NOT objects)\n"
+            "- structured_deliverable: object\n"
+            "- sources: array of plain strings (NOT objects)\n"
+            "- confidence: float between 0 and 1\n"
+            "- data_limitations: string\n"
+            "- proposed_actions: array of {action_type, title, summary, payload, requires_scientific_review} where action_type MUST be one of: external_publish, email_send, ad_spend, crm_mutation, data_export, medtech_claim\n"
+            "- handoff_notes: object mapping agent_id string to plain string note\n"
+            "- timestamp: ISO string"
         )
 
     def _run_deterministic_kb(self, agent_input: AgentInput) -> tuple[AgentOutput, ExecutionMetrics]:
