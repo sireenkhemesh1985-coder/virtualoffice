@@ -510,6 +510,7 @@ if nav == "Virtual Office":
 
           const posMap = {{emp_alex:[0.0,0.2],emp_morgan:[-6.5,-6.5],emp_daniel:[-10.5,0.2],emp_victoria:[-6,0.2],emp_adrian:[-10.5,3.6],emp_emma:[-6,3.6],emp_sophia:[6.4,1.8],emp_olivia:[10.2,1.8],emp_james:[-10.8,7.6],emp_charlotte:[-7.2,7.6],emp_cengizhan:[-3.8,7.6],emp_isabella:[3.6,7.6],emp_layla:[6.6,7.6],emp_noah:[9.6,7.6],emp_ethan:[12.2,7.6]}};
           const hairs = [0x1e293b, 0x92400e, 0xd97706, 0x451a03, 0x334155, 0xb45309];
+          const hairOverride = {{emp_cengizhan:0x0f0f12, emp_olivia:0x3b2314}};
           const ties = [0xfca5a5, 0x93c5fd, 0x86efac, 0xfde047, 0xc4b5fd];
           const fem = new Set(['emp_alex','emp_victoria','emp_emma','emp_olivia','emp_isabella','emp_layla','emp_charlotte']);
           const sCols = {{available:'#16a34a',completed:'#16a34a',working:'#d97706','awaiting approval':'#ea580c'}};
@@ -523,7 +524,8 @@ if nav == "Virtual Office":
             const g = new THREE.Group(); g.position.set(gx,0,gz+0.65);
             const suitM = new THREE.MeshStandardMaterial({{color:parseInt(e.color.replace('#',''),16),roughness:0.65}});
             const skinM = new THREE.MeshStandardMaterial({{color:0xfde0c6,roughness:0.7}});
-            const hairM = new THREE.MeshStandardMaterial({{color:hairs[i%hairs.length],roughness:0.75}});
+            const hairColor = hairOverride[e.id] !== undefined ? hairOverride[e.id] : hairs[i%hairs.length];
+            const hairM = new THREE.MeshStandardMaterial({{color:hairColor,roughness:0.75}});
             const body = new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.34,0.78,20), suitM); body.position.y=0.66; g.add(body);
             const colr = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.19,0.14,16), new THREE.MeshStandardMaterial({{color:0xf8fafc}})); colr.position.set(0,1.03,0.03); g.add(colr);
             const tie = new THREE.Mesh(new THREE.ConeGeometry(0.065,0.34,12), new THREE.MeshStandardMaterial({{color:ties[i%ties.length]}})); tie.rotation.x=Math.PI; tie.position.set(0,0.84,0.26); g.add(tie);
