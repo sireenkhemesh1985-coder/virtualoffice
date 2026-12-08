@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import quote_plus
 
 import httpx
 
 from app.agents.base import BaseAgent
 from app.agents.employees import EMPLOYEE_TO_AGENT_BRAIN, seed_permanent_employees
+from app.agents.registry import load_linked_skill_excerpt
 from app.agents.schemas import AgentInput
 from app.db.database import utc_now
 from app.db.repository import Repository
@@ -78,7 +80,7 @@ async def search_live_ivf_directory(
             for q_text, category in queries[:4]:
                 resp = await client.get(
                     "https://nominatim.openstreetmap.org/search",
-                    params={"q": q_text, "format": "json", "addressdetails": 1, "limit": 6},
+                    params={"q": q_text, "format": "json", "addressdetails": 1, "extratags": 1, "limit": 6},
                 )
                 if resp.status_code != 200:
                     continue
@@ -89,11 +91,19 @@ async def search_live_ivf_directory(
                         continue
                     seen_names.add(name.lower())
                     addr = item.get("address") or {}
+                    extra = item.get("extratags") or {}
                     city = addr.get("city") or addr.get("town") or addr.get("state") or country
+                    phone = extra.get("contact:phone") or extra.get("phone") or ""
+                    email = extra.get("contact:email") or extra.get("email") or ""
+                    website = extra.get("contact:website") or extra.get("website") or ""
                     results.append({
                         "account_name": name,
                         "category": category,
                         "city_region": f"{city}, {country}" if city.lower() != country.lower() else country,
+                        "address": display[:140],
+                        "phone": phone,
+                        "email": email,
+                        "website": website,
                         "source": "OpenStreetMap Live Directory",
                         "fit_score": 84 if "ivf" in display.lower() or "fertil" in display.lower() else 74,
                         "intent_score": 78,
@@ -167,6 +177,77 @@ def _build_research_target_profiles(
     return profiles
 
 
+def _enrich_account_contact(item: dict[str, Any], country: str, reg_note: str) -> dict[str, Any]:
+    """Attach honest contact fields, verified search links, decision-maker role, and B2B first-touch script."""
+    name = item["account_name"]
+    cat = item.get("category", "IVF Distributors")
+    is_dist = "Distributor" in cat or "Importer" in cat
+    decision_maker = (
+        "Managing Director / Regulatory & Procurement Head"
+        if is_dist
+        else "IVF Lab Director / Chief Embryologist / Medical Director"
+    )
+    q_google = quote_plus(f"{name} {country} contact email phone")
+    q_linkedin = quote_plus(f"{name} {country}" if "Target" not in name else f"IVF {cat} {country}")
+    item["decision_maker"] = decision_maker
+    item["phone"] = item.get("phone") or "Not listed in OSM — use verified Google/LinkedIn link"
+    item["email"] = item.get("email") or "Verify via official website / LinkedIn (no fabricated email)"
+    item["website"] = item.get("website") or f"https://www.google.com/search?q={quote_plus(name + ' ' + country + ' official website')}"
+    item["google_contact_url"] = f"https://www.google.com/search?q={q_google}"
+    item["linkedin_search_url"] = f"https://www.linkedin.com/search/results/all/?keywords={q_linkedin}"
+    item["first_touch_message"] = (
+        f"Hello ({decision_maker}), ZEUS Bioscience (CE MDR / ISO 13485:2016) supplies IVF lab systems "
+        f"(Piezo Pulse ZPS 26 with 1-year lyophilized media, Mismatch Blocker, BioPSafe, Smart CryoTools). "
+        f"We are expanding in {country} ({reg_note}) and would welcome a brief 15-min technical & partnership review."
+    )
+    return item
+
+
+def _build_country_strategy(country: str, categories: list[str], reg_note: str, mkt_context: str) -> dict[str, Any]:
+    """Generate a full country entry & outreach strategy grounded in installed workspace skills."""
+    candidate_skills = [
+        "international-market-entry",
+        "distributor-qualification",
+        "positioning-angles",
+        "cold-email",
+        "email-sequences",
+        "speed-to-lead",
+        "pitch-the-fix",
+        "ai-search",
+        "local-seo-plan",
+        "dubbing",
+        "scientific-marketing-compliance",
+    ]
+    applied_skills = [s for s in candidate_skills if load_linked_skill_excerpt(s, 40)]
+    return {
+        "country": country,
+        "positioning_angle": (
+            f"Lead in {country} with ZEUS's operational differentiators: 1-Year Lyophilized Electroliquid "
+            f"(eliminates 60-day cold-chain expiry waste), BioPSafe embryo-to-PCR traceability, and CE/ISO 13485:2016 reliability."
+        ),
+        "entry_mode": (
+            f"Qualify 1–2 licensed local MedTech distributors ({reg_note}) on cold-chain capacity & minimum annual unit quotas, "
+            f"paired with a 3-clinic pilot evaluation bundle for {', '.join(categories)}."
+        ),
+        "outreach_cadence": [
+            f"Day 1 (Cold Email + LinkedIn — cold-email & pitch-the-fix): Short 4-line note to {country} IVF Lab Directors & Distributors highlighting shelf-life / traceability pain + CE/ISO dossier.",
+            f"Day 4 (Technical Proof — email-sequences): Send EN/FR/AR/TR technical brochure, MEA >=80% QC summary, and HCP-gated walkthrough link (no consumer claims).",
+            f"Day 9 (Closed HCP Webinar Invite): Invite verified embryologists & clinic directors in {country} to a live Q&A on ESHRE AOA & digital witnessing standards.",
+            f"Day 15 (Distributor Qualification Call — speed-to-lead & distributor-qualification): Review {reg_note} registration timeline, exclusivity terms, and starter order.",
+        ],
+        "digital_and_localization": (
+            f"Use ElevenLabs `dubbing` & `text-to-speech` to localize ZEUS walkthrough videos for {country}'s HCP portal; "
+            f"publish an `ai-search` & `local-seo-plan` technical page targeting '{country} IVF lab witnessing & AOA distributor' queries."
+        ),
+        "compliance_gate": (
+            f"Regulatory Pathway: {reg_note}. Enforce EU MDR 2017/745 & Turkish MoH/TİTCK Madde 15 rules "
+            f"(HCP-only technical communication, zero public consumer product ads, CEO Sireen approval before external send)."
+        ),
+        "market_context": mkt_context,
+        "applied_skills": applied_skills,
+    }
+
+
 async def run_country_ivf_discovery(
     repo: Repository,
     company_id: str,
@@ -194,10 +275,11 @@ async def run_country_ivf_discovery(
         else "ZEUS ERP Status: New Prospective Expansion Market (Tier 4)"
     )
 
-    # Step 1: Live directory search + structured target profiles
+    # Step 1: Live directory search + structured target profiles + honest contact enrichment
     live_hits = await search_live_ivf_directory(clean_country, categories, custom_query) if allow_live_web else []
     research_profiles = _build_research_target_profiles(clean_country, categories, custom_query, len(live_hits))
-    discovered = live_hits + research_profiles
+    discovered = [_enrich_account_contact(item, clean_country, reg_note) for item in (live_hits + research_profiles)]
+    country_strategy = _build_country_strategy(clean_country, categories, reg_note, mkt_context)
 
     # Step 2: Save discovered prospects into CRM & Leads (deduplicated)
     existing_keys = {
@@ -371,6 +453,7 @@ async def run_country_ivf_discovery(
         "live_hits_count": len(live_hits),
         "saved_leads_count": len(saved_leads),
         "discovered_accounts": discovered,
+        "country_strategy": country_strategy,
         "employee_work_log": work_log,
         "approval_request": approval,
         "meeting_id": meeting["id"],

@@ -147,8 +147,26 @@ def ask_implementation_coach(
         history_lines.append(f"{role_label}: {msg.get('content', '')}")
     history_block = "\n".join(history_lines) if history_lines else "(Start of conversation)"
 
+    from app.agents.registry import load_linked_skill_excerpt
+
+    skill_names = [
+        "international-market-entry",
+        "distributor-qualification",
+        "positioning-angles",
+        "cold-email",
+        "email-sequences",
+        "dubbing",
+        "scientific-marketing-compliance",
+    ]
+    skill_excerpts = "\n".join(
+        f"[{s}]: {load_linked_skill_excerpt(s, 280)}"
+        for s in skill_names
+        if load_linked_skill_excerpt(s, 40)
+    )
+
     full_prompt = (
         f"{system_instruction}\n\n"
+        f"=== ACTIVE INSTALLED SKILLS ===\n{skill_excerpts}\n\n"
         f"=== WORKSPACE & RECOMMENDATION CONTEXT ===\n{context_block}\n\n"
         f"=== CONVERSATION HISTORY ===\n{history_block}\n\n"
         f"=== CEO QUESTION ===\n{user_question}\n\n"

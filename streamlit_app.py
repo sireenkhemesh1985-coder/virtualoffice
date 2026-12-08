@@ -31,11 +31,16 @@ from app.db.repository import Repository
 from app.db.zeus_loader import ensure_zeus_workspace, get_zeus_market_portfolio, get_zeus_sales_analytics
 from app.integrations.adapters import get_all_integration_statuses
 from app.orchestrator.engine import OrchestratorEngine
-from app.services.country_discovery import TARGET_CATEGORY_OPTIONS, run_country_ivf_discovery
-from app.services.implementation_chat import ask_implementation_coach
+import app.services.country_discovery as _country_discovery_mod
+import app.services.implementation_chat as _impl_chat_mod
 import app.services.marketing_analysis as _marketing_analysis_mod
 import app.services.social_audit as _social_audit_mod
 
+importlib.reload(_country_discovery_mod)
+TARGET_CATEGORY_OPTIONS = _country_discovery_mod.TARGET_CATEGORY_OPTIONS
+run_country_ivf_discovery = _country_discovery_mod.run_country_ivf_discovery
+importlib.reload(_impl_chat_mod)
+ask_implementation_coach = _impl_chat_mod.ask_implementation_coach
 importlib.reload(_marketing_analysis_mod)
 run_marketing_analysis_and_development = _marketing_analysis_mod.run_marketing_analysis_and_development
 importlib.reload(_social_audit_mod)
@@ -1066,14 +1071,77 @@ elif nav == "Global Markets":
         m3.metric("Approval Pack Queued", "Pending CEO" if disc.get("approval_request") else "None")
         st.info(f"**Regulatory Pathway:** {disc['regulatory_pathway']}  \n**Market Context:** {disc['market_context']}")
 
-        st.markdown("**Discovered IVF Clinics, Distributors & Target Accounts**")
+        st.markdown("**Discovered IVF Clinics, Distributors & Contact Channels**")
         for acc in disc["discovered_accounts"]:
             with st.container(border=True):
                 st.markdown(
                     f"**{acc['account_name']}** · `{acc['category']}` · {acc['city_region']} "
                     f"(Fit: `{acc['fit_score']}`, Intent: `{acc['intent_score']}`, {acc.get('saved_to_crm', 'CRM')})"
                 )
+                st.markdown(
+                    f"- **Decision Maker:** {acc.get('decision_maker', 'IVF Lab Director / Procurement')}  \n"
+                    f"- **Phone:** {acc.get('phone', 'Verify via search')}  \n"
+                    f"- **Email:** {acc.get('email', 'Verify via official website')}  \n"
+                    f"- **Direct Links:** [Official Website / Search]({acc.get('website', 'https://zeusbioscience.com')}) · "
+                    f"[Find Email & Phone (Google)]({acc.get('google_contact_url', 'https://www.google.com')}) · "
+                    f"[Find Decision-Makers (LinkedIn)]({acc.get('linkedin_search_url', 'https://www.linkedin.com')})"
+                )
+                if acc.get("first_touch_message"):
+                    with st.expander("First-Touch B2B Outreach Script (MDR & TİTCK Safe)", expanded=False):
+                        st.code(acc["first_touch_message"], language=None)
                 st.caption(f"Source: {acc['source']} — {acc['reference']}")
+
+        c_strat = disc.get("country_strategy")
+        if c_strat:
+            st.markdown(f"**Go-To-Market & Outreach Strategy — {disc['country']}**")
+            with st.container(border=True):
+                st.markdown(f"- **Positioning Angle:** {c_strat['positioning_angle']}")
+                st.markdown(f"- **Market Entry Mode:** {c_strat['entry_mode']}")
+                st.markdown("- **Multi-Channel Outreach Cadence:**")
+                for step_txt in c_strat.get("outreach_cadence", []):
+                    st.markdown(f"  - {step_txt}")
+                st.markdown(f"- **Digital & ElevenLabs Localization:** {c_strat['digital_and_localization']}")
+                st.markdown(f"- **Compliance Gate (EU MDR & TİTCK):** {c_strat['compliance_gate']}")
+                if c_strat.get("applied_skills"):
+                    st.caption("Applied Workspace Skills: " + ", ".join(f"`{s}`" for s in c_strat["applied_skills"]))
+
+        st.markdown(f"**💬 Discuss {disc['country']} Strategy & Outreach with AI**")
+        c_chat_key = f"country_chat_{disc['country']}"
+        if c_chat_key not in st.session_state:
+            st.session_state[c_chat_key] = []
+        qc1, qc2, qc3 = st.columns(3)
+        quick_q = None
+        if qc1.button(f"Cold Email ({disc['country']})", key=f"q_ce_{disc['country']}"):
+            quick_q = f"Write a localized cold email and LinkedIn message to IVF distributors and clinic directors in {disc['country']} using our cold-email and positioning-angles skills."
+        if qc2.button(f"Regulatory Steps ({disc['country']})", key=f"q_reg_{disc['country']}"):
+            quick_q = f"Give me a step-by-step checklist to clear the regulatory pathway ({disc['regulatory_pathway']}) in {disc['country']} and qualify a local distributor."
+        if qc3.button(f"30-Day Entry Plan ({disc['country']})", key=f"q_30d_{disc['country']}"):
+            quick_q = f"Build a 30-day market entry, HCP webinar, and ElevenLabs localized video plan for {disc['country']}."
+
+        for m_item in st.session_state[c_chat_key]:
+            with st.chat_message(m_item["role"]):
+                st.markdown(m_item["content"])
+
+        user_cq = st.chat_input(
+            f"Ask AI anything about {disc['country']} distributors, contacts, pricing, or strategy...",
+            key=f"chat_in_{disc['country']}",
+        )
+        active_q = quick_q or user_cq
+        if active_q:
+            st.session_state[c_chat_key].append({"role": "user", "content": active_q})
+            cid_c = "comp_zeus" if active_cid == "global" else active_cid
+            with st.spinner(f"AI Strategy Team is analyzing your question for {disc['country']}..."):
+                ans_obj = ask_implementation_coach(
+                    repo=repo,
+                    company_id=cid_c,
+                    user_question=active_q,
+                    history=st.session_state[c_chat_key][:-1],
+                    country_discovery=disc,
+                    selected_topic=f"{disc['country']} Market Entry, Contacts & Outreach Strategy",
+                    persona_name=f"ZEUS Global Market Strategist ({disc['country']})",
+                )
+            st.session_state[c_chat_key].append({"role": "assistant", "content": ans_obj["answer"]})
+            st.rerun()
 
         st.markdown("**AI Employee Team Work Log (Executed by Employees)**")
         for wl in disc["employee_work_log"]:

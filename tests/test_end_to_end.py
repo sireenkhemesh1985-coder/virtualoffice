@@ -165,6 +165,11 @@ def test_country_ivf_discovery_and_employee_workflow(client) -> None:
     assert data["country"] == "Morocco"
     assert data["saved_leads_count"] >= 2
     assert len(data["discovered_accounts"]) >= 2
+    assert data["discovered_accounts"][0]["google_contact_url"].startswith("https://www.google.com/search")
+    assert data["discovered_accounts"][0]["linkedin_search_url"].startswith("https://www.linkedin.com/search")
+    assert data["country_strategy"]["country"] == "Morocco"
+    assert len(data["country_strategy"]["outreach_cadence"]) == 4
+    assert "cold-email" in data["country_strategy"]["applied_skills"]
     assert len(data["employee_work_log"]) == 5
     assert {w["name"] for w in data["employee_work_log"]} == {"Emma", "Daniel", "Adrian", "Charlotte", "Zeynep"}
     assert data["approval_request"]["status"] == "pending"
