@@ -523,24 +523,106 @@ if nav == "Virtual Office":
           const fem = new Set(['emp_alex','emp_victoria','emp_emma','emp_olivia','emp_isabella','emp_layla','emp_charlotte']);
           const sCols = {{available:'#16a34a',completed:'#16a34a',working:'#d97706','awaiting approval':'#ea580c'}};
           const items = [];
+          const whiteDeskM = new THREE.MeshStandardMaterial({{color:0xf8fafc,roughness:0.35}});
+          const deskLegM = new THREE.MeshStandardMaterial({{color:0x94a3b8,roughness:0.4,metalness:0.3}});
+          const pantM = new THREE.MeshStandardMaterial({{color:0x1e293b,roughness:0.7}});
+          const shoeM = new THREE.MeshStandardMaterial({{color:0x0f172a,roughness:0.4}});
+          const shirtM = new THREE.MeshStandardMaterial({{color:0xffffff,roughness:0.55}});
+          const caseM = new THREE.MeshStandardMaterial({{color:0x1e293b,roughness:0.5,metalness:0.2}});
+          const tabM = new THREE.MeshStandardMaterial({{color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:0.55}});
+          // Office potted plants & chart easel (isometric studio touch)
+          [[-12.2,-8.5],[12.2,-8.5],[-12.2,9.2],[12.2,9.2]].forEach(([px,pz])=>{{
+            const pot=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.24,0.45,12), new THREE.MeshStandardMaterial({{color:0xe2e8f0}}));
+            pot.position.set(px,0.22,pz); scene.add(pot);
+            const foliage=new THREE.Mesh(new THREE.DodecahedronGeometry(0.45,0), new THREE.MeshStandardMaterial({{color:0x16a34a,roughness:0.75}}));
+            foliage.position.set(px,0.78,pz); scene.add(foliage);
+          }});
           emps.forEach((e,i)=>{{
             const [gx,gz] = posMap[e.id] || [-8+(i%5)*4, 2+Math.floor(i/5)*3];
-            const d = new THREE.Mesh(new THREE.BoxGeometry(2.1,0.1,1.05), new THREE.MeshStandardMaterial({{color:0xd6b088}}));
+            // Modern white isometric desk + slim legs + monitor + keyboard
+            const d = new THREE.Mesh(new THREE.BoxGeometry(2.1,0.09,1.05), whiteDeskM);
             d.position.set(gx,0.75,gz); d.castShadow=true; scene.add(d);
-            const m = new THREE.Mesh(new THREE.BoxGeometry(1.15,0.58,0.06), new THREE.MeshStandardMaterial({{color:0x0f172a,emissive:0x1e3a8a,emissiveIntensity:0.5}}));
-            m.position.set(gx,1.12,gz-0.2); scene.add(m);
-            const g = new THREE.Group(); g.position.set(gx,0,gz+0.65);
-            const suitM = new THREE.MeshStandardMaterial({{color:parseInt(e.color.replace('#',''),16),roughness:0.65}});
-            const skinM = new THREE.MeshStandardMaterial({{color:0xfde0c6,roughness:0.7}});
+            [[-0.95,-0.44],[0.95,-0.44],[-0.95,0.44],[0.95,0.44]].forEach(([lx,lz])=>{{
+              const leg=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.74,0.07), deskLegM);
+              leg.position.set(gx+lx,0.37,gz+lz); scene.add(leg);
+            }});
+            const stand=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.22,0.12), deskLegM);
+            stand.position.set(gx,0.88,gz-0.25); scene.add(stand);
+            const m = new THREE.Mesh(new THREE.BoxGeometry(1.1,0.58,0.05), new THREE.MeshStandardMaterial({{color:0x0f172a,emissive:0x2563eb,emissiveIntensity:0.55}}));
+            m.position.set(gx,1.18,gz-0.22); scene.add(m);
+            const kb = new THREE.Mesh(new THREE.BoxGeometry(0.62,0.03,0.2), deskLegM);
+            kb.position.set(gx,0.81,gz+0.12); scene.add(kb);
+
+            // Articulated Isometric Corporate Human Figure
+            const g = new THREE.Group(); g.position.set(gx,0,gz+0.68);
+            const isFem = fem.has(e.id);
+            const blazerCol = e.id==='emp_alex' ? 0x1e3a8a : parseInt(e.color.replace('#',''),16);
+            const suitM = new THREE.MeshStandardMaterial({{color:blazerCol,roughness:0.55}});
+            const skinM = new THREE.MeshStandardMaterial({{color:0xfde0c6,roughness:0.65}});
             const hairColor = hairOverride[e.id] !== undefined ? hairOverride[e.id] : hairs[i%hairs.length];
             const hairM = new THREE.MeshStandardMaterial({{color:hairColor,roughness:0.75}});
-            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.34,0.78,20), suitM); body.position.y=0.66; g.add(body);
-            const colr = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.19,0.14,16), new THREE.MeshStandardMaterial({{color:0xf8fafc}})); colr.position.set(0,1.03,0.03); g.add(colr);
-            const tie = new THREE.Mesh(new THREE.ConeGeometry(0.065,0.34,12), new THREE.MeshStandardMaterial({{color:ties[i%ties.length]}})); tie.rotation.x=Math.PI; tie.position.set(0,0.84,0.26); g.add(tie);
-            const head = new THREE.Mesh(new THREE.SphereGeometry(0.26,20,20), skinM); head.position.y=1.34; g.add(head);
-            [-0.085,0.085].forEach(ex=>{{ const eye=new THREE.Mesh(new THREE.SphereGeometry(0.028,8,8), new THREE.MeshStandardMaterial({{color:0x0f172a}})); eye.position.set(ex,1.36,0.235); g.add(eye); }});
-            const hcap = new THREE.Mesh(new THREE.SphereGeometry(0.275,18,14,0,Math.PI*2,0,Math.PI*0.55), hairM); hcap.position.set(0,1.37,-0.02); hcap.rotation.x=-0.22; g.add(hcap);
-            if(fem.has(e.id)){{ const bh=new THREE.Mesh(new THREE.SphereGeometry(0.22,14,14), hairM); bh.scale.set(1.1,1.35,0.8); bh.position.set(0,1.24,-0.15); g.add(bh); }}
+            const tieM = new THREE.MeshStandardMaterial({{color:ties[i%ties.length],roughness:0.45}});
+
+            // Left & Right Articulated Legs (pivoted at hip y=0.80)
+            const makeLeg = (sx)=>{{
+              const lp = new THREE.Group(); lp.position.set(sx, 0.80, 0);
+              const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.078,0.062,0.40,12), isFem ? pantM : pantM);
+              upper.position.y = -0.20; lp.add(upper);
+              const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.060,0.048,0.38,12), isFem ? skinM : pantM);
+              lower.position.y = -0.57; lp.add(lower);
+              const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.10,0.06,0.20), shoeM);
+              shoe.position.set(0,-0.77,0.04); lp.add(shoe);
+              return lp;
+            }};
+            const legL = makeLeg(-0.105); const legR = makeLeg(0.105);
+            g.add(legL); g.add(legR);
+            if(isFem){{
+              const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.21,0.38,16), pantM);
+              skirt.position.y = 0.72; g.add(skirt);
+            }}
+
+            // Tailored Blazer Torso + Crisp White Shirt Front + Tie
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(isFem?0.34:0.40, 0.56, 0.21), suitM);
+            torso.position.y = 1.12; torso.castShadow=true; g.add(torso);
+            const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.36, 0.225), shirtM);
+            shirt.position.set(0, 1.20, 0.005); g.add(shirt);
+            if(!isFem){{
+              const tie = new THREE.Mesh(new THREE.ConeGeometry(0.036,0.30,8), tieM);
+              tie.rotation.x = Math.PI; tie.position.set(0, 1.18, 0.125); g.add(tie);
+            }}
+
+            // Left & Right Articulated Arms + Hands + Corporate Props (Briefcase / Tablet)
+            const makeArm = (sx, prop)=>{{
+              const ap = new THREE.Group(); ap.position.set(sx, 1.36, 0);
+              const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.062,0.050,0.48,10), suitM);
+              sleeve.position.y = -0.24; ap.add(sleeve);
+              const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048,10,10), skinM);
+              hand.position.y = -0.50; ap.add(hand);
+              if(prop==='case'){{
+                const bc = new THREE.Mesh(new THREE.BoxGeometry(0.08,0.24,0.34), caseM);
+                bc.position.set(sx>0?0.05:-0.05, -0.60, 0.02); ap.add(bc);
+              }} else if(prop==='tablet'){{
+                const tb = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.18,0.025), tabM);
+                tb.position.set(0, -0.44, 0.16); tb.rotation.x = -0.5; ap.add(tb);
+              }}
+              return ap;
+            }};
+            const armL = makeArm(isFem?-0.23:-0.26, i%3===0 ? 'tablet' : null);
+            const armR = makeArm(isFem?0.23:0.26, i%3===1 ? 'case' : null);
+            g.add(armL); g.add(armR);
+
+            // Proportional Neck, Oval Head, Eyes & Sculpted Corporate Hair
+            const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.07,0.12,12), skinM);
+            neck.position.y = 1.44; g.add(neck);
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.175,20,20), skinM);
+            head.scale.set(0.95, 1.08, 0.96); head.position.y = 1.64; g.add(head);
+            [-0.06,0.06].forEach(ex=>{{ const eye=new THREE.Mesh(new THREE.SphereGeometry(0.020,8,8), shoeM); eye.position.set(ex,1.65,0.155); g.add(eye); }});
+            const hcap = new THREE.Mesh(new THREE.SphereGeometry(0.185,18,14,0,Math.PI*2,0,Math.PI*0.56), hairM);
+            hcap.scale.set(0.98, 1.06, 1.0); hcap.position.set(0,1.67,-0.015); hcap.rotation.x=-0.20; g.add(hcap);
+            if(isFem){{
+              const bh = new THREE.Mesh(new THREE.SphereGeometry(0.155,14,14), hairM);
+              bh.scale.set(1.12,1.45,0.78); bh.position.set(0,1.54,-0.12); g.add(bh);
+            }}
             scene.add(g);
             const tag = document.createElement('div');
             const dc = sCols[(e.status||'available').toLowerCase()] || '#16a34a';
@@ -549,7 +631,7 @@ if nav == "Virtual Office":
             tag.style.cssText = 'position:absolute;transform:translate(-50%,-100%);background:rgba(15,23,42,0.92);color:#fff;padding:3px 9px 3px 6px;border-radius:999px;font:600 11px Inter,sans-serif;border:1px solid '+bCol+';white-space:nowrap;display:inline-flex;align-items:center;gap:5px;';
             tag.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:'+dc+'"></span><span>'+nm+'</span>';
             lbls.appendChild(tag);
-            items.push({{el:tag, g:g, home:new THREE.Vector3(gx,0,gz+0.65), tgt:new THREE.Vector3(gx,0,gz+0.65), ph:i*1.7, head:e.id==='emp_alex', v:new THREE.Vector3(gx,1.95,gz+0.65)}});
+            items.push({{el:tag, g:g, legL:legL, legR:legR, armL:armL, armR:armR, home:new THREE.Vector3(gx,0,gz+0.68), tgt:new THREE.Vector3(gx,0,gz+0.68), ph:i*1.7, head:e.id==='emp_alex', v:new THREE.Vector3(gx,2.15,gz+0.68)}});
           }});
           const depts = [
             ['SIREEN — HEAD MANAGER',0.0,2.7,0.2],['EXECUTIVE SUITE',-7.5,2.9,-9.2],['CONFERENCE ROOM',0.5,2.9,-9.2],['MISSION CONTROL',7.8,2.9,-9.2],
@@ -580,10 +662,30 @@ if nav == "Virtual Office":
                 if(cyc>=6 && cyc<11){{ const sp=spots[(idx+Math.floor(ts/16))%spots.length]; it.tgt.set(sp.x+((idx%3)-1)*0.8,0,sp.z+((idx%2)-0.5)*0.6); }}
                 else {{ it.tgt.copy(it.home); }}
                 const dist = it.g.position.distanceTo(it.tgt);
-                if(dist>0.08){{ const dir=it.tgt.clone().sub(it.g.position).normalize(); it.g.position.addScaledVector(dir,Math.min(dist,0.032)); it.g.position.y=Math.abs(Math.sin(ts*8+idx))*0.06; it.g.rotation.y=Math.atan2(dir.x,dir.z); }}
-                else {{ it.g.position.y=0; if(cyc>=6 && cyc<11) it.g.lookAt(0,0,0.2); else it.g.rotation.y=Math.PI; }}
-              }} else {{ it.g.rotation.y = Math.sin(ts*0.5)*0.6; }}
-              it.v.set(it.g.position.x, 1.95+it.g.position.y, it.g.position.z);
+                if(dist>0.08){{
+                  const dir=it.tgt.clone().sub(it.g.position).normalize();
+                  it.g.position.addScaledVector(dir,Math.min(dist,0.032));
+                  it.g.position.y=Math.abs(Math.sin(ts*9+idx))*0.05;
+                  it.g.rotation.y=Math.atan2(dir.x,dir.z);
+                  const sw = Math.sin(ts*9+idx)*0.48;
+                  if(it.legL){{ it.legL.rotation.x=sw; it.legR.rotation.x=-sw; }}
+                  if(it.armL){{ it.armL.rotation.x=-sw*0.75; it.armR.rotation.x=sw*0.75; }}
+                }} else {{
+                  it.g.position.y=0;
+                  if(it.legL){{ it.legL.rotation.x*=0.8; it.legR.rotation.x*=0.8; }}
+                  if(cyc>=6 && cyc<11){{
+                    it.g.lookAt(0,0,0.2);
+                    if(it.armR) it.armR.rotation.x = -0.35 + Math.sin(ts*4+idx)*0.22;
+                  }} else {{
+                    it.g.rotation.y=Math.PI;
+                    if(it.armL){{ it.armL.rotation.x=-0.55; it.armR.rotation.x=-0.55; }}
+                  }}
+                }}
+              }} else {{
+                it.g.rotation.y = Math.sin(ts*0.5)*0.6;
+                if(it.armR) it.armR.rotation.x = -0.3 + Math.sin(ts*3)*0.18;
+              }}
+              it.v.set(it.g.position.x, 2.15+it.g.position.y, it.g.position.z);
             }});
             if(flyTo){{
               camera.position.lerp(flyTo.pos,0.08); controls.target.lerp(flyTo.tgt,0.08);

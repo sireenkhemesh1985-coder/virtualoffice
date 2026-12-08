@@ -213,69 +213,127 @@ export function mount3DOffice(canvas, labelLayer, employees, statusColors, onSel
     addDesk(gx, gz);
 
     const group = new THREE.Group();
-    group.position.set(gx, 0, gz + 0.65);
+    group.position.set(gx, 0, gz + 0.68);
 
-    const colHex = parseInt((emp.avatar_color || "#1d4ed8").replace("#", ""), 16);
-    const suitMat = new THREE.MeshStandardMaterial({ color: colHex, roughness: 0.65, metalness: 0.05 });
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde0c6, roughness: 0.7 });
+    const isFem = FEMALE_IDS.has(emp.id);
+    const colHex = emp.id === "emp_alex" ? 0x1e3a8a : parseInt((emp.avatar_color || "#1d4ed8").replace("#", ""), 16);
+    const suitMat = new THREE.MeshStandardMaterial({ color: colHex, roughness: 0.55, metalness: 0.05 });
+    const pantMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde0c6, roughness: 0.65 });
     const hairMat = new THREE.MeshStandardMaterial({ color: HAIR_COLORS[idx % HAIR_COLORS.length], roughness: 0.75 });
-    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
-    const tieMat = new THREE.MeshStandardMaterial({ color: TIE_COLORS[idx % TIE_COLORS.length], roughness: 0.5 });
-    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 });
+    const tieMat = new THREE.MeshStandardMaterial({ color: TIE_COLORS[idx % TIE_COLORS.length], roughness: 0.45 });
+    const caseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.2 });
+    const tabMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55 });
 
-    // Suit Jacket Torso & Rounded Shoulders/Arms
-    const torso = tagClickable(new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.34, 0.78, 20), suitMat), emp.id);
-    torso.position.y = 0.66;
+    // Articulated Legs & Shoes (pivoted at hip y = 0.80)
+    const makeLeg = (sx) => {
+      const lp = new THREE.Group();
+      lp.position.set(sx, 0.8, 0);
+      const upper = tagClickable(new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.062, 0.4, 12), pantMat), emp.id);
+      upper.position.y = -0.2;
+      lp.add(upper);
+      const lower = tagClickable(
+        new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.048, 0.38, 12), isFem ? skinMat : pantMat),
+        emp.id,
+      );
+      lower.position.y = -0.57;
+      lp.add(lower);
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.2), shoeMat);
+      shoe.position.set(0, -0.77, 0.04);
+      lp.add(shoe);
+      return lp;
+    };
+    const legL = makeLeg(-0.105);
+    const legR = makeLeg(0.105);
+    group.add(legL, legR);
+    group.userData.legL = legL;
+    group.userData.legR = legR;
+
+    if (isFem) {
+      const skirt = tagClickable(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.21, 0.38, 16), pantMat), emp.id);
+      skirt.position.y = 0.72;
+      group.add(skirt);
+    }
+
+    // Tailored Blazer Torso + Crisp White Shirt Front + Tie
+    const torso = tagClickable(
+      new THREE.Mesh(new THREE.BoxGeometry(isFem ? 0.34 : 0.4, 0.56, 0.21), suitMat),
+      emp.id,
+    );
+    torso.position.y = 1.12;
+    torso.castShadow = true;
     group.add(torso);
 
-    [-0.29, 0.29].forEach((ax) => {
-      const arm = tagClickable(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.56, 12), suitMat), emp.id);
-      arm.position.set(ax, 0.64, 0.02);
-      group.add(arm);
-    });
+    const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.36, 0.225), shirtMat);
+    shirt.position.set(0, 1.2, 0.005);
+    group.add(shirt);
 
-    // White Shirt V-Collar & Tie (facing -Z toward desk / rotated to face camera cleanly)
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.14, 16), shirtMat);
-    collar.position.set(0, 1.03, 0.03);
-    group.add(collar);
+    if (!isFem) {
+      const tie = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.3, 8), tieMat);
+      tie.rotation.x = Math.PI;
+      tie.position.set(0, 1.18, 0.125);
+      group.add(tie);
+    }
 
-    const tie = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.34, 12), tieMat);
-    tie.rotation.x = Math.PI;
-    tie.position.set(0, 0.84, 0.26);
-    group.add(tie);
+    // Articulated Arms + Hands + Briefcase / Tablet Props
+    const makeArm = (sx, prop) => {
+      const ap = new THREE.Group();
+      ap.position.set(sx, 1.36, 0);
+      const sleeve = tagClickable(new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.05, 0.48, 10), suitMat), emp.id);
+      sleeve.position.y = -0.24;
+      ap.add(sleeve);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), skinMat);
+      hand.position.y = -0.5;
+      ap.add(hand);
+      if (prop === "case") {
+        const bc = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.34), caseMat);
+        bc.position.set(sx > 0 ? 0.05 : -0.05, -0.6, 0.02);
+        ap.add(bc);
+      } else if (prop === "tablet") {
+        const tb = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.025), tabMat);
+        tb.position.set(0, -0.44, 0.16);
+        tb.rotation.x = -0.5;
+        ap.add(tb);
+      }
+      return ap;
+    };
+    const armL = makeArm(isFem ? -0.23 : -0.26, idx % 3 === 0 ? "tablet" : null);
+    const armR = makeArm(isFem ? 0.23 : 0.26, idx % 3 === 1 ? "case" : null);
+    group.add(armL, armR);
+    group.userData.armL = armL;
+    group.userData.armR = armR;
 
-    // Head, Ears & Eyes
-    const head = tagClickable(new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 24), skinMat), emp.id);
-    head.position.y = 1.34;
+    // Proportional Neck, Oval Head, Eyes & Sculpted Corporate Hair
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 12), skinMat);
+    neck.position.y = 1.44;
+    group.add(neck);
+
+    const head = tagClickable(new THREE.Mesh(new THREE.SphereGeometry(0.175, 20, 20), skinMat), emp.id);
+    head.scale.set(0.95, 1.08, 0.96);
+    head.position.y = 1.64;
     group.add(head);
 
-    [-0.25, 0.25].forEach((ex) => {
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 12), skinMat);
-      ear.position.set(ex, 1.33, 0);
-      group.add(ear);
-    });
-
-    [-0.085, 0.085].forEach((ex) => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), eyeMat);
-      eye.position.set(ex, 1.36, 0.235);
+    [-0.06, 0.06].forEach((ex) => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), shoeMat);
+      eye.position.set(ex, 1.65, 0.155);
       group.add(eye);
     });
 
-    // Sculpted Hair Cap + Female Back Hair
-    const hairTop = tagClickable(new THREE.Mesh(new THREE.SphereGeometry(0.275, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat), emp.id);
-    hairTop.position.set(0, 1.37, -0.02);
-    hairTop.rotation.x = -0.22;
+    const hairTop = tagClickable(
+      new THREE.Mesh(new THREE.SphereGeometry(0.185, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat),
+      emp.id,
+    );
+    hairTop.scale.set(0.98, 1.06, 1.0);
+    hairTop.position.set(0, 1.67, -0.015);
+    hairTop.rotation.x = -0.2;
     group.add(hairTop);
 
-    const bangs = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), hairMat);
-    bangs.scale.set(1.35, 0.55, 0.9);
-    bangs.position.set(0.05, 1.54, 0.12);
-    group.add(bangs);
-
-    if (FEMALE_IDS.has(emp.id)) {
-      const backHair = tagClickable(new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), hairMat), emp.id);
-      backHair.scale.set(1.1, 1.35, 0.8);
-      backHair.position.set(0, 1.24, -0.15);
+    if (isFem) {
+      const backHair = tagClickable(new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 14), hairMat), emp.id);
+      backHair.scale.set(1.12, 1.45, 0.78);
+      backHair.position.set(0, 1.54, -0.12);
       group.add(backHair);
     }
 
