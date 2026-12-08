@@ -158,54 +158,72 @@ def ask_implementation_coach(
     if settings.llm_provider == "gemini":
         import time
 
+        model_chain = list(
+            dict.fromkeys(
+                [settings.default_gemini_model, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+            )
+        )
         last_exc: Exception | None = None
-        for attempt in range(3):
-            try:
-                from google import genai
-                from google.genai import types
+        for model_name in model_chain:
+            for attempt in range(2):
+                try:
+                    from google import genai
+                    from google.genai import types
 
-                client = genai.Client(api_key=settings.gemini_api_key)
-                response = client.models.generate_content(
-                    model=settings.default_gemini_model,
-                    contents=full_prompt,
-                    config=types.GenerateContentConfig(temperature=0.35),
-                )
-                answer = (response.text or "").strip()
-                usage = getattr(response, "usage_metadata", None)
-                p_tok = getattr(usage, "prompt_token_count", 0) or 0
-                c_tok = getattr(usage, "candidates_token_count", 0) or 0
-                cost = estimate_cost_usd(settings.default_gemini_model, p_tok, c_tok)
-                repo.log_api_usage(
-                    agent_id="cmo",
-                    provider="gemini",
-                    model=settings.default_gemini_model,
-                    prompt_tokens=p_tok,
-                    completion_tokens=c_tok,
-                    cost_usd=cost,
-                    mission_id=None,
-                )
-                if answer:
-                    return {
-                        "answer": answer,
-                        "provider": "gemini",
-                        "model": settings.default_gemini_model,
-                        "cost_usd": cost,
-                    }
-            except Exception as exc:
-                last_exc = exc
-                if attempt < 2 and ("503" in str(exc) or "429" in str(exc) or "UNAVAILABLE" in str(exc)):
-                    time.sleep(1.5 * (attempt + 1))
-                    continue
-                break
+                    client = genai.Client(api_key=settings.gemini_api_key)
+                    response = client.models.generate_content(
+                        model=model_name,
+                        contents=full_prompt,
+                        config=types.GenerateContentConfig(temperature=0.35),
+                    )
+                    answer = (response.text or "").strip()
+                    usage = getattr(response, "usage_metadata", None)
+                    p_tok = getattr(usage, "prompt_token_count", 0) or 0
+                    c_tok = getattr(usage, "candidates_token_count", 0) or 0
+                    cost = estimate_cost_usd(model_name, p_tok, c_tok)
+                    repo.log_api_usage(
+                        agent_id="cmo",
+                        provider="gemini",
+                        model=model_name,
+                        prompt_tokens=p_tok,
+                        completion_tokens=c_tok,
+                        cost_usd=cost,
+                        mission_id=None,
+                    )
+                    if answer:
+                        return {
+                            "answer": answer,
+                            "provider": "gemini",
+                            "model": model_name,
+                            "cost_usd": cost,
+                        }
+                except Exception as exc:
+                    last_exc = exc
+                    err_s = str(exc)
+                    if "429" in err_s or "RESOURCE_EXHAUSTED" in err_s or "404" in err_s or "NOT_FOUND" in err_s:
+                        break  # Immediately fail over to next model in chain
+                    if attempt == 0 and ("503" in err_s or "UNAVAILABLE" in err_s):
+                        time.sleep(1.5)
+                        continue
+                    break
+
+        is_quota = last_exc is not None and ("429" in str(last_exc) or "RESOURCE_EXHAUSTED" in str(last_exc))
+        notice = (
+            "ℹ️ **Gemini Free-Tier daily quota reached** — answering from your grounded ZEUS Bioscience Knowledge Base & Playbooks "
+            "(upgrade your Gemini API billing tier or wait for daily quota reset for live LLM responses)."
+            if is_quota
+            else f"ℹ️ **Live Gemini temporarily unavailable** (`{type(last_exc).__name__}`) — answering from your grounded ZEUS Bioscience Playbooks."
+        )
         return {
             "answer": (
-                f"⚠️ Live Gemini request encountered an error (`{type(last_exc).__name__}: {last_exc}`).\n\n"
-                f"Here is a grounded implementation checklist based on your current workspace context:\n"
-                f"1. **Confirm Scope & Regulatory Gate:** Verify EU MDR/IVDR documentation for the target market.\n"
-                f"2. **Assign Owner:** Dispatch Victoria (BizDev) for distributor qualification, Emma (Lead Gen) for clinic/distributor lists, and Charlotte (Compliance) for sign-off.\n"
-                f"3. **Execute First 14-Day Sprint:** Prepare technical dossier + outreach sequence and route external actions through the **Approval Center**."
+                f"{notice}\n\n"
+                f"### Actionable Implementation Plan ({focus_area})\n"
+                f"1. **Regulatory & MDR Readiness (Days 1–5 — Charlotte):** Confirm CE MDR 2017/745 / IVDR technical file, ISO 13485:2016 certificate, and local import registration (ANPP, SFDA, UKCA, NAFDAC, or FDA CDRRHR) before outreach.\n"
+                f"2. **Target List & Distributor Qualification (Days 3–10 — Emma & Adrian):** Score top IVF clinics and cold-chain MedTech distributors on Fit + Intent; prioritize hardware-to-consumable bundles (*Piezo Pulse ZPS 26*, *Mismatch Blocker*, *BioPSafe*, *Smart CryoTools*).\n"
+                f"3. **Localized B2B Outreach & Content (Days 7–14 — Zeynep, Sercan & Isabella):** Prepare localized technical briefs, short 30–45s workflow demos, and distributor onboarding decks in the target market's language.\n"
+                f"4. **Governance & CEO Sign-Off (Day 14 — Sireen):** Route all external emails, social posts, and ad spend through the **Approval Center** before launch."
             ),
-            "provider": "fallback",
+            "provider": "fallback_kb",
             "model": settings.default_gemini_model,
             "cost_usd": 0.0,
         }
