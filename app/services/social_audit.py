@@ -108,13 +108,19 @@ ZEUS_DEVICE_SOCIAL_PLAYBOOK: list[dict[str, Any]] = [
             "title": "How Lyophilized Electroliquid Solves the 2-Month Shelf-Life Bottleneck in Piezo AOA",
             "hook": "Still throwing away expired AOA media every 60 days? Watch how 1-year lyophilized powder prepares in 30 seconds.",
             "shots": "0–3s: Cold-chain expiry pain visual | 3–18s: Reconstituting lyophilized Electroliquid + loading Electrodish 1x2 | 18–35s: ZPS 26 controlled pulse interface | 35–45s: CTA to zeusbioscience.com/support for EN/FR/TR manuals & MEA reports.",
-            "compliance": "EU MDR Class IIa safe: focus on controlled calcium oscillation workflow, MEA >=80% at 96h QC, and logistics shelf-life; NEVER claim 'guaranteed pregnancy' or 'miracle IVF'.",
+            "compliance": (
+                "T.C. Sağlık Bakanlığı / TİTCK Madde 15 + EU MDR Class IIa: "
+                "DO NOT advertise professional-use devices directly to the public on open social media. "
+                "Publish as non-promotional scientific/laboratory quality education (ESHRE AOA standards, MEA >=80% QC, shelf-life logistics) "
+                "and host device specs behind an HCP-gated portal ('Sadece Sağlık Meslek Mensuplarına Yöneliktir'). "
+                "NEVER use patient testimonials, 'miracle IVF', or 'final answer' claims."
+            ),
         },
         "post_recommendation": {
-            "format": "LinkedIn PDF Carousel (6 slides) + Instagram Saveable Carousel",
-            "title": "5 Lab Checks Before Assisted Oocyte Activation (ESHRE Good Practice + ZPS 26 Workflow)",
-            "copy_outline": "Slide 1: Hook on TFF/severe male factor workflow | Slide 2: ESHRE AOA protocol criteria | Slide 3: Why 1-Year Lyophilized Electroliquid cuts customs/freight waste | Slide 4: MEA >=80% & LAL endotoxin QC standards | Slide 5: EN/FR/TR manuals available | Slide 6: 'Comment PROTOCOL for the ZPS 26 Clinical & Distributor Pack'.",
-            "cta": "Put https://zeusbioscience.com/ documentation link in the FIRST COMMENT.",
+            "format": "LinkedIn Scientific PDF Carousel (HCP-Only) + Gated Webinar Invite",
+            "title": "ESHRE Good Practice & Laboratory QC Standards in Assisted Oocyte Activation (For Healthcare Professionals)",
+            "copy_outline": "Slide 1: Clear HCP-Only disclaimer ('For Healthcare Professionals Only / Sadece Sağlık Meslek Mensuplarına Yöneliktir') | Slide 2: ESHRE AOA protocol criteria | Slide 3: Cold-chain & lyophilized media stability science | Slide 4: MEA >=80% & LAL endotoxin QC benchmarks | Slide 5: Register for our closed HCP embryologist webinar (no public consumer sales pitch).",
+            "cta": "Direct HCPs to the verified Healthcare Professional portal on https://zeusbioscience.com/ (first comment).",
         },
     },
     {
@@ -125,13 +131,17 @@ ZEUS_DEVICE_SOCIAL_PLAYBOOK: list[dict[str, Any]] = [
             "title": "Beyond Dish Matching: Tracking Every Individual Embryo & PCR Tube in Real Time",
             "hook": "Standard witnessing stops at the dish. What happens when you biopsy 12 embryos into 12 PCR tubes?",
             "shots": "0–3s: Close-up of biopsy pipette & PCR tubes | 3–20s: Stereo-microscope real-time tracking + dual trackball control | 20–35s: Automatic audit-ready biopsy report printing | 35–45s: CTA for live BioPSafe demo.",
-            "compliance": "Focus strictly on chain-of-custody traceability, error reduction workflow, and automated lab documentation.",
+            "compliance": (
+                "T.C. Sağlık Bakanlığı / TİTCK Madde 15 + EU MDR: Frame public social posts strictly as laboratory biosafety & "
+                "ISO 13485 traceability awareness (no consumer product ads, no public price/campaign CTAs, no patient outcome promises). "
+                "Keep device-specific demos inside HCP-gated portals or closed congress/webinar sessions."
+            ),
         },
         "post_recommendation": {
-            "format": "LinkedIn Thought-Leadership Post + Instagram Carousel",
-            "title": "Why PGT-A Labs Are Upgrading from Dish-Level to Embryo-Level Traceability",
-            "copy_outline": "Explain the biopsy-to-PCR-tube risk gap, show how BioPSafe's stereo-microscope tracking + dual trackball + automatic report printing protects both patients and embryologists, and link the BioPSafe overview video in the first comment.",
-            "cta": "DM 'BIOPSAFE' or comment 'DEMO' for the 2-minute lab walkthrough video.",
+            "format": "LinkedIn Scientific Thought-Leadership Post (HCP Audience) + Congress Education Slide",
+            "title": "Embryology Lab Quality Standards: Why Chain-of-Custody Traceability Matters in PGT-A Biopsy",
+            "copy_outline": "Focus on CAP/ISO 13485 laboratory safety standards and biopsy-to-PCR-tube auditability for embryologists (non-promotional, zero consumer solicitation). Include 'For Healthcare Professionals Only' disclaimer and invite lab directors to our closed HCP technical session.",
+            "cta": "Invite verified HCPs to request scientific documentation via the HCP portal on https://zeusbioscience.com/.",
         },
     },
     {
@@ -142,13 +152,16 @@ ZEUS_DEVICE_SOCIAL_PLAYBOOK: list[dict[str, Any]] = [
             "title": "Zero-Error Witnessing: How Digital Verification Prevents Gamete Mix-Ups",
             "hook": "One mislabeled dish can destroy a clinic's reputation forever. Here is how digital witnessing locks every step.",
             "shots": "0–3s: Alert visual on mismatch warning | 3–18s: Step-by-step sample verification at the bench | 18–26s: Instant audit trail log | 26–30s: CTA to request a clinic witnessing audit.",
-            "compliance": "Emphasize digital double-witnessing compliance, lab safety workflow, and ISO 13485 quality standards.",
+            "compliance": (
+                "T.C. Sağlık Bakanlığı / TİTCK Madde 15 + ISO 13485: Present as non-promotional lab-safety education "
+                "on electronic witnessing standards; do NOT run paid consumer ads or public sales promotions for professional-use medical devices."
+            ),
         },
         "post_recommendation": {
-            "format": "Facebook & LinkedIn Case-Style Post + Instagram Story Highlight",
-            "title": "Manual Double-Witnessing vs. Digital Witnessing: What Changes on a Busy Monday Morning?",
-            "copy_outline": "Compare interruptions/fatigue of manual colleague call-outs vs. continuous automated verification with ZEUS Mismatch Blocker. Invite clinic directors to comment their current witnessing setup.",
-            "cta": "Link zeusbioscience.com Mismatch Blocker specs in the first comment.",
+            "format": "LinkedIn Educational Case-Study Post (HCP Audience) + Corporate Quality Highlight",
+            "title": "Human Factors in the ART Laboratory: Manual Double-Witnessing vs. Automated Traceability Standards",
+            "copy_outline": "Educational comparison of manual call-out fatigue vs. ISO-aligned digital traceability protocols for lab directors (no commercial hype, no patient guarantees, explicit 'For Healthcare Professionals Only' tag).",
+            "cta": "Share scientific lab-safety checklist via the HCP-gated documentation portal in the first comment.",
         },
     },
     {
@@ -548,7 +561,10 @@ def generate_device_social_pack(
         "1. **Account Growth Strategy Note** (how this post builds reach/saves/DMs on the selected platform)\n"
         "2. **Ready-to-Film Video Script (30–45 seconds)** — include: 3-Second Hook, Scene-by-Scene Visual + Voiceover table/steps, On-Screen Text, and Spoken CTA\n"
         "3. **Ready-to-Publish Post / Carousel Caption** — include full caption, slide-by-slide outline (if carousel), **First-Comment Link & CTA** (linking https://zeusbioscience.com/), and 5–8 targeted B2B hashtags\n"
-        "4. **EU MDR / IVDR Compliance Check** — explicitly confirm zero unverified clinical outcome guarantees and cite only verified workflow/QC specs (CE, ISO 13485:2016, MEA >=80%, EN/FR/TR manuals).\n"
+        "4. **Turkish Ministry of Health (T.C. Sağlık Bakanlığı / TİTCK Madde 15) & EU MDR Compliance Check** — "
+        "STRICTLY enforce TİTCK Medical Device Sales, Advertising and Promotion Regulation (Madde 15) and Sağlık Hizmetlerinde Tanıtım Yönetmeliği: "
+        "NO direct-to-consumer advertising, NO public pricing/campaigns, NO patient testimonials or before/after outcome guarantees, NO physician product endorsements on public feeds. "
+        "Frame public posts as non-promotional scientific/lab-safety education, corporate R&D/ISO 13485/congress updates, and include 'For Healthcare Professionals Only / Sadece Sağlık Meslek Mensuplarına Yöneliktir' with HCP-gated portal routing.\n"
     )
 
     if settings.llm_provider == "gemini":
