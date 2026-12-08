@@ -5,7 +5,10 @@ from __future__ import annotations
 import asyncio
 import hmac
 import importlib
+import importlib.util
 import os
+from pathlib import Path
+import sys
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -31,19 +34,43 @@ from app.db.repository import Repository
 from app.db.zeus_loader import ensure_zeus_workspace, get_zeus_market_portfolio, get_zeus_sales_analytics
 from app.integrations.adapters import get_all_integration_statuses
 from app.orchestrator.engine import OrchestratorEngine
-import app.services.country_discovery as _country_discovery_mod
-import app.services.implementation_chat as _impl_chat_mod
-import app.services.marketing_analysis as _marketing_analysis_mod
-import app.services.social_audit as _social_audit_mod
 
-importlib.reload(_country_discovery_mod)
+
+def _load_service_module(mod_name: str):
+    """Reliably load & hot-reload app.services.<mod_name> even across Streamlit Cloud namespace cache updates."""
+    root_dir = Path(__file__).resolve().parent
+    if str(root_dir) not in sys.path:
+        sys.path.insert(0, str(root_dir))
+    importlib.invalidate_caches()
+    full_name = f"app.services.{mod_name}"
+    svc_pkg = sys.modules.get("app.services")
+    if svc_pkg is not None and getattr(svc_pkg, "__file__", None) is None:
+        sys.modules.pop("app.services", None)
+    try:
+        mod = importlib.import_module(full_name)
+        return importlib.reload(mod)
+    except Exception:
+        file_path = root_dir / "app" / "services" / f"{mod_name}.py"
+        spec = importlib.util.spec_from_file_location(full_name, file_path)
+        if spec is None or spec.loader is None:
+            raise
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[full_name] = mod
+        spec.loader.exec_module(mod)
+        return mod
+
+
+_country_discovery_mod = _load_service_module("country_discovery")
 TARGET_CATEGORY_OPTIONS = _country_discovery_mod.TARGET_CATEGORY_OPTIONS
 run_country_ivf_discovery = _country_discovery_mod.run_country_ivf_discovery
-importlib.reload(_impl_chat_mod)
+
+_impl_chat_mod = _load_service_module("implementation_chat")
 ask_implementation_coach = _impl_chat_mod.ask_implementation_coach
-importlib.reload(_marketing_analysis_mod)
+
+_marketing_analysis_mod = _load_service_module("marketing_analysis")
 run_marketing_analysis_and_development = _marketing_analysis_mod.run_marketing_analysis_and_development
-importlib.reload(_social_audit_mod)
+
+_social_audit_mod = _load_service_module("social_audit")
 RECOMMENDED_CONTENT_QUEUE = _social_audit_mod.RECOMMENDED_CONTENT_QUEUE
 ZEUS_SOCIAL_CHANNELS = _social_audit_mod.ZEUS_SOCIAL_CHANNELS
 ZEUS_DEVICE_SOCIAL_PLAYBOOK = _social_audit_mod.ZEUS_DEVICE_SOCIAL_PLAYBOOK
