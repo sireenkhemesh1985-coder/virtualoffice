@@ -71,6 +71,7 @@ _marketing_analysis_mod = _load_service_module("marketing_analysis")
 run_marketing_analysis_and_development = _marketing_analysis_mod.run_marketing_analysis_and_development
 
 _social_audit_mod = _load_service_module("social_audit")
+HIGH_ATTENTION_VIDEO_SCENARIOS = getattr(_social_audit_mod, "HIGH_ATTENTION_VIDEO_SCENARIOS", [])
 RECOMMENDED_CONTENT_QUEUE = _social_audit_mod.RECOMMENDED_CONTENT_QUEUE
 ZEUS_SOCIAL_CHANNELS = _social_audit_mod.ZEUS_SOCIAL_CHANNELS
 ZEUS_DEVICE_SOCIAL_PLAYBOOK = _social_audit_mod.ZEUS_DEVICE_SOCIAL_PLAYBOOK
@@ -1370,7 +1371,23 @@ elif nav == "Social Media Expert":
 
     # 3. Video & Post Recommendations for EACH ZEUS Device
     st.divider()
-    st.subheader("3. Video & Post Recommendations for Each ZEUS Device")
+    st.subheader("3. High-Attention Video Scenarios (T.C. Sağlık Bakanlığı / TİTCK & EU MDR Compliant)")
+    sc1, sc2, sc3, sc4 = st.columns(4)
+    sc1.metric("Overall Public Score", "57 / 100")
+    sc2.metric("YouTube (@ZeusBioscience)", "68 / 100")
+    sc3.metric("Instagram (@zeus.bioscience)", "56 / 100")
+    sc4.metric("Facebook (@zeusbioscience)", "48 / 100")
+    for scen in HIGH_ATTENTION_VIDEO_SCENARIOS:
+        with st.container(border=True):
+            st.markdown(f"**🎬 {scen['title']}** (`{scen['format']}`)")
+            st.caption(f"Mandatory Tag: {scen['compliance_tag']}")
+            st.markdown(f"- **0–3s Attention Hook:** {scen['hook_0_3s']}")
+            st.markdown(f"- **Scene-by-Scene Flow:** {scen['story_flow']}")
+            st.markdown(f"- **Voiceover & ElevenLabs Dubbing:** {scen['audio_and_dubbing']}")
+            st.caption(f"Compliance: {scen['titck_mdr_compliance']}")
+
+    st.divider()
+    st.subheader("3B. Video & Post Recommendations for Each ZEUS Device")
     st.caption("Tailored EU MDR-compliant video scripts & post concepts for all 5 ZEUS Bioscience product lines.")
     for item in ZEUS_DEVICE_SOCIAL_PLAYBOOK:
         with st.expander(f"🔬 {item['device']}", expanded=True):

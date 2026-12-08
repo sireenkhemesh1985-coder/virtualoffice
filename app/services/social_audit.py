@@ -200,6 +200,47 @@ ZEUS_DEVICE_SOCIAL_PLAYBOOK: list[dict[str, Any]] = [
     },
 ]
 
+HIGH_ATTENTION_VIDEO_SCENARIOS: list[dict[str, Any]] = [
+    {
+        "title": "Scenario 1: The 8:30 AM Monday Lab Rush (Highest DM-Share & Embryologist Retention)",
+        "format": "9:16 Vertical (38s) — Instagram Reels, YouTube Shorts, Facebook Reels, LinkedIn Video",
+        "compliance_tag": "For Healthcare Professionals Only | Sadece Sağlık Meslek Mensuplarına Yöneliktir",
+        "hook_0_3s": "Macro shot of gloved hands holding culture dishes under laminar flow as a timer chimes. Text: '8:30 AM. 6 oocyte pickups. Who is double-witnessing dish #4?'",
+        "story_flow": (
+            "3–12s (Problem): Split-screen of interrupted manual colleague call-out vs. uninterrupted microscope focus. | "
+            "12–26s (Science & Standard): ISO 13485 digital chain-of-custody verification locking dish-to-tube transitions into an immutable audit log. | "
+            "26–38s (Authority Close): ZEUS Ankara R&D bench -> 'Read the ART Lab Traceability Whitepaper (HCP Portal Link in First Comment)'."
+        ),
+        "audio_and_dubbing": "Subtle heartbeat + clean lab chime; produce in English and dub French, Arabic & Turkish corporate versions via ElevenLabs.",
+        "titck_mdr_compliance": "100% T.C. Sağlık Bakanlığı / TİTCK Madde 15 & EU MDR safe: non-promotional human-factors & lab-safety education, zero consumer sales pitch.",
+    },
+    {
+        "title": "Scenario 2: The 60-Day Cold-Chain Trap (Highest International Distributor & Clinic ROI)",
+        "format": "9:16 or 4:5 (42s) — LinkedIn Native Video & YouTube Shorts (EN / FR / AR)",
+        "compliance_tag": "For Healthcare Professionals & Licensed MedTech Partners Only",
+        "hook_0_3s": "Close-up of refrigerated medical shipping box with 'CUSTOMS HOLD — DAY 21' next to a ticking 60-day countdown. Text: 'Liquid ART reagents lose half their shelf life before reaching the bench.'",
+        "story_flow": (
+            "3–15s (Contrast): Side-by-side graphic comparing 60-day liquid cold-chain expiry waste vs. 12-month lyophilized stability. | "
+            "15–30s (Lab Proof): Sterile 30-second reconstitution under hood + QC overlay (MEA >= 80% at 96h, LAL Endotoxin Tested). | "
+            "30–42s (B2B Close): 20+ export markets map -> 'HCP & Distributor Technical Dossier in First Comment'."
+        ),
+        "audio_and_dubbing": "Crisp clock tick intro + calm clinical authority voiceover (ElevenLabs EN/FR/AR dubbing for Algeria, MENA & EU).",
+        "titck_mdr_compliance": "Focuses strictly on biochemical stability, QC benchmarks, and B2B cold-chain logistics; routed to HCP-gated portal.",
+    },
+    {
+        "title": "Scenario 3: Inside an Ankara IVF Biotech R&D Lab (100% TİTCK-Safe Corporate Prestige)",
+        "format": "16:9 YouTube Hero (60s) + 9:16 IG/FB Reel Cutdown (30s)",
+        "compliance_tag": "Corporate R&D & Quality Engineering | ZEUS Bioscience",
+        "hook_0_3s": "Macro dolly shot across an oscilloscope waveform and precision micro-pulse circuit board. Text: 'In embryology, a microsecond isn't a detail. It's everything.'",
+        "story_flow": (
+            "3–18s (Craft): 3-cut cleanroom montage — pulse calibration, dual-trackball optical tracking test, and ISO 13485:2016 inspection. | "
+            "18–30s (Global Footprint): International congress handshake (MEFS/ESHRE) -> 'ZEUS Bioscience · Trusted Across 20+ Countries'."
+        ),
+        "audio_and_dubbing": "Clean electronic pulse tone + cinematic engineering ambient bed (`sound-effects` + `voice-isolator`).",
+        "titck_mdr_compliance": "Pure corporate R&D & ISO 13485 quality engineering storytelling — zero device sales inducement, 100% legal on Turkish public feeds.",
+    },
+]
+
 RECOMMENDED_CONTENT_QUEUE: list[dict[str, str]] = [
     {
         "platform": "YouTube Shorts + Instagram Reels + Facebook Reels",
