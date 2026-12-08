@@ -735,7 +735,7 @@ if nav == "Virtual Office":
                 st.markdown(f"**{t['name']} ({t['role']}):** {t['statement']}")
 
     st.subheader("Social Media Audit & Daily Feedback Hub (YouTube · Instagram · Facebook)")
-    st.caption("Daily Auto-Check Enabled — YouTube @ZeusBioscience | Instagram @zeus.bioscience | Facebook ID 61584302085998")
+    st.caption("Daily Auto-Check Enabled — YouTube @ZeusBioscience | Instagram @zeus.bioscience | Facebook @zeusbioscience")
     if f"daily_social_checked_{h_cid}" not in st.session_state:
         auto_res = run_async(auto_run_daily_social_check_if_due(repo, h_cid))
         st.session_state[f"daily_social_checked_{h_cid}"] = True

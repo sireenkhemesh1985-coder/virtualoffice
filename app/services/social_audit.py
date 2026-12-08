@@ -59,18 +59,18 @@ ZEUS_SOCIAL_CHANNELS: list[dict[str, Any]] = [
     },
     {
         "platform": "Facebook",
-        "handle": "Zeus Bioscience (ID 61584302085998)",
-        "url": "https://www.facebook.com/profile.php?id=61584302085998",
-        "observed_stats": "4 followers | 0 reviews | Numeric profile URL | 4 recent posts",
+        "handle": "@zeusbioscience",
+        "url": "https://www.facebook.com/zeusbioscience",
+        "observed_stats": "4 followers | 0 reviews | Custom @zeusbioscience URL | 5 recent posts/Reels",
         "what_to_improve": (
-            "1) Numeric URL (profile.php?id=61584302085998) instead of custom @ZeusBioscience username; "
-            "2) Very small follower base (4 followers) — Page feed broadcasting alone gets ~1.65% reach; "
-            "3) External links in post bodies suppress reach."
+            "1) Very small follower base (4 followers, 0 reviews) — Page feed broadcasting alone gets ~1.65% reach; "
+            "2) External links in post bodies suppress organic reach; "
+            "3) Missing Facebook link on YouTube channel Links."
         ),
         "how_to_improve": (
-            "Claim vanity username facebook.com/ZeusBioscience; cross-post native Reels (without IG watermark) for unconnected discovery; "
-            "move website/demo links to the FIRST COMMENT; have Sireen & team engage in the first 30-60 minutes; "
-            "participate authentically in regional embryology & MedTech distributor Groups."
+            "Cross-post native Reels (without IG watermark) for unconnected discovery; "
+            "move website/demo links to the FIRST COMMENT; invite partner clinics/distributors for first verified Page reviews; "
+            "have Sireen & team engage in the first 30-60 minutes and link facebook.com/zeusbioscience on YouTube."
         ),
         "what_to_share": (
             "2x/week native Reels (MEFS 2026 booth walkthroughs, product demos) + "
@@ -383,7 +383,7 @@ async def run_social_media_audit(
 
     exec_summary = (
         f"[{today_str}] Daily Social Check completed by Head Manager Sireen & 5 Social/Compliance employees for "
-        f"YouTube (@ZeusBioscience), Instagram (@zeus.bioscience), and Facebook (ID 61584302085998); "
+        f"YouTube (@ZeusBioscience), Instagram (@zeus.bioscience), and Facebook (@zeusbioscience); "
         f"3 compliant posts queued in Approval Center."
     )
     meeting = repo.create_meeting(
