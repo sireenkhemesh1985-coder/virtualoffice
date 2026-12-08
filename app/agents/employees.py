@@ -44,7 +44,7 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#1d4ed8",
         "tools": ["kb_retriever", "dag_planner", "conflict_detector", "approval_router"],
         "permissions": ["orchestrate:all", "missions:synthesize", "budgets:propose"],
-        "skills": ["marketing-plan", "marketing-council", "multi-agent-orchestration", "executive-reporting", "start-here", "positioning-angles"],
+        "skills": ["marketing-plan", "marketing-council", "multi-agent-orchestration", "executive-reporting", "start-here", "positioning-angles", "agents", "realtime", "speech-engine"],
         "kpis": ["Strategic alignment", "Mission completion rate", "Pipeline ROI"],
     },
     {
@@ -143,7 +143,8 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "skills": [
             "design-and-templates", "canva", "figma-designer", "marketing-council",
             "creative", "brand-voice", "positioning-angles", "landing-page-design",
-            "landing-page", "first-screen-check",
+            "landing-page", "first-screen-check", "sound-effects", "music",
+            "voice-isolator", "dubbing",
         ],
         "kpis": ["Brand consistency", "Creative & visual turnaround"],
     },
@@ -164,6 +165,7 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
             "content-strategy", "content-calendar", "copywriting", "copy-editing",
             "cold-email", "content-atomizer", "long-form-article", "newsletter",
             "brand-voice", "direct-response-copy", "email-sequences",
+            "text-to-speech", "dubbing", "speech-to-text",
         ],
         "kpis": ["Editorial velocity", "Topic-to-ICP alignment", "Brand voice adherence"],
     },
@@ -180,7 +182,11 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#db2777",
         "tools": ["kb_retriever", "linkedin_adapter", "meta_adapter", "calendar_scheduler"],
         "permissions": ["kb:read", "calendar:draft"],
-        "skills": ["social-strategy", "linkedin-company-pages", "linkedin-post-writer", "instagram-growth", "facebook-strategy", "social-content", "content-atomizer"],
+        "skills": [
+            "social-strategy", "linkedin-company-pages", "linkedin-post-writer",
+            "instagram-growth", "facebook-strategy", "social-content",
+            "content-atomizer", "dubbing", "text-to-speech", "music",
+        ],
         "kpis": ["Channel-fit score", "Calendar coverage"],
     },
     {
@@ -196,7 +202,13 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#ec4899",
         "tools": ["kb_retriever", "social_account_detector", "youtube_audit", "video_script_generator", "calendar_scheduler"],
         "permissions": ["kb:read", "calendar:draft"],
-        "skills": ["social-strategy", "instagram-growth", "facebook-strategy", "linkedin-company-pages", "linkedin-post-writer", "content-calendar", "scientific-marketing-compliance"],
+        "skills": [
+            "social-strategy", "instagram-growth", "facebook-strategy",
+            "linkedin-company-pages", "linkedin-post-writer", "content-calendar",
+            "scientific-marketing-compliance", "social-content", "creative",
+            "text-to-speech", "dubbing", "sound-effects", "music",
+            "voice-changer", "voice-isolator", "speech-to-text",
+        ],
         "kpis": ["Follower & watch-time growth", "Device video/post output", "Zero MDR claim violations"],
     },
     {

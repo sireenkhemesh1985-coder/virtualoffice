@@ -210,6 +210,9 @@ def test_boring_marketing_skills_linked_to_employees_and_tasks(client) -> None:
     assert "social-content" in by_id["emp_isabella"]["skills_json"]
     assert "paid-ads" in by_id["emp_ethan"]["skills_json"]
     assert "ai-search" in by_id["emp_noah"]["skills_json"]
+    assert "dubbing" in by_id["emp_layla"]["skills_json"]
+    assert "text-to-speech" in by_id["emp_olivia"]["skills_json"]
+    assert "sound-effects" in by_id["emp_sophia"]["skills_json"]
 
     asg = client.post(
         "/api/employees/emp_noah/assign",
