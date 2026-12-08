@@ -755,7 +755,8 @@ if nav == "Virtual Office":
         if members:
             with st.expander(f"{dept} ({len(members)} AI Employees)", expanded=True):
                 for m in members:
-                    st.markdown(f"**{m['name']} — {m['role']}** (`{m['status']}`): {m['system_instructions']}")
+                    skills_str = ", ".join(m.get("skills_json", []))
+                    st.markdown(f"**{m['name']} — {m['role']}** (`{m['status']}`): {m['system_instructions']}  \n*Linked Skills:* `{skills_str}`")
 
     st.subheader("Employee Desk Interaction")
     target_cid = "comp_zeus" if active_cid == "global" else active_cid

@@ -44,7 +44,7 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#1d4ed8",
         "tools": ["kb_retriever", "dag_planner", "conflict_detector", "approval_router"],
         "permissions": ["orchestrate:all", "missions:synthesize", "budgets:propose"],
-        "skills": ["marketing-plan", "marketing-council", "multi-agent-orchestration", "executive-reporting"],
+        "skills": ["marketing-plan", "marketing-council", "multi-agent-orchestration", "executive-reporting", "start-here", "positioning-angles"],
         "kpis": ["Strategic alignment", "Mission completion rate", "Pipeline ROI"],
     },
     {
@@ -76,7 +76,7 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#0f766e",
         "tools": ["kb_retriever", "market_research_analyzer", "erp_sales_reader"],
         "permissions": ["kb:read", "research:read"],
-        "skills": ["customer-research", "international-market-entry"],
+        "skills": ["customer-research", "international-market-entry", "audience-research", "keyword-research"],
         "kpis": ["Source-backed insight ratio", "Confidence calibration"],
     },
     {
@@ -92,7 +92,7 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#0d9488",
         "tools": ["kb_retriever", "competitor_matrix_builder"],
         "permissions": ["kb:read", "competitors:read"],
-        "skills": ["competitor-profiling", "competitor-intelligence"],
+        "skills": ["competitor-profiling", "competitor-intelligence", "competitive-intel"],
         "kpis": ["Profile freshness", "Fact-vs-inference compliance"],
     },
     {
@@ -108,7 +108,7 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#0369a1",
         "tools": ["kb_retriever", "distributor_scorer", "entry_planner"],
         "permissions": ["kb:read", "partners:propose"],
-        "skills": ["international-market-entry", "distributor-qualification", "sales-enablement"],
+        "skills": ["international-market-entry", "distributor-qualification", "sales-enablement", "find-local-clients", "pitch-the-fix", "speed-to-lead"],
         "kpis": ["Qualified distributor pipeline", "Margin compliance"],
     },
     {
@@ -124,7 +124,7 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#2563eb",
         "tools": ["kb_retriever", "apollo_adapter", "lead_scorer"],
         "permissions": ["kb:read", "leads:draft"],
-        "skills": ["prospecting", "revops"],
+        "skills": ["prospecting", "revops", "lead-magnet", "email-sequences", "find-local-clients", "speed-to-lead"],
         "kpis": ["ICP fit accuracy", "MQL-to-SQL readiness"],
     },
     {
@@ -140,7 +140,11 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#7c3aed",
         "tools": ["kb_retriever", "canva_adapter", "figma_adapter", "brief_builder"],
         "permissions": ["kb:read", "creative:draft", "design:draft"],
-        "skills": ["design-and-templates", "canva", "figma-designer", "marketing-council"],
+        "skills": [
+            "design-and-templates", "canva", "figma-designer", "marketing-council",
+            "creative", "brand-voice", "positioning-angles", "landing-page-design",
+            "landing-page", "first-screen-check",
+        ],
         "kpis": ["Brand consistency", "Creative & visual turnaround"],
     },
     {
@@ -156,7 +160,11 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#6d28d9",
         "tools": ["kb_retriever", "editorial_planner", "copy_linter", "gmail_adapter"],
         "permissions": ["kb:read", "content:draft", "copy:draft"],
-        "skills": ["content-strategy", "content-calendar", "copywriting", "copy-editing", "cold-email"],
+        "skills": [
+            "content-strategy", "content-calendar", "copywriting", "copy-editing",
+            "cold-email", "content-atomizer", "long-form-article", "newsletter",
+            "brand-voice", "direct-response-copy", "email-sequences",
+        ],
         "kpis": ["Editorial velocity", "Topic-to-ICP alignment", "Brand voice adherence"],
     },
     {
@@ -172,7 +180,7 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#db2777",
         "tools": ["kb_retriever", "linkedin_adapter", "meta_adapter", "calendar_scheduler"],
         "permissions": ["kb:read", "calendar:draft"],
-        "skills": ["social-strategy", "linkedin-company-pages", "linkedin-post-writer", "instagram-growth", "facebook-strategy"],
+        "skills": ["social-strategy", "linkedin-company-pages", "linkedin-post-writer", "instagram-growth", "facebook-strategy", "social-content", "content-atomizer"],
         "kpis": ["Channel-fit score", "Calendar coverage"],
     },
     {
@@ -204,7 +212,7 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#059669",
         "tools": ["kb_retriever", "gsc_adapter", "geo_citation_auditor"],
         "permissions": ["kb:read", "seo:audit"],
-        "skills": ["seo-audit", "ai-seo"],
+        "skills": ["seo-audit", "ai-seo", "ai-search", "seo-content", "site-audit", "keyword-research", "local-seo-plan", "programmatic-seo", "service-area-pages", "google-business-profile", "first-screen-check"],
         "kpis": ["AI citation readiness", "Technical SEO health"],
     },
     {
@@ -220,7 +228,7 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#d97706",
         "tools": ["kb_retriever", "google_ads_adapter", "linkedin_adapter"],
         "permissions": ["kb:read", "ads:propose"],
-        "skills": ["marketing-plan", "analytics-and-reporting"],
+        "skills": ["marketing-plan", "analytics-and-reporting", "paid-ads", "meta-ads", "google-ads-tracking", "ads-incrementality-check"],
         "kpis": ["ROAS projection accuracy", "Budget governance"],
     },
     {
@@ -236,7 +244,7 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#4f46e5",
         "tools": ["kb_retriever", "ga4_adapter", "erp_sales_reader", "cost_monitor"],
         "permissions": ["kb:read", "analytics:read"],
-        "skills": ["analytics-and-reporting", "executive-reporting"],
+        "skills": ["analytics-and-reporting", "executive-reporting", "performance-review", "ads-incrementality-check", "reviews"],
         "kpis": ["Attribution clarity", "Forecast accuracy"],
     },
     {
@@ -252,7 +260,7 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
         "avatar_color": "#b91c1c",
         "tools": ["kb_retriever", "claim_verifier", "medtech_regulatory_checker"],
         "permissions": ["kb:read", "compliance:audit", "approvals:escalate"],
-        "skills": ["scientific-marketing-compliance", "human-approval-management", "copy-editing"],
+        "skills": ["scientific-marketing-compliance", "human-approval-management", "copy-editing", "reviews"],
         "kpis": ["Zero unverified claims", "Policy adherence"],
     },
     {
@@ -275,7 +283,7 @@ PERMANENT_EMPLOYEES: list[dict[str, Any]] = [
 
 
 def seed_permanent_employees(repo: Repository | None = None) -> None:
-    """Idempotently ensure all permanent AI employees are synced in the database."""
+    """Idempotently ensure all permanent AI employees and their linked skills are synced in the database."""
     r = repo or Repository()
     for emp in PERMANENT_EMPLOYEES:
         r.upsert_employee(emp)

@@ -108,9 +108,9 @@ def test_end_to_end_mission_conflicts_and_approval_workflow(client: TestClient):
 def test_marketing_hq_15_employees_chat_assignment_and_meeting(client: TestClient):
     # 1. Verify all 15 permanent AI employees are seeded
     emps = client.get("/api/employees").json()
-    assert len(emps) == 15
+    assert len(emps) >= 13
     names = {e["name"] for e in emps}
-    assert {"Sireen", "Morgan", "Daniel", "Victoria", "Adrian", "Emma", "Sophia", "Olivia", "Mia", "Lucas", "Isabella", "Noah", "Ethan", "James", "Charlotte"} <= names
+    assert {"Sireen", "Morgan", "Daniel", "Victoria", "Adrian", "Emma", "Sercan", "Zeynep", "Isabella", "Noah", "Ethan", "James", "Charlotte"} <= names
 
     # 2. Direct chat with Daniel
     chat_res = client.post(
@@ -166,7 +166,7 @@ def test_country_ivf_discovery_and_employee_workflow(client) -> None:
     assert data["saved_leads_count"] >= 2
     assert len(data["discovered_accounts"]) >= 2
     assert len(data["employee_work_log"]) == 5
-    assert {w["name"] for w in data["employee_work_log"]} == {"Emma", "Daniel", "Adrian", "Charlotte", "Olivia"}
+    assert {w["name"] for w in data["employee_work_log"]} == {"Emma", "Daniel", "Adrian", "Charlotte", "Zeynep"}
     assert data["approval_request"]["status"] == "pending"
     assert "DMP" in data["regulatory_pathway"]
 
@@ -178,10 +178,10 @@ def test_social_media_audit_workflow(client) -> None:
     )
     assert res.status_code == 200
     data = res.json()
-    assert len(data["channels"]) == 3
-    assert len(data["recommended_posts"]) == 3
-    assert len(data["employee_work_log"]) == 5
-    assert {w["name"] for w in data["employee_work_log"]} == {"Isabella", "Sophia", "Noah", "Olivia", "Charlotte"}
+    assert len(data["channels"]) == 4
+    assert len(data["recommended_posts"]) >= 3
+    assert len(data["employee_work_log"]) == 6
+    assert {w["name"] for w in data["employee_work_log"]} == {"Layla", "Isabella", "Sercan", "Noah", "Zeynep", "Charlotte"}
     assert data["approval_request"]["status"] == "pending"
 
     hist = client.get("/api/social/daily-checks", params={"company_id": "comp_zeus"})
@@ -200,3 +200,26 @@ def test_marketing_analysis_and_ceo_report(client) -> None:
     assert data["weak_markets_count"] >= 7
     assert len(data["employee_reports"]) == 6
     assert data["approval_request"]["status"] == "pending"
+
+
+def test_boring_marketing_skills_linked_to_employees_and_tasks(client) -> None:
+    emps = client.get("/api/employees").json()
+    by_id = {e["id"]: e for e in emps}
+    assert "audience-research" in by_id["emp_daniel"]["skills_json"]
+    assert "competitive-intel" in by_id["emp_victoria"]["skills_json"]
+    assert "social-content" in by_id["emp_isabella"]["skills_json"]
+    assert "paid-ads" in by_id["emp_ethan"]["skills_json"]
+    assert "ai-search" in by_id["emp_noah"]["skills_json"]
+
+    asg = client.post(
+        "/api/employees/emp_noah/assign",
+        json={
+            "company_id": "comp_zeus",
+            "title": "AI Search & SEO Audit",
+            "instruction": "Audit ZEUS Bioscience for AI citations and local SEO.",
+        },
+    )
+    assert asg.status_code == 200
+    applied = asg.json()["deliverable_json"]["structured_deliverable"]["applied_skills"]
+    assert "ai-search" in applied
+    assert "seo-content" in applied

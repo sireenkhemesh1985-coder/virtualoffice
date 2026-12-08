@@ -29,12 +29,13 @@ class BaseAgent:
     def __init__(self, agent_id: str) -> None:
         self.definition = AGENT_DEFINITIONS[agent_id]
 
-    def load_skill_instructions(self) -> str:
+    def load_skill_instructions(self, extra_skills: list[str] | None = None) -> str:
         path = Path(self.definition.skill_md_path)
         own_skill = path.read_text(encoding="utf-8") if path.exists() else self.definition.role_summary
+        all_skills = list(dict.fromkeys([*self.definition.linked_skills, *(extra_skills or [])]))
         linked = [
             f"### Linked Skill: {s}\n{load_linked_skill_excerpt(s, 700)}"
-            for s in self.definition.linked_skills
+            for s in all_skills
         ]
         return own_skill + "\n\n" + "\n".join(x for x in linked if x.strip())
 
@@ -220,7 +221,7 @@ class BaseAgent:
         }
 
     def _build_llm_prompt(self, agent_input: AgentInput) -> str:
-        instructions = self.load_skill_instructions()
+        instructions = self.load_skill_instructions(agent_input.linked_skills_summary)
         return (
             f"You are {self.definition.name} ({self.definition.title}).\n"
             f"INSTRUCTIONS:\n{instructions[:3500]}\n\n"
@@ -512,6 +513,8 @@ class BaseAgent:
                 ],
             }
 
+        applied_skills = list(dict.fromkeys([*self.definition.linked_skills, *agent_input.linked_skills_summary]))
+        deliverable["applied_skills"] = [s for s in applied_skills if load_linked_skill_excerpt(s, 50)]
         summary = f"[{self.definition.name}] Completed '{agent_input.task_title}' for {company_name} ({len(findings)} findings, {len(proposed_actions)} gated actions)."
         output = AgentOutput(
             agent_id=aid,
