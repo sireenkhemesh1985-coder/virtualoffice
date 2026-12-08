@@ -9,6 +9,14 @@ import os
 import streamlit as st
 import streamlit.components.v1 as components
 
+# Sync Streamlit Cloud secrets into os.environ before app.config loads settings
+try:
+    for _k in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_MODEL", "OPENAI_API_KEY", "OPENAI_MODEL", "APP_LOGIN_USERNAME", "APP_LOGIN_PASSWORD"):
+        if _k in st.secrets and not os.getenv(_k):
+            os.environ[_k] = str(st.secrets[_k])
+except Exception:
+    pass
+
 from app.agents.employees import (
     chat_with_employee,
     discuss_approval_request,

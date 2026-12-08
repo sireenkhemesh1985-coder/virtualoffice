@@ -40,9 +40,23 @@ class BaseAgent:
 
     async def run(self, agent_input: AgentInput) -> tuple[AgentOutput, ExecutionMetrics]:
         if settings.llm_provider == "gemini":
-            return await self._run_gemini(agent_input)
+            try:
+                return await self._run_gemini(agent_input)
+            except Exception as exc:
+                out, metrics = self._run_deterministic_kb(agent_input)
+                out.data_limitations = (
+                    f"Live Gemini fallback ({type(exc).__name__}): {out.data_limitations}"
+                )
+                return out, metrics
         if settings.llm_provider == "openai":
-            return await self._run_openai(agent_input)
+            try:
+                return await self._run_openai(agent_input)
+            except Exception as exc:
+                out, metrics = self._run_deterministic_kb(agent_input)
+                out.data_limitations = (
+                    f"Live OpenAI fallback ({type(exc).__name__}): {out.data_limitations}"
+                )
+                return out, metrics
         return self._run_deterministic_kb(agent_input)
 
     @retry(stop=stop_after_attempt(max(1, settings.max_retries)), wait=wait_exponential(min=1, max=6))
@@ -52,14 +66,29 @@ class BaseAgent:
 
         client = genai.Client(api_key=settings.gemini_api_key)
         prompt = self._build_llm_prompt(agent_input)
-        response = client.models.generate_content(
-            model=settings.default_gemini_model,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                temperature=0.2,
-            ),
-        )
+        model_to_use = settings.default_gemini_model
+        try:
+            response = client.models.generate_content(
+                model=model_to_use,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=0.2,
+                ),
+            )
+        except Exception as exc:
+            if ("404" in str(exc) or "NOT_FOUND" in str(exc)) and model_to_use != "gemini-3.5-flash-lite":
+                model_to_use = "gemini-3.5-flash-lite"
+                response = client.models.generate_content(
+                    model=model_to_use,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        temperature=0.2,
+                    ),
+                )
+            else:
+                raise
         raw_text = response.text or "{}"
         parsed = self._normalize_llm_payload(json.loads(raw_text))
         output = AgentOutput.model_validate(parsed)
@@ -67,7 +96,7 @@ class BaseAgent:
         usage = getattr(response, "usage_metadata", None)
         p_tok = getattr(usage, "prompt_token_count", 0) or 0
         c_tok = getattr(usage, "candidates_token_count", 0) or 0
-        return output, ExecutionMetrics("gemini", settings.default_gemini_model, p_tok, c_tok)
+        return output, ExecutionMetrics("gemini", model_to_use, p_tok, c_tok)
 
     @retry(stop=stop_after_attempt(max(1, settings.max_retries)), wait=wait_exponential(min=1, max=6))
     async def _run_openai(self, agent_input: AgentInput) -> tuple[AgentOutput, ExecutionMetrics]:
