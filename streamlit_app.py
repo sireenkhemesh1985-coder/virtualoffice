@@ -1946,6 +1946,105 @@ elif nav == "Social Media Expert":
                 f"Provider: {layla_pack['provider']} · Model: {layla_pack['model']} · Est. Cost: ${layla_pack['cost_usd']:.5f}"
             )
 
+            st.divider()
+            st.markdown("#### 🎥 Turn Layla's Script into a Real Downloadable MP4 Video")
+            dev_lower = str(layla_pack.get("device", "")).lower()
+            if "mismatch" in dev_lower:
+                mapped_pid = "zeus_mismatch_blocker"
+            elif "biopsafe" in dev_lower or "black-box" in dev_lower:
+                mapped_pid = "zeus_biopsafe"
+            elif "cryo" in dev_lower:
+                mapped_pid = "zeus_smart_cryotools"
+            elif "electro-fusion" in dev_lower or "fusion" in dev_lower:
+                mapped_pid = "zeus_electro_fusion"
+            elif "freez" in dev_lower:
+                mapped_pid = "zeus_auto_embryo_freezer"
+            else:
+                mapped_pid = "zeus_piezo_pulse"
+
+            lang_map = {"English": "EN", "Turkish": "TR", "French": "FR"}
+            mapped_lang = lang_map.get(str(layla_pack.get("lang", "English")), "EN")
+
+            lv1, lv2 = st.columns([1, 2])
+            lv_ar = lv1.selectbox("Video Aspect Ratio", ["9:16", "16:9", "1:1"], key="layla_vid_ar")
+            lv_hook = lv2.text_input(
+                "Opening 3-Second Hook Overlay",
+                value=f"{layla_pack['device']}: Precision IVF Laboratory Workflow & Traceability.",
+                key="layla_vid_hook",
+            )
+            lv_uploads = st.file_uploader(
+                "Upload Product / Lab Photos for This Video (optional — PNG, JPG, WebP)",
+                type=["png", "jpg", "jpeg", "webp"],
+                accept_multiple_files=True,
+                key="layla_vid_uploads",
+            )
+            if lv_uploads:
+                lu_cols = st.columns(min(4, len(lv_uploads)))
+                for li, lf in enumerate(lv_uploads[:4]):
+                    lu_cols[li].image(lf, caption=f"Scene Photo {li + 1}", use_container_width=True)
+
+            if st.button("🎬 Generate Downloadable MP4 Video from Layla's Script", key="layla_render_mp4_btn") and has_perm(role, "missions:create"):
+                l_up_paths: list[str] = []
+                if lv_uploads:
+                    up_dir = Path("data/studio_exports/_uploads")
+                    up_dir.mkdir(parents=True, exist_ok=True)
+                    for li, lf in enumerate(lv_uploads):
+                        ext = Path(lf.name).suffix.lower() or ".png"
+                        tp = up_dir / f"layla_upload_{li + 1}_{mapped_pid}{ext}"
+                        tp.write_bytes(lf.getvalue())
+                        l_up_paths.append(str(tp))
+                with st.spinner(f"Rendering {lv_ar} H.264 MP4 video, SRT subtitles & Remotion template..."):
+                    st.session_state["last_layla_video"] = run_async(
+                        produce_zeus_video_package(
+                            repo=repo,
+                            company_id=sm_cid,
+                            product_id=mapped_pid,
+                            aspect_ratio=lv_ar,
+                            objective="Sales Conversion",
+                            target_country="Algeria / MENA / EU",
+                            language=mapped_lang,
+                            custom_hook=lv_hook,
+                            render_mp4=True,
+                            uploaded_image_paths=l_up_paths or None,
+                        )
+                    )
+
+            l_vid = st.session_state.get("last_layla_video")
+            if l_vid and l_vid.get("mp4_path") and Path(l_vid["mp4_path"]).exists():
+                qc_lv = l_vid["qc_report"]
+                st.success(
+                    f"MP4 Video Ready ({l_vid['brief']['aspect_ratio']}) • "
+                    f"9-Point QC: **`{qc_lv['overall_status']}` ({qc_lv['qc_score']}/100)** • "
+                    f"CEO Approval ID: `{l_vid['approval_request']['id']}`"
+                )
+                lvc1, lvc2 = st.columns([1.2, 1.8])
+                with lvc1:
+                    st.video(l_vid["mp4_path"])
+                with lvc2:
+                    st.download_button(
+                        f"⬇️ Download MP4 Video ({l_vid['brief']['aspect_ratio']})",
+                        data=Path(l_vid["mp4_path"]).read_bytes(),
+                        file_name=Path(l_vid["mp4_path"]).name,
+                        mime="video/mp4",
+                        key="dl_layla_mp4",
+                    )
+                    if Path(l_vid["srt_path"]).exists():
+                        st.download_button(
+                            "⬇️ Download Subtitles (.srt)",
+                            data=Path(l_vid["srt_path"]).read_bytes(),
+                            file_name=Path(l_vid["srt_path"]).name,
+                            mime="text/plain",
+                            key="dl_layla_srt",
+                        )
+                    if Path(l_vid["remotion_tsx_path"]).exists():
+                        st.download_button(
+                            "⬇️ Download Editable Remotion (.tsx)",
+                            data=Path(l_vid["remotion_tsx_path"]).read_bytes(),
+                            file_name="ZeusProductVideo.tsx",
+                            mime="text/plain",
+                            key="dl_layla_tsx",
+                        )
+
     # 5. Interactive Chat with Layla (Ask Clarifications & Step-by-Step How-To)
     st.divider()
     st.subheader("5. 💬 Talk to Layla — Ask Questions & How to Implement Any Recommendation")
