@@ -1654,16 +1654,21 @@ elif nav == "Social & Creative Studio":
             st.info(f"Metricool Status (`{mc_info['status']}`): {mc_info['note']}")
 
         st.markdown("#### Verified Public Channel Baselines (Zero Fabricated Metrics)")
-        ch_rows = []
-        for ch_key, ch_val in intel_rep["verified_public_channels"].items():
-            ch_rows.append(
-                {
-                    "Platform": ch_val.get("platform", ch_key),
-                    "Handle / URL": ch_val.get("url", ""),
-                    "Status": ch_val.get("status", ""),
-                    "Observed Public Snapshot": ch_val.get("observed_public_metrics", ch_val.get("summary", "Verified public URL")),
-                }
-            )
+        raw_channels = intel_rep.get("verified_public_channels", [])
+        if isinstance(raw_channels, dict):
+            raw_channels = list(raw_channels.values())
+        ch_rows = [
+            {
+                "Platform": ch.get("platform", ""),
+                "Handle": ch.get("handle", ""),
+                "URL": ch.get("url", ""),
+                "Observed Public Snapshot": ch.get(
+                    "observed_stats", ch.get("observed_public_metrics", "Verified public URL")
+                ),
+            }
+            for ch in raw_channels
+            if isinstance(ch, dict)
+        ]
         st.dataframe(ch_rows, use_container_width=True)
 
         c_tr, c_lim = st.columns(2)
