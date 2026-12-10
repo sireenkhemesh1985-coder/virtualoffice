@@ -2324,7 +2324,27 @@ elif nav == "Social & Creative Studio":
         c_lang = cc5.selectbox("Language & Regulatory Disclaimer", ["EN", "TR", "FR", "AR"], key="car_lang")
         c_rev = cc6.text_input("Version / Revision Note", "Initial clinical B2B carousel draft", key="car_rev")
 
+        c_uploads = st.file_uploader(
+            "Carousel Slaytları İçin Gerçek Ürün / Laboratuvar Fotoğrafları Yükle (PNG, JPG, WebP — 1–4 görsel)",
+            type=["png", "jpg", "jpeg", "webp"],
+            accept_multiple_files=True,
+            key="car_photo_uploader",
+        )
+        if c_uploads:
+            cu_cols = st.columns(min(4, len(c_uploads)))
+            for ci_idx, cf in enumerate(c_uploads[:4]):
+                cu_cols[ci_idx].image(cf, caption=f"Carousel Foto {ci_idx + 1}", use_container_width=True)
+
         if st.button("Generate 4-Slide Brand-Kit Carousel + Run 9-Point QC", key="btn_gen_car") and has_perm(role, "missions:create"):
+            car_up_paths: list[str] = []
+            if c_uploads:
+                up_dir = Path("data/studio_exports/_uploads")
+                up_dir.mkdir(parents=True, exist_ok=True)
+                for ci_idx, cf in enumerate(c_uploads):
+                    ext = Path(cf.name).suffix.lower() or ".png"
+                    tp = up_dir / f"car_upload_{ci_idx + 1}_{c_prod}{ext}"
+                    tp.write_bytes(cf.getvalue())
+                    car_up_paths.append(str(tp))
             st.session_state["last_carousel_pack"] = generate_carousel_pack(
                 repo=repo,
                 company_id=studio_cid,
@@ -2335,6 +2355,7 @@ elif nav == "Social & Creative Studio":
                 language=c_lang,
                 asset_group_id=st.session_state.get("last_carousel_group_id"),
                 revision_note=c_rev,
+                uploaded_image_paths=car_up_paths or None,
             )
             st.session_state["last_carousel_group_id"] = st.session_state["last_carousel_pack"]["asset_group_id"]
 
@@ -2381,7 +2402,34 @@ elif nav == "Social & Creative Studio":
         b_ctry = bc3.text_input("Target Market", "Algeria", key="bro_ctry")
         b_lang = bc4.selectbox("Language", ["EN", "TR", "FR", "AR"], key="bro_lang")
 
-        if st.button("Render 300-DPI PDF + PNG + Editable HTML Brochure", key="btn_gen_bro") and has_perm(role, "missions:create"):
+        b_tagline = st.text_input(
+            "Broşür Alt Başlığı / Hero Sloganı (Opsiyonel)",
+            "Science-Driven Assisted Reproductive Technology & Laboratory Precision",
+            key="bro_tagline",
+        )
+        b_uploads = st.file_uploader(
+            "Broşür İçin Gerçek ZEUS Cihaz / Laboratuvar Fotoğrafları Yükle (PNG, JPG, WebP — 1–2 fotoğraf önerilir)",
+            type=["png", "jpg", "jpeg", "webp"],
+            accept_multiple_files=True,
+            key="bro_photo_uploader",
+        )
+        if b_uploads:
+            bu_cols = st.columns(min(3, len(b_uploads)))
+            for bi_idx, bf in enumerate(b_uploads[:3]):
+                bu_cols[bi_idx].image(bf, caption=f"Broşür Görseli {bi_idx + 1}", use_container_width=True)
+        else:
+            st.info("Profesyonel ürün broşürü oluşturmak için yukarıdan gerçek ZEUS cihaz fotoğrafı yükleyin (1. fotoğraf ana vitrine, 2. fotoğraf sağ teknik sütuna yerleştirilir).")
+
+        if st.button("Render Agency-Grade 300-DPI PDF + PNG + Print HTML Brochure", key="btn_gen_bro") and has_perm(role, "missions:create"):
+            bro_up_paths: list[str] = []
+            if b_uploads:
+                up_dir = Path("data/studio_exports/_uploads")
+                up_dir.mkdir(parents=True, exist_ok=True)
+                for bi_idx, bf in enumerate(b_uploads):
+                    ext = Path(bf.name).suffix.lower() or ".png"
+                    tp = up_dir / f"bro_upload_{bi_idx + 1}_{b_prod}{ext}"
+                    tp.write_bytes(bf.getvalue())
+                    bro_up_paths.append(str(tp))
             st.session_state["last_brochure_pack"] = generate_product_brochure(
                 repo=repo,
                 company_id=studio_cid,
@@ -2389,6 +2437,8 @@ elif nav == "Social & Creative Studio":
                 doc_format=b_fmt,
                 target_country=b_ctry,
                 language=b_lang,
+                uploaded_image_paths=bro_up_paths or None,
+                custom_tagline=b_tagline,
             )
 
         bro_res = st.session_state.get("last_brochure_pack")
