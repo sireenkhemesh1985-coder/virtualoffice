@@ -691,20 +691,34 @@ if nav == "Virtual Office":
             const slat = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.3, 0.14), woodSlatM);
             slat.position.set(-14.8 + s*0.32, 2.2, -11.74); slat.castShadow=true; scene.add(slat);
           }}
-          // Backlit ZEUS BIOSCIENCE signage on wooden slats
-          const signC = document.createElement('canvas'); signC.width=512; signC.height=128;
+          // High-Contrast 3D Backlit ZEUS BIOSCIENCE Architectural Plaque on Wooden Slats
+          const signC = document.createElement('canvas'); signC.width=1024; signC.height=320;
           const scx = signC.getContext('2d');
-          scx.fillStyle='rgba(0,0,0,0)'; scx.fillRect(0,0,512,128);
-          scx.font='700 44px Inter,sans-serif'; scx.textAlign='center'; scx.fillStyle='#fde68a';
-          scx.shadowColor='#f59e0b'; scx.shadowBlur=18;
-          scx.fillText('ZEUS BIOSCIENCE', 256, 68);
-          scx.font='600 20px Inter,sans-serif'; scx.fillStyle='#fef3c7'; scx.shadowBlur=8;
-          scx.fillText('MARKETING HQ', 256, 102);
-          const signPlane = new THREE.Mesh(
-            new THREE.PlaneGeometry(4.6, 1.15),
-            new THREE.MeshBasicMaterial({{map:new THREE.CanvasTexture(signC), transparent:true}})
+          scx.fillStyle='#08101f'; scx.fillRect(0,0,1024,320);
+          scx.strokeStyle='#d4af37'; scx.lineWidth=10; scx.strokeRect(10,10,1004,300);
+          scx.strokeStyle='#38bdf8'; scx.lineWidth=4;
+          scx.beginPath(); scx.moveTo(56,64); scx.lineTo(310,64); scx.moveTo(714,64); scx.lineTo(968,64); scx.stroke();
+          scx.textAlign='center';
+          scx.font='800 108px Inter,sans-serif'; scx.fillStyle='#ffffff';
+          scx.shadowColor='rgba(56,189,248,0.65)'; scx.shadowBlur=18;
+          scx.fillText('ZEUS', 512, 132);
+          scx.font='700 58px Inter,sans-serif'; scx.fillStyle='#e0f2fe'; scx.shadowBlur=10;
+          scx.fillText('B I O S C I E N C E', 512, 212);
+          scx.font='600 30px Inter,sans-serif'; scx.fillStyle='#fde68a'; scx.shadowBlur=6;
+          scx.fillText('MARKETING HQ  •  VIRTUAL OFFICE', 512, 272);
+          const signTex = new THREE.CanvasTexture(signC);
+          signTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+          const signPlaque = new THREE.Mesh(
+            new THREE.BoxGeometry(5.8, 1.75, 0.16),
+            [
+              darkFrame, darkFrame, darkFrame, darkFrame,
+              new THREE.MeshBasicMaterial({{map:signTex}}),
+              darkFrame
+            ]
           );
-          signPlane.position.set(-11.4, 2.75, -11.62); scene.add(signPlane);
+          signPlaque.position.set(-11.4, 2.75, -11.54);
+          signPlaque.castShadow = true;
+          scene.add(signPlaque);
 
           // Credenza table under wooden slat wall
           const cred = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.85, 0.65), new THREE.MeshStandardMaterial({{color:0x3f2e21, roughness:0.6}}));
