@@ -513,7 +513,7 @@ if nav == "Virtual Office":
         import json as _json
 
         emp_json = _json.dumps([
-            {"id": e["id"], "name": e["name"], "status": e["status"], "color": e.get("avatar_color", "#1d4ed8")}
+            {"id": e["id"], "name": e["name"], "role": e.get("role", ""), "status": e["status"], "color": e.get("avatar_color", "#1d4ed8")}
             for e in employees
         ])
         three_html = f"""
@@ -521,33 +521,61 @@ if nav == "Virtual Office":
           .pill-bar {{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; font-family:Inter,sans-serif; }}
           .rpill {{
             background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%); color:#e2e8f0;
-            border:1px solid rgba(56,189,248,0.35); padding:6px 12px; border-radius:8px;
+            border:1px solid rgba(212,175,55,0.42); padding:6px 12px; border-radius:999px;
             font-size:12px; font-weight:600; cursor:pointer; box-shadow:0 3px 0 #020617;
+            transition:all 0.15s ease;
           }}
           .rpill:hover, .rpill.active {{
-            background:linear-gradient(180deg,#0ea5e9 0%,#2563eb 100%); color:#fff;
-            border-color:#7dd3fc; box-shadow:0 3px 0 #1e3a8a, 0 0 14px rgba(56,189,248,0.65);
+            background:linear-gradient(180deg,#d97706 0%,#b45309 100%); color:#fff;
+            border-color:#fde68a; box-shadow:0 3px 0 #78350f, 0 0 14px rgba(245,158,11,0.55);
           }}
-          .dtag {{
-            position:absolute; transform:translate(-50%,-50%); pointer-events:none;
-            background:rgba(255,255,255,0.92); color:#0f172a; border:1px solid #cbd5e1;
-            border-radius:5px; padding:2px 8px; font:700 10px Inter,sans-serif;
-            box-shadow:0 2px 6px rgba(15,23,42,0.18); white-space:nowrap;
+          .etag {{
+            position:absolute; transform:translate(-50%,-100%); pointer-events:none;
+            background:rgba(20, 27, 42, 0.88); backdrop-filter:blur(6px);
+            color:#f8fafc; padding:3px 4px 3px 9px; border-radius:999px;
+            font:600 11px Inter,sans-serif; border:1.5px solid rgba(212,175,55,0.72);
+            box-shadow:0 4px 12px rgba(0,0,0,0.35), 0 0 8px rgba(212,175,55,0.22);
+            white-space:nowrap; display:inline-flex; align-items:center; gap:6px;
           }}
+          .etag.head {{
+            background:rgba(120, 53, 15, 0.92); border-color:#fde047;
+            box-shadow:0 4px 16px rgba(245,158,11,0.45);
+          }}
+          .eav {{
+            width:20px; height:20px; border-radius:50%; display:inline-flex;
+            align-items:center; justify-content:center; font:700 9px Inter,sans-serif;
+            color:#fff; border:1px solid rgba(255,255,255,0.65); flex-shrink:0;
+          }}
+          .zctrl {{
+            position:absolute; right:14px; bottom:14px; display:flex; flex-direction:column; gap:6px; z-index:5;
+          }}
+          .zbtn {{
+            width:32px; height:32px; border-radius:8px; border:1px solid rgba(255,255,255,0.2);
+            background:rgba(15,23,42,0.82); color:#f8fafc; font:700 16px Inter,sans-serif;
+            cursor:pointer; display:flex; align-items:center; justify-content:center;
+            box-shadow:0 3px 10px rgba(0,0,0,0.35);
+          }}
+          .zbtn:hover {{ background:#d97706; border-color:#fde68a; }}
         </style>
         <div class="pill-bar">
           <button class="rpill active" onclick="fly('full', this)">Full 3D HQ</button>
-          <button class="rpill" onclick="fly('exec', this)">Executive Suite</button>
+          <button class="rpill" onclick="fly('exec', this)">Sireen (Head Mgr)</button>
+          <button class="rpill" onclick="fly('conf', this)">Glass Conference</button>
           <button class="rpill" onclick="fly('intel', this)">Intel &amp; Growth</button>
           <button class="rpill" onclick="fly('creative', this)">Creative Studio</button>
           <button class="rpill" onclick="fly('digital', this)">Digital Marketing</button>
           <button class="rpill" onclick="fly('ops', this)">Ops &amp; Compliance</button>
-          <button class="rpill" onclick="fly('conf', this)">Conference Room</button>
         </div>
-        <div style="position:relative;width:100%;height:560px;border-radius:12px;overflow:hidden;background:#0f172a;border:1px solid #334155;box-shadow:0 12px 30px rgba(15,23,42,0.2);">
+        <div style="position:relative;width:100%;height:600px;border-radius:14px;overflow:hidden;background:#131c2e;border:1px solid rgba(212,175,55,0.35);box-shadow:0 16px 36px rgba(15,23,42,0.28);">
           <canvas id="c3d" style="width:100%;height:100%;display:block;"></canvas>
           <div id="lbls" style="position:absolute;inset:0;pointer-events:none;"></div>
-          <div style="position:absolute;bottom:10px;left:12px;background:rgba(15,23,42,0.82);color:#cbd5e1;font-family:Inter,sans-serif;font-size:11px;padding:4px 10px;border-radius:6px;">Drag to rotate 360° &bull; Scroll to zoom &bull; Use pills to fly camera</div>
+          <div class="zctrl">
+            <button class="zbtn" onclick="zoomCam(0.84)" title="Zoom In">+</button>
+            <button class="zbtn" onclick="zoomCam(1.18)" title="Zoom Out">&minus;</button>
+          </div>
+          <div style="position:absolute;bottom:12px;left:14px;background:rgba(15,23,42,0.78);color:#fde68a;font-family:Inter,sans-serif;font-size:11px;padding:5px 11px;border-radius:999px;border:1px solid rgba(212,175,55,0.35);">
+            ZEUS Bioscience Virtual HQ &bull; Drag to Orbit 360&deg; &bull; Scroll or +/&minus; to Zoom
+          </div>
         </div>
         <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -557,163 +585,417 @@ if nav == "Virtual Office":
           const canvas = document.getElementById('c3d');
           const lbls = document.getElementById('lbls');
           const renderer = new THREE.WebGLRenderer({{canvas, antialias:true}});
-          renderer.setSize(canvas.clientWidth||960, 560, false);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+          renderer.setSize(canvas.clientWidth||960, 600, false);
           renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.08;
+
           const scene = new THREE.Scene();
-          scene.background = new THREE.Color(0x0f172a);
-          scene.fog = new THREE.FogExp2(0x0f172a, 0.012);
-          const camera = new THREE.PerspectiveCamera(44, (canvas.clientWidth||960)/560, 0.1, 150);
-          camera.position.set(0, 22, 26);
+          scene.background = new THREE.Color(0x131d31);
+          const camera = new THREE.PerspectiveCamera(38, (canvas.clientWidth||960)/600, 0.1, 160);
+          camera.position.set(-14, 15.5, 21.5);
           const controls = new THREE.OrbitControls(camera, canvas);
-          controls.enableDamping = true; controls.maxPolarAngle = Math.PI/2.15;
-          scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.85));
-          const dl = new THREE.DirectionalLight(0xffffff, 1.05); dl.position.set(16,26,18); dl.castShadow=true; scene.add(dl);
-          const fl = new THREE.Mesh(new THREE.BoxGeometry(28,0.4,22), new THREE.MeshStandardMaterial({{color:0xe2e8f0,roughness:0.75}}));
-          fl.position.y=-0.2; fl.receiveShadow=true; scene.add(fl);
-          scene.add(new THREE.GridHelper(28,28,0xcbd5e1,0xcbd5e1));
+          controls.enableDamping = true;
+          controls.dampingFactor = 0.07;
+          controls.maxPolarAngle = Math.PI/2.18;
+          controls.minDistance = 7;
+          controls.maxDistance = 42;
+          controls.target.set(0.5, 0.6, 0.5);
 
-          const addZone = (x,z,w,d,c)=>{{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.05,d),new THREE.MeshStandardMaterial({{color:c,roughness:0.85}})); m.position.set(x,0.02,z); m.receiveShadow=true; scene.add(m); }};
-          const addWall = (x,z,w,d,h,gl)=>{{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), gl?new THREE.MeshStandardMaterial({{color:0x93c5fd,transparent:true,opacity:0.28,roughness:0.1}}):new THREE.MeshStandardMaterial({{color:0xf8fafc,roughness:0.7}})); m.position.set(x,h/2,z); m.castShadow=!gl; scene.add(m); }};
-          addZone(-7.5,-6.5,11.5,6.2,0xe0e7ff); addZone(0.5,-6.5,4.2,6.2,0xf1f5f9); addZone(7.5,-6.5,9.2,6.2,0xdbeafe);
-          addZone(-7.5,1.8,12.2,7.6,0xecfdf5); addZone(7.5,1.8,12.2,7.6,0xf5f3ff);
-          addZone(-7.5,8.0,11.5,4.6,0xeff6ff); addZone(7.5,8.0,12.2,4.6,0xfdf2f8);
-          addWall(0,-10.8,28,0.25,2.8,false); addWall(-13.8,0,0.25,21.6,2.8,false); addWall(13.8,0,0.25,21.6,2.8,false);
-          addWall(-1.8,-6.5,0.14,6.2,2.4,true); addWall(2.8,-6.5,0.14,6.2,2.4,true); addWall(0,-3.2,27.4,0.14,2.2,true);
-          addWall(0,5.7,27.4,0.14,2.0,true);
-          const pod=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.5,0.16,32),new THREE.MeshStandardMaterial({{color:0x1e293b}})); pod.position.set(0,0.08,0.2); scene.add(pod);
-          const pr=new THREE.Mesh(new THREE.TorusGeometry(2.35,0.05,12,48),new THREE.MeshStandardMaterial({{color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:0.6}})); pr.rotation.x=Math.PI/2; pr.position.set(0,0.17,0.2); scene.add(pr);
-          const ct=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,0.1,24),new THREE.MeshStandardMaterial({{color:0xf8fafc}})); ct.scale.set(1,1,1.5); ct.position.set(0.5,0.78,-6.6); scene.add(ct);
-          const ws=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.4,0.08),new THREE.MeshStandardMaterial({{color:0x0f172a,emissive:0x1d4ed8,emissiveIntensity:0.4}})); ws.position.set(0.5,1.7,-10.55); scene.add(ws);
+          // Warm architectural studio lighting (matches bright wood-floor executive office)
+          scene.add(new THREE.HemisphereLight(0xfff8eb, 0xb88b5a, 0.92));
+          const sun = new THREE.DirectionalLight(0xfff4e0, 0.95);
+          sun.position.set(14, 24, 16);
+          sun.castShadow = true;
+          sun.shadow.mapSize.width = 2048;
+          sun.shadow.mapSize.height = 2048;
+          sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
+          sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
+          sun.shadow.bias = -0.0005;
+          scene.add(sun);
+          const fillL = new THREE.DirectionalLight(0xdbeafe, 0.35);
+          fillL.position.set(-16, 12, -10);
+          scene.add(fillL);
 
-          const posMap = {{emp_alex:[0.0,0.2],emp_morgan:[-6.5,-6.5],emp_daniel:[-10.5,0.2],emp_victoria:[-6,0.2],emp_adrian:[-10.5,3.6],emp_emma:[-6,3.6],emp_sophia:[6.4,1.8],emp_olivia:[10.2,1.8],emp_james:[-10.8,7.6],emp_charlotte:[-7.2,7.6],emp_cengizhan:[-3.8,7.6],emp_isabella:[3.6,7.6],emp_layla:[6.6,7.6],emp_noah:[9.6,7.6],emp_ethan:[12.2,7.6]}};
-          const hairs = [0x1e293b, 0x92400e, 0xd97706, 0x451a03, 0x334155, 0xb45309];
-          const hairOverride = {{emp_cengizhan:0x0f0f12, emp_olivia:0x3b2314}};
-          const ties = [0xfca5a5, 0x93c5fd, 0x86efac, 0xfde047, 0xc4b5fd];
-          const fem = new Set(['emp_alex','emp_victoria','emp_emma','emp_olivia','emp_isabella','emp_layla','emp_charlotte']);
-          const sCols = {{available:'#16a34a',completed:'#16a34a',working:'#d97706','awaiting approval':'#ea580c'}};
-          const items = [];
-          const whiteDeskM = new THREE.MeshStandardMaterial({{color:0xf8fafc,roughness:0.35}});
-          const deskLegM = new THREE.MeshStandardMaterial({{color:0x94a3b8,roughness:0.4,metalness:0.3}});
-          const pantM = new THREE.MeshStandardMaterial({{color:0x1e293b,roughness:0.7}});
-          const shoeM = new THREE.MeshStandardMaterial({{color:0x0f172a,roughness:0.4}});
-          const shirtM = new THREE.MeshStandardMaterial({{color:0xffffff,roughness:0.55}});
-          const caseM = new THREE.MeshStandardMaterial({{color:0x1e293b,roughness:0.5,metalness:0.2}});
-          const tabM = new THREE.MeshStandardMaterial({{color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:0.55}});
-          // Office potted plants & chart easel (isometric studio touch)
-          [[-12.2,-8.5],[12.2,-8.5],[-12.2,9.2],[12.2,9.2]].forEach(([px,pz])=>{{
-            const pot=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.24,0.45,12), new THREE.MeshStandardMaterial({{color:0xe2e8f0}}));
-            pot.position.set(px,0.22,pz); scene.add(pot);
-            const foliage=new THREE.Mesh(new THREE.DodecahedronGeometry(0.45,0), new THREE.MeshStandardMaterial({{color:0x16a34a,roughness:0.75}}));
-            foliage.position.set(px,0.78,pz); scene.add(foliage);
+          // Procedural Warm Natural Oak Wood Plank Floor Texture
+          function makeWoodTexture(){{
+            const tc = document.createElement('canvas'); tc.width=512; tc.height=512;
+            const cx = tc.getContext('2d');
+            cx.fillStyle = '#e3b884'; cx.fillRect(0,0,512,512);
+            const tones = ['#e4ba86','#deb079','#e9c392','#d8a76e','#e6be8c'];
+            const rows = 8; const rh = 512/rows;
+            for(let r=0; r<rows; r++){{
+              const off = (r%2)*128;
+              for(let k=-1; k<3; k++){{
+                cx.fillStyle = tones[(r*3+k+5)%tones.length];
+                cx.fillRect(k*256+off, r*rh, 254, rh-2);
+                cx.strokeStyle = 'rgba(130,85,40,0.12)';
+                cx.lineWidth = 1;
+                for(let g=0; g<6; g++){{
+                  cx.beginPath();
+                  cx.moveTo(k*256+off, r*rh + (g+1)*(rh/7));
+                  cx.lineTo(k*256+off+254, r*rh + (g+1)*(rh/7) + ((g%2)?2:-2));
+                  cx.stroke();
+                }}
+              }}
+              cx.fillStyle = 'rgba(120,76,34,0.22)';
+              cx.fillRect(0, r*rh+rh-2, 512, 2);
+            }}
+            const tex = new THREE.CanvasTexture(tc);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(7, 5.5);
+            return tex;
+          }}
+          function makeScreenTexture(accent){{
+            const sc = document.createElement('canvas'); sc.width=256; sc.height=144;
+            const cx = sc.getContext('2d');
+            cx.fillStyle = '#f8fafc'; cx.fillRect(0,0,256,144);
+            cx.fillStyle = '#0f172a'; cx.fillRect(0,0,256,20);
+            cx.fillStyle = accent; cx.fillRect(10,30,72,44);
+            cx.fillStyle = '#e2e8f0'; cx.fillRect(92,30,152,18);
+            cx.fillStyle = '#cbd5e1'; cx.fillRect(92,56,118,12);
+            cx.fillStyle = '#93c5fd'; cx.fillRect(10,84,234,48);
+            cx.fillStyle = '#ffffff'; cx.fillRect(18,92,68,32); cx.fillRect(94,92,68,32); cx.fillRect(170,92,66,32);
+            return new THREE.CanvasTexture(sc);
+          }}
+          const screenTexA = makeScreenTexture('#3b82f6');
+          const screenTexB = makeScreenTexture('#0ea5e9');
+          const screenMatA = new THREE.MeshStandardMaterial({{map:screenTexA, emissive:0xe0f2fe, emissiveIntensity:0.32, roughness:0.2}});
+          const screenMatB = new THREE.MeshStandardMaterial({{map:screenTexB, emissive:0xf0f9ff, emissiveIntensity:0.28, roughness:0.2}});
+
+          // Warm Wood Floor Slab
+          const floorMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(31, 0.4, 24),
+            new THREE.MeshStandardMaterial({{map:makeWoodTexture(), roughness:0.58, metalness:0.04}})
+          );
+          floorMesh.position.set(0, -0.2, 0); floorMesh.receiveShadow = true; scene.add(floorMesh);
+
+          // Architectural Cream Walls & Floor-to-Ceiling Panoramic Night-Sky Windows
+          const wallCream = new THREE.MeshStandardMaterial({{color:0xf3efe6, roughness:0.82}});
+          const darkFrame = new THREE.MeshStandardMaterial({{color:0x1e293b, roughness:0.4, metalness:0.35}});
+          const winGlass = new THREE.MeshStandardMaterial({{color:0x0f1f3d, emissive:0x0b162e, emissiveIntensity:0.4, roughness:0.12, metalness:0.55}});
+          const glassPartM = new THREE.MeshStandardMaterial({{color:0xdbeafe, transparent:true, opacity:0.22, roughness:0.08, metalness:0.15}});
+          const woodSlatM = new THREE.MeshStandardMaterial({{color:0xa87643, roughness:0.55}});
+          const oakTopM = new THREE.MeshStandardMaterial({{color:0xedd3b0, roughness:0.46}});
+          const blackSteelM = new THREE.MeshStandardMaterial({{color:0x1c222d, roughness:0.45, metalness:0.3}});
+          const meshChairM = new THREE.MeshStandardMaterial({{color:0x222936, roughness:0.75}});
+          const dividerM = new THREE.MeshStandardMaterial({{color:0xd6d3cb, roughness:0.85}});
+
+          // Back wall left: Warm Wooden Slat Feature Wall + ZEUS Backlit Brand Sign
+          const slatBack = new THREE.Mesh(new THREE.BoxGeometry(7.2, 4.4, 0.22), new THREE.MeshStandardMaterial({{color:0x2b1d12}}));
+          slatBack.position.set(-11.4, 2.2, -11.9); scene.add(slatBack);
+          for(let s=0; s<22; s++){{
+            const slat = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.3, 0.14), woodSlatM);
+            slat.position.set(-14.8 + s*0.32, 2.2, -11.74); slat.castShadow=true; scene.add(slat);
+          }}
+          // Backlit ZEUS BIOSCIENCE signage on wooden slats
+          const signC = document.createElement('canvas'); signC.width=512; signC.height=128;
+          const scx = signC.getContext('2d');
+          scx.fillStyle='rgba(0,0,0,0)'; scx.fillRect(0,0,512,128);
+          scx.font='700 44px Inter,sans-serif'; scx.textAlign='center'; scx.fillStyle='#fde68a';
+          scx.shadowColor='#f59e0b'; scx.shadowBlur=18;
+          scx.fillText('ZEUS BIOSCIENCE', 256, 68);
+          scx.font='600 20px Inter,sans-serif'; scx.fillStyle='#fef3c7'; scx.shadowBlur=8;
+          scx.fillText('MARKETING HQ', 256, 102);
+          const signPlane = new THREE.Mesh(
+            new THREE.PlaneGeometry(4.6, 1.15),
+            new THREE.MeshBasicMaterial({{map:new THREE.CanvasTexture(signC), transparent:true}})
+          );
+          signPlane.position.set(-11.4, 2.75, -11.62); scene.add(signPlane);
+
+          // Credenza table under wooden slat wall
+          const cred = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.85, 0.65), new THREE.MeshStandardMaterial({{color:0x3f2e21, roughness:0.6}}));
+          cred.position.set(-11.4, 0.42, -11.2); cred.castShadow=true; scene.add(cred);
+
+          // Back wall center-right: Panoramic Floor-to-Ceiling Windows with Dark Mullions
+          const winBack = new THREE.Mesh(new THREE.BoxGeometry(23.2, 4.2, 0.18), winGlass);
+          winBack.position.set(3.9, 2.1, -11.9); scene.add(winBack);
+          const headerBeam = new THREE.Mesh(new THREE.BoxGeometry(31.2, 0.45, 0.45), darkFrame);
+          headerBeam.position.set(0, 4.4, -11.85); scene.add(headerBeam);
+          for(let m=-7.5; m<=15.3; m+=3.8){{
+            const mul = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.4, 0.28), darkFrame);
+            mul.position.set(m, 2.2, -11.82); scene.add(mul);
+          }}
+          // Left cream architectural wall + dark entrance door
+          const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.26, 4.4, 24), wallCream);
+          leftWall.position.set(-15.4, 2.2, 0); leftWall.receiveShadow=true; scene.add(leftWall);
+          const doorF = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.0, 2.0), darkFrame);
+          doorF.position.set(-15.35, 1.5, -7.8); scene.add(doorF);
+          // Right panoramic glass window wall
+          const rightWin = new THREE.Mesh(new THREE.BoxGeometry(0.18, 4.2, 24), winGlass);
+          rightWin.position.set(15.4, 2.1, 0); scene.add(rightWin);
+          for(let rz=-11.5; rz<=11.5; rz+=4.6){{
+            const rm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 4.4, 0.16), darkFrame);
+            rm.position.set(15.35, 2.2, rz); scene.add(rm);
+          }}
+
+          // Executive Lounge Corner (Rug + 2 Cognac Leather Armchairs + Black Coffee Table)
+          const lRug = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.04, 3.4), new THREE.MeshStandardMaterial({{color:0x9ca3af, roughness:0.95}}));
+          lRug.position.set(-4.6, 0.02, -8.8); lRug.receiveShadow=true; scene.add(lRug);
+          const leatherM = new THREE.MeshStandardMaterial({{color:0x92400e, roughness:0.48}});
+          [[-6.0,-9.0,0.45],[-3.2,-9.0,-0.45]].forEach(([lx,lz,ry])=>{{
+            const ch = new THREE.Group(); ch.position.set(lx,0,lz); ch.rotation.y=ry;
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(1.0,0.22,0.9), leatherM); seat.position.y=0.42; seat.castShadow=true; ch.add(seat);
+            const back = new THREE.Mesh(new THREE.BoxGeometry(1.0,0.75,0.2), leatherM); back.position.set(0,0.78,-0.38); back.rotation.x=-0.18; back.castShadow=true; ch.add(back);
+            [[-0.4,-0.35],[0.4,-0.35],[-0.4,0.35],[0.4,0.35]].forEach(([cx,cz])=>{{
+              const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.025,0.38,8), blackSteelM); lg.position.set(cx,0.19,cz); ch.add(lg);
+            }});
+            scene.add(ch);
           }});
+          const cTbl = new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.62,0.06,20), blackSteelM);
+          cTbl.position.set(-4.6,0.45,-8.6); cTbl.castShadow=true; scene.add(cTbl);
+          const cStem = new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.22,0.44,12), blackSteelM);
+          cStem.position.set(-4.6,0.22,-8.6); scene.add(cStem);
+
+          // Frameless Glass Conference Room (Right-Back Corner)
+          const confCarpet = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.04, 6.8), new THREE.MeshStandardMaterial({{color:0x8e9fae, roughness:0.95}}));
+          confCarpet.position.set(10.2, 0.02, -7.8); confCarpet.receiveShadow=true; scene.add(confCarpet);
+          const gFront = new THREE.Mesh(new THREE.BoxGeometry(8.8, 3.6, 0.08), glassPartM);
+          gFront.position.set(10.2, 1.8, -4.4); scene.add(gFront);
+          const gLeft = new THREE.Mesh(new THREE.BoxGeometry(0.08, 3.6, 6.8), glassPartM);
+          gLeft.position.set(5.8, 1.8, -7.8); scene.add(gLeft);
+          [[5.8,-4.4],[8.8,-4.4],[11.6,-4.4],[14.6,-4.4],[5.8,-7.8],[5.8,-11.2]].forEach(([px,pz])=>{{
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 3.65, 0.09), darkFrame);
+            post.position.set(px, 1.82, pz); scene.add(post);
+          }});
+          // Conference Table + 6 Ergonomic Swivel Chairs
+          const confTbl = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.1, 2.0), oakTopM);
+          confTbl.position.set(10.2, 0.78, -7.8); confTbl.castShadow=true; confTbl.receiveShadow=true; scene.add(confTbl);
+          [[-1.6,0],[1.6,0]].forEach(([tx,tz])=>{{
+            const tlg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.74, 1.3), blackSteelM);
+            tlg.position.set(10.2+tx, 0.37, -7.8+tz); scene.add(tlg);
+          }});
+
+          // Helper: Realistic Ergonomic Black Mesh Swivel Office Chair
+          function addOfficeChair(x, z, rotY){{
+            const cg = new THREE.Group(); cg.position.set(x, 0, z); cg.rotation.y = rotY;
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.40,10), blackSteelM);
+            stem.position.y = 0.22; cg.add(stem);
+            for(let w=0; w<5; w++){{
+              const ang = (w/5)*Math.PI*2;
+              const arm = new THREE.Mesh(new THREE.BoxGeometry(0.045,0.035,0.34), blackSteelM);
+              arm.position.set(Math.sin(ang)*0.16, 0.05, Math.cos(ang)*0.16);
+              arm.rotation.y = ang; cg.add(arm);
+            }}
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.56,0.08,0.52), meshChairM);
+            seat.position.set(0, 0.46, 0); seat.castShadow=true; cg.add(seat);
+            const back = new THREE.Mesh(new THREE.BoxGeometry(0.52,0.62,0.07), meshChairM);
+            back.position.set(0, 0.80, -0.24); back.rotation.x = -0.10; back.castShadow=true; cg.add(back);
+            [-0.29,0.29].forEach(ax=>{{
+              const ar = new THREE.Mesh(new THREE.BoxGeometry(0.05,0.05,0.36), blackSteelM);
+              ar.position.set(ax, 0.64, -0.02); cg.add(ar);
+            }});
+            scene.add(cg);
+            return cg;
+          }}
+          // 6 chairs around Glass Conference Table
+          [[8.8,-6.5,Math.PI],[10.2,-6.5,Math.PI],[11.6,-6.5,Math.PI],[8.8,-9.1,0],[10.2,-9.1,0],[11.6,-9.1,0]].forEach(([cx,cz,ry])=>addOfficeChair(cx,cz,ry));
+
+          // Helper: Lush Peach/Terracotta Potted Plant (exact aesthetic from reference)
+          function addTerracottaPlant(x, z, sc){{
+            const pg = new THREE.Group(); pg.position.set(x, 0, z);
+            const pot = new THREE.Mesh(
+              new THREE.SphereGeometry(0.48*sc, 16, 12),
+              new THREE.MeshStandardMaterial({{color:0xf0bfa0, roughness:0.72}})
+            );
+            pot.scale.set(1, 0.85, 1); pot.position.y = 0.36*sc; pot.castShadow=true; pg.add(pot);
+            const leafCols = [0x86efac, 0x4ade80, 0x22c55e, 0xa7f3d0];
+            for(let l=0; l<9; l++){{
+              const ang = (l/9)*Math.PI*2 + (l%2)*0.3;
+              const rad = (0.28 + (l%3)*0.14)*sc;
+              const leaf = new THREE.Mesh(
+                new THREE.SphereGeometry(0.28*sc, 10, 8),
+                new THREE.MeshStandardMaterial({{color:leafCols[l%leafCols.length], roughness:0.65}})
+              );
+              leaf.scale.set(1.35, 0.32, 0.78);
+              leaf.position.set(Math.cos(ang)*rad, (0.86 + (l%3)*0.18)*sc, Math.sin(ang)*rad);
+              leaf.rotation.set(0.35, -ang, 0.25);
+              leaf.castShadow = true;
+              pg.add(leaf);
+            }}
+            scene.add(pg);
+          }}
+          // Strategic lush plants at pod ends & architectural corners
+          [
+            [-8.4,-10.8,1.15],[-13.8,-3.2,1.25],[-3.6,-2.5,1.05],[3.4,-1.0,1.15],
+            [6.6,-5.6,1.05],[13.8,-1.8,1.15],[-13.5,6.6,1.2],[-0.5,6.8,1.05],
+            [14.2,8.8,1.2],[-13.8,10.2,1.1]
+          ].forEach(([px,pz,s])=>addTerracottaPlant(px,pz,s));
+
+          // Helper: Modern Dual-Monitor Workstation + 3-Drawer Black Pedestal
+          function addWorkstation(gx, gz, isHead){{
+            const wW = isHead ? 2.8 : 2.35;
+            const top = new THREE.Mesh(new THREE.BoxGeometry(wW, 0.08, 1.15), isHead ? new THREE.MeshStandardMaterial({{color:0xd8b48a, roughness:0.38}}) : oakTopM);
+            top.position.set(gx, 0.76, gz); top.castShadow=true; top.receiveShadow=true; scene.add(top);
+            // Black steel frame legs
+            [[-wW/2+0.12,-0.46],[wW/2-0.12,-0.46],[-wW/2+0.12,0.46],[wW/2-0.12,0.46]].forEach(([lx,lz])=>{{
+              const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06,0.74,0.06), blackSteelM);
+              leg.position.set(gx+lx, 0.37, gz+lz); leg.castShadow=true; scene.add(leg);
+            }});
+            // 3-drawer black under-desk pedestal cabinet
+            const ped = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.68, 0.72), blackSteelM);
+            ped.position.set(gx + wW/2 - 0.36, 0.35, gz + 0.05); ped.castShadow=true; scene.add(ped);
+            // Privacy screen divider on back edge
+            const div = new THREE.Mesh(new THREE.BoxGeometry(wW-0.06, 0.42, 0.05), dividerM);
+            div.position.set(gx, 0.98, gz - 0.54); scene.add(div);
+            // Dual glowing widescreen monitors (angled slightly inward like real workstations)
+            [[-0.48, 0.10, screenMatA],[0.48, -0.10, screenMatB]].forEach(([mx, rot, sm])=>{{
+              const st = new THREE.Mesh(new THREE.BoxGeometry(0.08,0.24,0.08), blackSteelM);
+              st.position.set(gx+mx, 0.90, gz-0.30); scene.add(st);
+              const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.92,0.52,0.045), blackSteelM);
+              bezel.position.set(gx+mx, 1.16, gz-0.27); bezel.rotation.y = rot; bezel.castShadow=true; scene.add(bezel);
+              const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.86,0.46), sm);
+              scr.position.set(gx+mx + Math.sin(rot)*0.025, 1.16, gz-0.27 + Math.cos(rot)*0.025);
+              scr.rotation.y = rot; scene.add(scr);
+            }});
+            // Slim keyboard & mouse
+            const kb = new THREE.Mesh(new THREE.BoxGeometry(0.56,0.025,0.18), blackSteelM);
+            kb.position.set(gx-0.08, 0.81, gz+0.14); scene.add(kb);
+            const ms = new THREE.Mesh(new THREE.BoxGeometry(0.08,0.025,0.12), blackSteelM);
+            ms.position.set(gx+0.34, 0.81, gz+0.15); scene.add(ms);
+            // Ergonomic swivel chair facing the monitors
+            addOfficeChair(gx, gz+0.74, Math.PI);
+          }}
+
+          // Spacious Architectural Workstation Layout (Zero Label Overlap!)
+          const posMap = {{
+            emp_alex:      [ 0.2, -1.2],   // Sireen — Central Head Manager Focal Desk
+            emp_morgan:    [-10.8, -6.4],  // Executive Project Manager
+            emp_daniel:    [-10.4, -1.6],  // Intel & Growth Pod (Left)
+            emp_victoria:  [ -6.8, -1.6],
+            emp_adrian:    [-10.4,  2.4],
+            emp_emma:      [ -6.8,  2.4],
+            emp_sophia:    [  6.4,  0.2],  // Creative Studio Pod (Right-Mid)
+            emp_olivia:    [ 10.2,  0.2],
+            emp_james:     [-10.4,  7.2],  // Ops & Compliance Pod (Front-Left)
+            emp_charlotte: [ -6.8,  7.2],
+            emp_cengizhan: [ -3.2,  7.2],
+            emp_isabella:  [  2.4,  5.6],  // Digital Marketing Pod (Front-Right)
+            emp_layla:     [  5.8,  5.6],
+            emp_noah:      [  9.2,  5.6],
+            emp_ethan:     [ 12.6,  5.6]
+          }};
+
+          const hairs = [0x1e293b, 0x6b3e1e, 0x9a5b25, 0x3b2314, 0x2c3442, 0x7c4a1d];
+          const hairOverride = {{emp_cengizhan:0x0f0f12, emp_olivia:0x3b2314, emp_alex:0x2b1910}};
+          const suitPalette = [0x334155, 0x3f4e4f, 0x475569, 0x3b4252, 0x2e3440, 0x4b5563];
+          const fem = new Set(['emp_alex','emp_victoria','emp_emma','emp_olivia','emp_isabella','emp_layla','emp_charlotte']);
+          const sCols = {{available:'#fbbf24',completed:'#34d399',working:'#f59e0b','awaiting approval':'#fb923c'}};
+          const items = [];
+          const pantM = new THREE.MeshStandardMaterial({{color:0x1e293b,roughness:0.75}});
+          const shoeM = new THREE.MeshStandardMaterial({{color:0x0f172a,roughness:0.45}});
+          const shirtM = new THREE.MeshStandardMaterial({{color:0xf8fafc,roughness:0.55}});
+
           emps.forEach((e,i)=>{{
             const [gx,gz] = posMap[e.id] || [-8+(i%5)*4, 2+Math.floor(i/5)*3];
-            // Modern white isometric desk + slim legs + monitor + keyboard
-            const d = new THREE.Mesh(new THREE.BoxGeometry(2.1,0.09,1.05), whiteDeskM);
-            d.position.set(gx,0.75,gz); d.castShadow=true; scene.add(d);
-            [[-0.95,-0.44],[0.95,-0.44],[-0.95,0.44],[0.95,0.44]].forEach(([lx,lz])=>{{
-              const leg=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.74,0.07), deskLegM);
-              leg.position.set(gx+lx,0.37,gz+lz); scene.add(leg);
-            }});
-            const stand=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.22,0.12), deskLegM);
-            stand.position.set(gx,0.88,gz-0.25); scene.add(stand);
-            const m = new THREE.Mesh(new THREE.BoxGeometry(1.1,0.58,0.05), new THREE.MeshStandardMaterial({{color:0x0f172a,emissive:0x2563eb,emissiveIntensity:0.55}}));
-            m.position.set(gx,1.18,gz-0.22); scene.add(m);
-            const kb = new THREE.Mesh(new THREE.BoxGeometry(0.62,0.03,0.2), deskLegM);
-            kb.position.set(gx,0.81,gz+0.12); scene.add(kb);
+            const isHead = e.id==='emp_alex';
+            addWorkstation(gx, gz, isHead);
 
-            // Articulated Isometric Corporate Human Figure
-            const g = new THREE.Group(); g.position.set(gx,0,gz+0.68);
+            // Subtle Glowing Gold Active Ring under Chair (Signature Look from Images 2 & 3)
+            const ringCol = isHead ? 0xfbbf24 : 0xd4af37;
+            const halo = new THREE.Mesh(
+              new THREE.TorusGeometry(isHead ? 1.15 : 0.72, 0.032, 10, 40),
+              new THREE.MeshBasicMaterial({{color:ringCol, transparent:true, opacity:isHead?0.85:0.62}})
+            );
+            halo.rotation.x = Math.PI/2;
+            halo.position.set(gx, 0.035, gz+0.74);
+            scene.add(halo);
+
+            // Articulated Corporate Human Figure (supports BOTH Seated Typing & Walking)
+            const g = new THREE.Group(); g.position.set(gx, 0, gz+0.74);
             const isFem = fem.has(e.id);
-            const blazerCol = e.id==='emp_alex' ? 0x1e3a8a : parseInt(e.color.replace('#',''),16);
-            const suitM = new THREE.MeshStandardMaterial({{color:blazerCol,roughness:0.55}});
-            const skinM = new THREE.MeshStandardMaterial({{color:0xfde0c6,roughness:0.65}});
+            const blazerCol = isHead ? 0x1e3a8a : suitPalette[i%suitPalette.length];
+            const suitM = new THREE.MeshStandardMaterial({{color:blazerCol, roughness:0.62}});
+            const skinM = new THREE.MeshStandardMaterial({{color:0xf6d3b5, roughness:0.68}});
             const hairColor = hairOverride[e.id] !== undefined ? hairOverride[e.id] : hairs[i%hairs.length];
-            const hairM = new THREE.MeshStandardMaterial({{color:hairColor,roughness:0.75}});
-            const tieM = new THREE.MeshStandardMaterial({{color:ties[i%ties.length],roughness:0.45}});
+            const hairM = new THREE.MeshStandardMaterial({{color:hairColor, roughness:0.78}});
 
-            // Left & Right Articulated Legs (pivoted at hip y=0.80)
+            // Articulated Leg with Hip + Knee Joint (for natural seated bending!)
             const makeLeg = (sx)=>{{
-              const lp = new THREE.Group(); lp.position.set(sx, 0.80, 0);
-              const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.078,0.062,0.40,12), isFem ? pantM : pantM);
-              upper.position.y = -0.20; lp.add(upper);
-              const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.060,0.048,0.38,12), isFem ? skinM : pantM);
-              lower.position.y = -0.57; lp.add(lower);
-              const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.10,0.06,0.20), shoeM);
-              shoe.position.set(0,-0.77,0.04); lp.add(shoe);
-              return lp;
+              const hip = new THREE.Group(); hip.position.set(sx, 0.80, 0);
+              const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.062,0.40,12), pantM);
+              thigh.position.y = -0.20; hip.add(thigh);
+              const knee = new THREE.Group(); knee.position.set(0, -0.40, 0);
+              const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.058,0.046,0.38,12), isFem ? skinM : pantM);
+              shin.position.y = -0.19; knee.add(shin);
+              const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.095,0.06,0.19), shoeM);
+              shoe.position.set(0,-0.38,0.04); knee.add(shoe);
+              hip.add(knee);
+              return {{hip, knee}};
             }};
             const legL = makeLeg(-0.105); const legR = makeLeg(0.105);
-            g.add(legL); g.add(legR);
+            g.add(legL.hip); g.add(legR.hip);
             if(isFem){{
-              const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.21,0.38,16), pantM);
-              skirt.position.y = 0.72; g.add(skirt);
+              const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.20,0.34,14), pantM);
+              skirt.position.y = 0.74; g.add(skirt);
             }}
 
-            // Tailored Blazer Torso + Crisp White Shirt Front + Tie
             const torso = new THREE.Mesh(new THREE.BoxGeometry(isFem?0.34:0.40, 0.56, 0.21), suitM);
             torso.position.y = 1.12; torso.castShadow=true; g.add(torso);
-            const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.36, 0.225), shirtM);
+            const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.34, 0.224), shirtM);
             shirt.position.set(0, 1.20, 0.005); g.add(shirt);
-            if(!isFem){{
-              const tie = new THREE.Mesh(new THREE.ConeGeometry(0.036,0.30,8), tieM);
-              tie.rotation.x = Math.PI; tie.position.set(0, 1.18, 0.125); g.add(tie);
-            }}
 
-            // Left & Right Articulated Arms + Hands + Corporate Props (Briefcase / Tablet)
-            const makeArm = (sx, prop)=>{{
-              const ap = new THREE.Group(); ap.position.set(sx, 1.36, 0);
-              const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.062,0.050,0.48,10), suitM);
-              sleeve.position.y = -0.24; ap.add(sleeve);
-              const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048,10,10), skinM);
-              hand.position.y = -0.50; ap.add(hand);
-              if(prop==='case'){{
-                const bc = new THREE.Mesh(new THREE.BoxGeometry(0.08,0.24,0.34), caseM);
-                bc.position.set(sx>0?0.05:-0.05, -0.60, 0.02); ap.add(bc);
-              }} else if(prop==='tablet'){{
-                const tb = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.18,0.025), tabM);
-                tb.position.set(0, -0.44, 0.16); tb.rotation.x = -0.5; ap.add(tb);
-              }}
-              return ap;
+            const makeArm = (sx)=>{{
+              const sh = new THREE.Group(); sh.position.set(sx, 1.35, 0);
+              const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.058,0.048,0.46,10), suitM);
+              sl.position.y = -0.23; sh.add(sl);
+              const hd = new THREE.Mesh(new THREE.SphereGeometry(0.045,10,10), skinM);
+              hd.position.y = -0.48; sh.add(hd);
+              return sh;
             }};
-            const armL = makeArm(isFem?-0.23:-0.26, i%3===0 ? 'tablet' : null);
-            const armR = makeArm(isFem?0.23:0.26, i%3===1 ? 'case' : null);
+            const armL = makeArm(isFem?-0.22:-0.25);
+            const armR = makeArm(isFem?0.22:0.25);
             g.add(armL); g.add(armR);
 
-            // Proportional Neck, Oval Head, Eyes & Sculpted Corporate Hair
-            const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.07,0.12,12), skinM);
+            const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.058,0.066,0.11,12), skinM);
             neck.position.y = 1.44; g.add(neck);
-            const head = new THREE.Mesh(new THREE.SphereGeometry(0.175,20,20), skinM);
-            head.scale.set(0.95, 1.08, 0.96); head.position.y = 1.64; g.add(head);
-            [-0.06,0.06].forEach(ex=>{{ const eye=new THREE.Mesh(new THREE.SphereGeometry(0.020,8,8), shoeM); eye.position.set(ex,1.65,0.155); g.add(eye); }});
-            const hcap = new THREE.Mesh(new THREE.SphereGeometry(0.185,18,14,0,Math.PI*2,0,Math.PI*0.56), hairM);
-            hcap.scale.set(0.98, 1.06, 1.0); hcap.position.set(0,1.67,-0.015); hcap.rotation.x=-0.20; g.add(hcap);
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.17,18,18), skinM);
+            head.scale.set(0.95, 1.08, 0.96); head.position.y = 1.63; head.castShadow=true; g.add(head);
+            const hcap = new THREE.Mesh(new THREE.SphereGeometry(0.18,16,12,0,Math.PI*2,0,Math.PI*0.56), hairM);
+            hcap.scale.set(0.98, 1.06, 1.0); hcap.position.set(0,1.66,-0.015); hcap.rotation.x=-0.20; g.add(hcap);
             if(isFem){{
-              const bh = new THREE.Mesh(new THREE.SphereGeometry(0.155,14,14), hairM);
-              bh.scale.set(1.12,1.45,0.78); bh.position.set(0,1.54,-0.12); g.add(bh);
+              const bh = new THREE.Mesh(new THREE.SphereGeometry(0.15,12,12), hairM);
+              bh.scale.set(1.12,1.42,0.78); bh.position.set(0,1.53,-0.12); g.add(bh);
             }}
             scene.add(g);
+
+            // Sleek Gold-Rimmed Glassmorphic Pill Nameplate + Circular Avatar Badge
             const tag = document.createElement('div');
-            const dc = sCols[(e.status||'available').toLowerCase()] || '#16a34a';
-            const bCol = e.id==='emp_alex' ? '#f59e0b' : 'rgba(148,163,184,0.45)';
-            const nm = e.id==='emp_alex' ? e.name+' (Head Mgr)' : e.name;
-            tag.style.cssText = 'position:absolute;transform:translate(-50%,-100%);background:rgba(15,23,42,0.92);color:#fff;padding:3px 9px 3px 6px;border-radius:999px;font:600 11px Inter,sans-serif;border:1px solid '+bCol+';white-space:nowrap;display:inline-flex;align-items:center;gap:5px;';
-            tag.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:'+dc+'"></span><span>'+nm+'</span>';
+            tag.className = isHead ? 'etag head' : 'etag';
+            const dc = sCols[(e.status||'available').toLowerCase()] || '#fbbf24';
+            const nm = isHead ? e.name + ' (Head Mgr)' : e.name;
+            const initials = (e.name||'AI').slice(0,2).toUpperCase();
+            tag.innerHTML =
+              '<span style="width:7px;height:7px;border-radius:50%;background:'+dc+';box-shadow:0 0 6px '+dc+';"></span>' +
+              '<span>'+nm+'</span>' +
+              '<span class="eav" style="background:'+(e.color||'#1d4ed8')+';">'+initials+'</span>';
             lbls.appendChild(tag);
-            items.push({{el:tag, g:g, legL:legL, legR:legR, armL:armL, armR:armR, home:new THREE.Vector3(gx,0,gz+0.68), tgt:new THREE.Vector3(gx,0,gz+0.68), ph:i*1.7, head:e.id==='emp_alex', v:new THREE.Vector3(gx,2.15,gz+0.68)}});
+
+            items.push({{
+              el:tag, g:g, halo:halo, legL:legL, legR:legR, armL:armL, armR:armR,
+              home:new THREE.Vector3(gx,0,gz+0.74), tgt:new THREE.Vector3(gx,0,gz+0.74),
+              ph:i*2.3, head:isHead, v:new THREE.Vector3(gx,2.05,gz+0.74)
+            }});
           }});
-          const depts = [
-            ['SIREEN — HEAD MANAGER',0.0,2.7,0.2],['EXECUTIVE SUITE',-7.5,2.9,-9.2],['CONFERENCE ROOM',0.5,2.9,-9.2],['MISSION CONTROL',7.8,2.9,-9.2],
-            ['INTELLIGENCE & GROWTH',-8.5,2.6,-1.6],['CREATIVE STUDIO',8.5,2.6,-1.6],
-            ['OPS & COMPLIANCE',-7.5,2.4,6.2],['DIGITAL MARKETING',7.5,2.4,6.2]
+
+          // Collaboration spots: Sireen's Central Hub & Glass Conference Room
+          const spots = [
+            new THREE.Vector3(-1.4,0,0.6), new THREE.Vector3(1.8,0,0.6),
+            new THREE.Vector3(8.8,0,-6.2), new THREE.Vector3(11.4,0,-6.2),
+            new THREE.Vector3(0.2,0,2.2)
           ];
-          depts.forEach(d=>{{
-            const el=document.createElement('div'); el.className='dtag'; el.textContent=d[0]; lbls.appendChild(el);
-            items.push({{el, v:new THREE.Vector3(d[1],d[2],d[3])}});
-          }});
-          const spots = [new THREE.Vector3(-1.4,0,-5.6),new THREE.Vector3(2.2,0,-5.6),new THREE.Vector3(-2.6,0,0.2),new THREE.Vector3(2.6,0,0.2),new THREE.Vector3(0,0,3.2)];
           const t0 = performance.now();
-          const presets = {{full:[[0,22,26],[0,0,0]],exec:[[-9,10,4],[-8,1,-6]],conf:[[0,10,4],[0,1,-7]],intel:[[-12,11,10],[-8,1,1]],creative:[[12,11,10],[8,1,1]],digital:[[11,11,16],[6,1,7]],ops:[[-11,11,16],[-6,1,7]]}};
+          const presets = {{
+            full:     [[-14, 15.5, 21.5], [ 0.5, 0.6,  0.5]],
+            exec:     [[ -4,  7.5,  8.0], [ 0.2, 0.9, -1.2]],
+            conf:     [[  3,  9.0,  2.5], [10.2, 0.8, -7.8]],
+            intel:    [[-16,  9.5,  8.5], [-8.6, 0.8,  0.4]],
+            creative: [[ 15,  9.5,  9.0], [ 8.3, 0.8,  0.2]],
+            digital:  [[ 14, 10.5, 16.5], [ 7.5, 0.8,  5.6]],
+            ops:      [[-14, 10.5, 16.5], [-6.8, 0.8,  7.2]]
+          }};
           let flyTo = null;
           window.fly = (k, btn)=>{{
             document.querySelectorAll('.rpill').forEach(b=>b.classList.remove('active'));
@@ -721,50 +1003,83 @@ if nav == "Virtual Office":
             const p = presets[k]||presets.full;
             flyTo = {{pos:new THREE.Vector3(...p[0]), tgt:new THREE.Vector3(...p[1])}};
           }};
+          window.zoomCam = (factor)=>{{
+            const dir = camera.position.clone().sub(controls.target);
+            const nd = Math.max(7, Math.min(42, dir.length()*factor));
+            dir.setLength(nd);
+            camera.position.copy(controls.target).add(dir);
+          }};
+
           function anim(){{
             requestAnimationFrame(anim);
             const ts = (performance.now()-t0)*0.001;
             items.forEach((it, idx)=>{{
               if(!it.g) return;
               if(!it.head){{
-                const cyc = (ts+it.ph)%16;
-                if(cyc>=6 && cyc<11){{ const sp=spots[(idx+Math.floor(ts/16))%spots.length]; it.tgt.set(sp.x+((idx%3)-1)*0.8,0,sp.z+((idx%2)-0.5)*0.6); }}
-                else {{ it.tgt.copy(it.home); }}
-                const dist = it.g.position.distanceTo(it.tgt);
-                if(dist>0.08){{
-                  const dir=it.tgt.clone().sub(it.g.position).normalize();
-                  it.g.position.addScaledVector(dir,Math.min(dist,0.032));
-                  it.g.position.y=Math.abs(Math.sin(ts*9+idx))*0.05;
-                  it.g.rotation.y=Math.atan2(dir.x,dir.z);
-                  const sw = Math.sin(ts*9+idx)*0.48;
-                  if(it.legL){{ it.legL.rotation.x=sw; it.legR.rotation.x=-sw; }}
-                  if(it.armL){{ it.armL.rotation.x=-sw*0.75; it.armR.rotation.x=sw*0.75; }}
+                // Most staff sit and work at dual-monitor desks; 2-3 rotate smoothly into huddles
+                const cyc = (ts + it.ph) % 24;
+                const inHuddle = (cyc >= 15 && cyc < 20);
+                if(inHuddle){{
+                  const sp = spots[(idx + Math.floor(ts/24)) % spots.length];
+                  it.tgt.set(sp.x + ((idx%3)-1)*0.7, 0, sp.z + ((idx%2)-0.5)*0.55);
                 }} else {{
-                  it.g.position.y=0;
-                  if(it.legL){{ it.legL.rotation.x*=0.8; it.legR.rotation.x*=0.8; }}
-                  if(cyc>=6 && cyc<11){{
-                    it.g.lookAt(0,0,0.2);
-                    if(it.armR) it.armR.rotation.x = -0.35 + Math.sin(ts*4+idx)*0.22;
-                  }} else {{
-                    it.g.rotation.y=Math.PI;
-                    if(it.armL){{ it.armL.rotation.x=-0.55; it.armR.rotation.x=-0.55; }}
-                  }}
+                  it.tgt.copy(it.home);
+                }}
+                const dx = it.tgt.x - it.g.position.x;
+                const dz = it.tgt.z - it.g.position.z;
+                const dist = Math.hypot(dx, dz);
+                if(dist > 0.08){{
+                  // Standing & walking smoothly
+                  const step = Math.min(dist, 0.036);
+                  it.g.position.x += (dx/dist)*step;
+                  it.g.position.z += (dz/dist)*step;
+                  it.g.position.y = Math.abs(Math.sin(ts*8.5+idx))*0.04;
+                  it.g.rotation.y = Math.atan2(dx, dz);
+                  const sw = Math.sin(ts*8.5+idx)*0.45;
+                  it.legL.hip.rotation.x = sw; it.legR.hip.rotation.x = -sw;
+                  it.legL.knee.rotation.x = 0.08; it.legR.knee.rotation.x = 0.08;
+                  it.armL.rotation.x = -sw*0.7; it.armR.rotation.x = sw*0.7;
+                }} else if(inHuddle){{
+                  // Standing in strategy huddle gesturing toward Sireen / peers
+                  it.g.position.y = 0;
+                  it.g.lookAt(0.2, 0, -1.2);
+                  it.legL.hip.rotation.x *= 0.85; it.legR.hip.rotation.x *= 0.85;
+                  it.legL.knee.rotation.x *= 0.85; it.legR.knee.rotation.x *= 0.85;
+                  it.armL.rotation.x = -0.22;
+                  it.armR.rotation.x = -0.45 + Math.sin(ts*4+idx)*0.22;
+                }} else {{
+                  // Seated naturally in ergonomic swivel chair typing at dual monitors!
+                  it.g.position.y += (-0.30 - it.g.position.y)*0.15;
+                  it.g.rotation.y = Math.PI;
+                  it.legL.hip.rotation.x = -1.42; it.legR.hip.rotation.x = -1.42;
+                  it.legL.knee.rotation.x = 1.42; it.legR.knee.rotation.x = 1.42;
+                  it.armL.rotation.x = -0.82 + Math.sin(ts*6+idx)*0.06;
+                  it.armR.rotation.x = -0.82 + Math.cos(ts*6+idx)*0.06;
                 }}
               }} else {{
-                it.g.rotation.y = Math.sin(ts*0.5)*0.6;
-                if(it.armR) it.armR.rotation.x = -0.3 + Math.sin(ts*3)*0.18;
+                // Sireen seated/commanding at central Head Manager desk
+                it.g.position.y = -0.28;
+                it.g.rotation.y = Math.PI + Math.sin(ts*0.45)*0.22;
+                it.legL.hip.rotation.x = -1.42; it.legR.hip.rotation.x = -1.42;
+                it.legL.knee.rotation.x = 1.42; it.legR.knee.rotation.x = 1.42;
+                it.armL.rotation.x = -0.78;
+                it.armR.rotation.x = -0.72 + Math.sin(ts*2.5)*0.10;
               }}
-              it.v.set(it.g.position.x, 2.15+it.g.position.y, it.g.position.z);
+              if(it.halo){{
+                it.halo.material.opacity = (it.head ? 0.65 : 0.42) + Math.sin(ts*2.4+idx)*0.2;
+              }}
+              it.v.set(it.g.position.x, 1.98 + it.g.position.y, it.g.position.z);
             }});
             if(flyTo){{
-              camera.position.lerp(flyTo.pos,0.08); controls.target.lerp(flyTo.tgt,0.08);
-              if(camera.position.distanceTo(flyTo.pos)<0.15) flyTo=null;
+              camera.position.lerp(flyTo.pos, 0.08); controls.target.lerp(flyTo.tgt, 0.08);
+              if(camera.position.distanceTo(flyTo.pos) < 0.15) flyTo = null;
             }}
-            controls.update(); renderer.render(scene,camera);
-            const cw = canvas.clientWidth||960, ch = 560;
+            controls.update();
+            renderer.render(scene, camera);
+            const cw = canvas.clientWidth||960, ch = 600;
             items.forEach(it=>{{
               const p = it.v.clone().project(camera);
-              it.el.style.display = p.z<1 ? 'inline-flex' : 'none';
+              it.el.style.display = (p.z < 1 && p.x > -1.05 && p.x < 1.05 && p.y > -1.05 && p.y < 1.05) ? 'inline-flex' : 'none';
               it.el.style.left = ((p.x*0.5+0.5)*cw)+'px';
               it.el.style.top = ((-p.y*0.5+0.5)*ch)+'px';
             }});
@@ -773,7 +1088,7 @@ if nav == "Virtual Office":
         }})();
         </script>
         """
-        components.html(three_html, height=620)
+        components.html(three_html, height=665)
     else:
         st.dataframe(
             [
