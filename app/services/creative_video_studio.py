@@ -33,11 +33,45 @@ def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageF
         "C:/Windows/Fonts/segoeuib.ttf" if bold else "C:/Windows/Fonts/segoeui.ttf",
         "C:/Windows/Fonts/arialbd.ttf" if bold else "C:/Windows/Fonts/arial.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf" if bold else "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
     ]
     for path in candidates:
         if Path(path).exists():
-            return ImageFont.truetype(path, size)
-    return ImageFont.load_default()
+            try:
+                return ImageFont.truetype(path, size)
+            except Exception:
+                pass
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def _render_fitted_photo(
+    photo_path: str | Path,
+    box_w: int,
+    box_h: int,
+    zoom: float = 1.0,
+) -> Image.Image | None:
+    """Aspect-preserving cover/contain render of a real ZEUS device or lab photo with optional subtle Ken Burns zoom."""
+    p = Path(photo_path)
+    if not p.exists():
+        return None
+    try:
+        src = Image.open(p).convert("RGB")
+        # Contain-fit first so real ZEUS device housing is NEVER cropped or distorted
+        bg = Image.new("RGB", (box_w, box_h), (8, 15, 28))
+        scale = min(box_w / float(src.width), box_h / float(src.height)) * max(1.0, zoom)
+        nw = max(1, int(src.width * scale))
+        nh = max(1, int(src.height * scale))
+        resized = src.resize((nw, nh), Image.Resampling.LANCZOS)
+        ox = (box_w - nw) // 2
+        oy = (box_h - nh) // 2
+        bg.paste(resized, (ox, oy))
+        return bg
+    except Exception:
+        return None
 
 
 def _paste_zeus_logo(canvas: Image.Image, x: int, y: int, max_w: int) -> int:
@@ -388,6 +422,7 @@ async def produce_zeus_video_package(
     language: str = "EN",
     custom_hook: str = "",
     render_mp4: bool = True,
+    uploaded_image_paths: list[str] | None = None,
 ) -> dict[str, Any]:
     """Execute the complete 8-Step ZEUS Video Production Pipeline and compose a downloadable MP4 (9:16, 1:1, or 16:9)."""
     products = load_six_products_kb()
@@ -501,49 +536,109 @@ async def produce_zeus_video_package(
         f_disc = _load_font(max(13, w // 52), bold=False)
 
         # Pre-render clean keyframe cards per scene for fast, deterministic H.264 MP4 export
-        scene_imgs: list[tuple[float, float, Image.Image]] = []
+        valid_photos = [p for p in (uploaded_image_paths or []) if Path(p).exists()]
+        scene_meta: list[tuple[float, float, Image.Image, str | None, tuple[int, int, int, int] | None]] = []
         acc_t = 0.0
-        for sc in scenes:
+        for s_idx, sc in enumerate(scenes):
             dur = float(sc["duration_sec"])
             base = Image.new("RGB", (w, h), (11, 18, 32))
             dr = ImageDraw.Draw(base)
             pad = max(24, w // 24)
             dr.rounded_rectangle([pad, pad, w - pad, h - pad], radius=20, fill=(17, 24, 39), outline=(56, 189, 248), width=3)
             y_pos = _paste_zeus_logo(base, pad + 24, pad + 24, min(280, w - 2 * pad - 48))
-            dr.text((pad + 24, y_pos + 6), f"{sc['phase']}  •  {ar}  •  AI Scientific Illustration Labeled", font=f_kicker, fill=(56, 189, 248))
-            y_pos += 52
-            wrap_w = max(22, int((w - 2 * pad - 60) / (max(24, w // 24) * 0.56)))
-            for ln in textwrap.wrap(sc["on_screen_text"], width=wrap_w)[:4]:
-                dr.text((pad + 24, y_pos), ln, font=f_main, fill=(248, 250, 252))
-                y_pos += int(max(24, w // 24) * 1.35)
-            y_pos += 16
-            sub_wrap = max(30, int((w - 2 * pad - 60) / (max(16, w // 38) * 0.55)))
-            for ln in textwrap.wrap(f"Camera: {sc['camera_angle']} | VO: {sc['narration']}", width=sub_wrap)[:4]:
-                dr.text((pad + 24, y_pos), ln, font=f_sub, fill=(203, 213, 225))
-                y_pos += int(max(16, w // 38) * 1.4)
+            photo_for_scene = valid_photos[s_idx % len(valid_photos)] if valid_photos else None
+            badge_txt = "Real Uploaded Asset" if photo_for_scene else "AI Scientific Illustration Labeled"
+            dr.text((pad + 24, y_pos + 6), f"{sc['phase']}  •  {ar}  •  {badge_txt}", font=f_kicker, fill=(56, 189, 248))
+            y_pos += max(42, w // 22)
 
-            disc_y = h - pad - 76
+            photo_box: tuple[int, int, int, int] | None = None
+            disc_y = h - pad - 84
+            if photo_for_scene:
+                if h >= w:
+                    # 9:16 or 1:1 — large hero photo showcase in middle + crisp headline below
+                    ph_w = w - 2 * pad - 48
+                    ph_h = int((disc_y - y_pos) * 0.56)
+                    photo_box = (pad + 24, y_pos, ph_w, max(180, ph_h))
+                    dr.rounded_rectangle(
+                        [photo_box[0] - 3, photo_box[1] - 3, photo_box[0] + photo_box[2] + 3, photo_box[1] + photo_box[3] + 3],
+                        radius=14,
+                        outline=(56, 189, 248),
+                        width=3,
+                    )
+                    y_text = photo_box[1] + photo_box[3] + 22
+                    wrap_w = max(22, int((w - 2 * pad - 60) / (max(24, w // 24) * 0.58)))
+                    for ln in textwrap.wrap(sc["on_screen_text"], width=wrap_w)[:3]:
+                        dr.text((pad + 24, y_text), ln, font=f_main, fill=(248, 250, 252))
+                        y_text += int(max(24, w // 24) * 1.32)
+                    y_text += 8
+                    sub_wrap = max(30, int((w - 2 * pad - 60) / (max(16, w // 38) * 0.56)))
+                    for ln in textwrap.wrap(sc["narration"], width=sub_wrap)[:2]:
+                        if y_text < disc_y - 24:
+                            dr.text((pad + 24, y_text), ln, font=f_sub, fill=(203, 213, 225))
+                            y_text += int(max(16, w // 38) * 1.35)
+                else:
+                    # 16:9 widescreen — split-screen: real photo left, crisp editorial text right
+                    ph_w = int((w - 2 * pad - 68) * 0.52)
+                    ph_h = max(200, disc_y - y_pos - 24)
+                    photo_box = (pad + 24, y_pos, ph_w, ph_h)
+                    dr.rounded_rectangle(
+                        [photo_box[0] - 3, photo_box[1] - 3, photo_box[0] + photo_box[2] + 3, photo_box[1] + photo_box[3] + 3],
+                        radius=14,
+                        outline=(56, 189, 248),
+                        width=3,
+                    )
+                    tx_x = photo_box[0] + photo_box[2] + 26
+                    tx_w = w - pad - 24 - tx_x
+                    y_text = y_pos + 10
+                    wrap_w = max(16, int(tx_w / (max(24, w // 28) * 0.58)))
+                    f_main_w = _load_font(max(24, w // 30), bold=True)
+                    for ln in textwrap.wrap(sc["on_screen_text"], width=wrap_w)[:4]:
+                        dr.text((tx_x, y_text), ln, font=f_main_w, fill=(248, 250, 252))
+                        y_text += int(max(24, w // 30) * 1.35)
+                    y_text += 14
+                    sub_wrap = max(22, int(tx_w / (max(16, w // 44) * 0.58)))
+                    for ln in textwrap.wrap(sc["narration"], width=sub_wrap)[:4]:
+                        if y_text < disc_y - 24:
+                            dr.text((tx_x, y_text), ln, font=f_sub, fill=(203, 213, 225))
+                            y_text += int(max(16, w // 38) * 1.35)
+            else:
+                wrap_w = max(22, int((w - 2 * pad - 60) / (max(24, w // 24) * 0.56)))
+                for ln in textwrap.wrap(sc["on_screen_text"], width=wrap_w)[:4]:
+                    dr.text((pad + 24, y_pos), ln, font=f_main, fill=(248, 250, 252))
+                    y_pos += int(max(24, w // 24) * 1.35)
+                y_pos += 16
+                sub_wrap = max(30, int((w - 2 * pad - 60) / (max(16, w // 38) * 0.55)))
+                for ln in textwrap.wrap(f"Camera: {sc['camera_angle']} | VO: {sc['narration']}", width=sub_wrap)[:4]:
+                    dr.text((pad + 24, y_pos), ln, font=f_sub, fill=(203, 213, 225))
+                    y_pos += int(max(16, w // 38) * 1.4)
+
+            sub_wrap_d = max(36, int((w - 2 * pad - 64) / (max(13, w // 52) * 0.55)))
             dr.rounded_rectangle([pad + 20, disc_y, w - pad - 20, h - pad - 18], radius=10, fill=(15, 23, 42), outline=(245, 158, 11), width=1)
-            for di, dl in enumerate(textwrap.wrap(disclaimer, width=max(36, sub_wrap + 10))[:2]):
-                dr.text((pad + 32, disc_y + 10 + di * 20), dl, font=f_disc, fill=(254, 243, 199))
+            for di, dl in enumerate(textwrap.wrap(disclaimer, width=sub_wrap_d)[:2]):
+                dr.text((pad + 32, disc_y + 10 + di * 22), dl, font=f_disc, fill=(254, 243, 199))
 
-            scene_imgs.append((acc_t, acc_t + dur, base))
+            scene_meta.append((acc_t, acc_t + dur, base, photo_for_scene, photo_box))
             acc_t += dur
 
         def _make_frame(t: float) -> np.ndarray:
-            chosen = scene_imgs[-1][2]
+            chosen = scene_meta[-1]
             local_p = 1.0
-            for st_t, end_t, simg in scene_imgs:
-                if st_t <= t < end_t:
-                    chosen = simg
-                    local_p = min(1.0, (t - st_t) / max(0.01, end_t - st_t))
+            for item in scene_meta:
+                if item[0] <= t < item[1]:
+                    chosen = item
+                    local_p = min(1.0, (t - item[0]) / max(0.01, item[1] - item[0]))
                     break
-            frame_im = chosen.copy()
+            frame_im = chosen[2].copy()
+            if chosen[3] and chosen[4]:
+                bx, by, bw, bh = chosen[4]
+                # Subtle Ken Burns 1.00 -> 1.07 zoom animation on uploaded real product/lab photo
+                ph_im = _render_fitted_photo(chosen[3], bw, bh, zoom=1.0 + 0.07 * local_p)
+                if ph_im is not None:
+                    frame_im.paste(ph_im, (bx, by))
             dr_f = ImageDraw.Draw(frame_im)
             bar_w = int((w - 96) * (t / max(0.1, total_dur)))
             dr_f.rectangle([48, h - 14, 48 + max(4, bar_w), h - 8], fill=(56, 189, 248))
             if local_p < 0.12:
-                # Subtle fade-in pulse border
                 dr_f.rectangle([0, 0, w - 1, h - 1], outline=(29, 78, 216), width=2)
             return np.array(frame_im)
 

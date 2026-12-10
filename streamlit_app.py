@@ -2200,6 +2200,19 @@ elif nav == "Social & Creative Studio":
         else:
             st.caption("No scheduled calendar items yet. Queue any strategy card above to populate the calendar.")
 
+    @st.dialog("Tam Boyut Önizleme / Full-Size Preview", width="large")
+    def _open_zoom_dialog(img_path: str, title: str) -> None:
+        p = Path(img_path)
+        if p.exists():
+            st.image(str(p), caption=title, use_container_width=True)
+            st.download_button(
+                f"Download {p.name}",
+                data=p.read_bytes(),
+                file_name=p.name,
+                mime="image/png",
+                key=f"dlg_dl_{p.name}",
+            )
+
     # --- TAB 3: Creative & Carousel Studio ---
     with st_tabs[2]:
         st.subheader("LinkedIn & Instagram Carousel Studio (Multi-Slide PNGs + Print PDF)")
@@ -2234,10 +2247,14 @@ elif nav == "Social & Creative Studio":
                 f"QC Status: **`{qc_c['overall_status']}` ({qc_c['qc_score']}/100)** • "
                 f"Queued in CEO Approval Center (`{car_res['approval_request']['id']}`)"
             )
+            st.caption("Herhangi bir slaytı tam boyutta incelemek için altındaki **🔍 Büyüt** butonuna (veya görselin sağ üstündeki tam ekran ikonuna) tıklayın.")
             slide_cols = st.columns(4)
             for s_idx, p_path in enumerate(car_res["png_paths"]):
                 if Path(p_path).exists():
-                    slide_cols[s_idx % 4].image(p_path, caption=f"Slide {s_idx + 1}", use_container_width=True)
+                    with slide_cols[s_idx % 4]:
+                        st.image(p_path, caption=f"Slide {s_idx + 1}", use_container_width=True)
+                        if st.button(f"🔍 Büyüt — Slide {s_idx + 1}", key=f"zoom_sl_{s_idx}", use_container_width=True):
+                            _open_zoom_dialog(p_path, f"Slide {s_idx + 1} — {car_res['product']}")
             dl1, dl2 = st.columns(2)
             if Path(car_res["pdf_path"]).exists():
                 dl1.download_button(
@@ -2284,7 +2301,10 @@ elif nav == "Social & Creative Studio":
             )
             b_prev_col, b_dl_col = st.columns([1.4, 1.6])
             if Path(bro_res["png_path"]).exists():
-                b_prev_col.image(bro_res["png_path"], caption=bro_res["product"], use_container_width=True)
+                with b_prev_col:
+                    st.image(bro_res["png_path"], caption=bro_res["product"], use_container_width=True)
+                    if st.button("🔍 Broşürü Tam Boyut Büyüt", key="zoom_bro_btn", use_container_width=True):
+                        _open_zoom_dialog(bro_res["png_path"], bro_res["product"])
             with b_dl_col:
                 st.markdown(f"**Tracked QR/Portal Attribution URL:** `{bro_res['utm_url']}`")
                 if Path(bro_res["pdf_path"]).exists():
@@ -2319,8 +2339,28 @@ elif nav == "Social & Creative Studio":
             "8:30 AM. 6 oocyte pickups on the bench. How do you guarantee zero chain-of-custody errors?",
             key="vid_hook",
         )
+        v_uploads = st.file_uploader(
+            "Video Sahneleri İçin Gerçek Ürün / Laboratuvar Fotoğrafları Yükle (PNG, JPG, WebP — 1 ile 4+ görsel)",
+            type=["png", "jpg", "jpeg", "webp"],
+            accept_multiple_files=True,
+            key="vid_photo_uploader",
+        )
+        if v_uploads:
+            st.caption(f"{len(v_uploads)} görsel yüklendi — her sahneye gerçek cihaz geometrisi korunarak ve yumuşak zoom animasyonuyla yerleştirilecektir.")
+            up_cols = st.columns(min(4, len(v_uploads)))
+            for ui_idx, uf in enumerate(v_uploads[:4]):
+                up_cols[ui_idx].image(uf, caption=f"Sahne Görseli {ui_idx + 1}", use_container_width=True)
 
         if st.button("Run 8-Step Pipeline & Compose Downloadable H.264 MP4", key="btn_gen_vid") and has_perm(role, "missions:create"):
+            saved_upload_paths: list[str] = []
+            if v_uploads:
+                up_dir = Path("data/studio_exports/_uploads")
+                up_dir.mkdir(parents=True, exist_ok=True)
+                for ui_idx, uf in enumerate(v_uploads):
+                    ext = Path(uf.name).suffix.lower() or ".png"
+                    target_p = up_dir / f"vid_upload_{ui_idx + 1}_{v_prod}{ext}"
+                    target_p.write_bytes(uf.getvalue())
+                    saved_upload_paths.append(str(target_p))
             with st.spinner("Composing screenplay, 4-scene storyboard, SRT subtitles, Remotion TSX, 9-point QC & H.264 MP4..."):
                 st.session_state["last_video_pack"] = run_async(
                     produce_zeus_video_package(
@@ -2333,6 +2373,7 @@ elif nav == "Social & Creative Studio":
                         language=v_lang,
                         custom_hook=v_hook,
                         render_mp4=True,
+                        uploaded_image_paths=saved_upload_paths or None,
                     )
                 )
 
