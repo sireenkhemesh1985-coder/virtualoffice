@@ -560,6 +560,7 @@ if nav == "Virtual Office":
         <div class="pill-bar">
           <button class="rpill active" onclick="fly('full', this)">Full 3D HQ</button>
           <button class="rpill" onclick="fly('exec', this)">Sireen (Head Mgr)</button>
+          <button class="rpill" onclick="fly('cafe', this)">☕ Heritage Cafe</button>
           <button class="rpill" onclick="fly('conf', this)">Glass Conference</button>
           <button class="rpill" onclick="fly('intel', this)">Intel &amp; Growth</button>
           <button class="rpill" onclick="fly('creative', this)">Creative Studio</button>
@@ -748,6 +749,117 @@ if nav == "Virtual Office":
           cTbl.position.set(-4.6,0.45,-8.6); cTbl.castShadow=true; scene.add(cTbl);
           const cStem = new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.22,0.44,12), blackSteelM);
           cStem.position.set(-4.6,0.22,-8.6); scene.add(cStem);
+
+          // Heritage Cafe Corner (Between Lounge & Glass Conference Room) — Şef: Mengli
+          const cafeX = 1.6, cafeZ = -8.6;
+          const cafeRug = new THREE.Mesh(
+            new THREE.BoxGeometry(5.2, 0.045, 4.4),
+            new THREE.MeshStandardMaterial({{color:0x6b4f3a, roughness:0.88}})
+          );
+          cafeRug.position.set(cafeX, 0.022, cafeZ); cafeRug.receiveShadow=true; scene.add(cafeRug);
+          const walnutM = new THREE.MeshStandardMaterial({{color:0x5c3a21, roughness:0.52}});
+          const marbleM = new THREE.MeshStandardMaterial({{color:0xf8fafc, roughness:0.25}});
+          const brassM  = new THREE.MeshStandardMaterial({{color:0xd4af37, roughness:0.3, metalness:0.65}});
+          const chromeM = new THREE.MeshStandardMaterial({{color:0xdbe4ee, roughness:0.22, metalness:0.8}});
+          // Main Espresso Counter + Marble Top + Brass Kickplate
+          const cBar = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.02, 0.92), walnutM);
+          cBar.position.set(cafeX, 0.51, cafeZ + 0.65); cBar.castShadow=true; cBar.receiveShadow=true; scene.add(cBar);
+          const cTop = new THREE.Mesh(new THREE.BoxGeometry(3.96, 0.08, 1.04), marbleM);
+          cTop.position.set(cafeX, 1.06, cafeZ + 0.65); cTop.castShadow=true; scene.add(cTop);
+          const cTrim = new THREE.Mesh(new THREE.BoxGeometry(3.84, 0.08, 0.96), brassM);
+          cTrim.position.set(cafeX, 0.08, cafeZ + 0.65); scene.add(cTrim);
+          // Back Coffee Bar Credenza & Shelves
+          const bShelf = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.9, 0.6), walnutM);
+          bShelf.position.set(cafeX, 0.45, cafeZ - 1.55); bShelf.castShadow=true; scene.add(bShelf);
+          // Commercial Chrome Espresso Machine on Counter
+          const espBody = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.50, 0.46), chromeM);
+          espBody.position.set(cafeX - 0.95, 1.35, cafeZ + 0.60); espBody.castShadow=true; scene.add(espBody);
+          const espGlow = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.04), new THREE.MeshBasicMaterial({{color:0xfbbf24}}));
+          espGlow.position.set(cafeX - 0.95, 1.48, cafeZ + 0.84); scene.add(espGlow);
+          // Glass Pastry Display Case + Golden Croissants/Pastries
+          const pBase = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.06, 0.48), walnutM);
+          pBase.position.set(cafeX + 1.0, 1.13, cafeZ + 0.62); scene.add(pBase);
+          const pGlass = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.36, 0.46), glassPartM);
+          pGlass.position.set(cafeX + 1.0, 1.34, cafeZ + 0.62); scene.add(pGlass);
+          [-0.22, 0.0, 0.22].forEach(px=>{{
+            const pastry = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), new THREE.MeshStandardMaterial({{color:0xd97706, roughness:0.6}}));
+            pastry.scale.set(1.2, 0.7, 0.9); pastry.position.set(cafeX + 1.0 + px, 1.22, cafeZ + 0.62); scene.add(pastry);
+          }});
+          // Ceramic Coffee Mugs on Bar
+          [-0.25, 0.05].forEach(mx=>{{
+            const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.048, 0.11, 10), marbleM);
+            mug.position.set(cafeX + mx, 1.16, cafeZ + 0.82); scene.add(mug);
+          }});
+          // 2 Brass & Leather Bar Stools in Front of Heritage Cafe
+          [cafeX - 0.85, cafeX + 0.85].forEach(sx=>{{
+            const st = new THREE.Group(); st.position.set(sx, 0, cafeZ + 1.55);
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.16, 0.72, 12), blackSteelM);
+            pole.position.y = 0.36; st.add(pole);
+            const cush = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.09, 14), leatherM);
+            cush.position.y = 0.75; cush.castShadow=true; st.add(cush);
+            scene.add(st);
+          }});
+          // Backlit "HERITAGE CAFE" Canopy Sign above the Bar
+          const cafeSignC = document.createElement('canvas'); cafeSignC.width=512; cafeSignC.height=128;
+          const cscx = cafeSignC.getContext('2d');
+          cscx.fillStyle='#2b1d12'; cscx.fillRect(0,0,512,128);
+          cscx.strokeStyle='#d4af37'; cscx.lineWidth=6; cscx.strokeRect(6,6,500,116);
+          cscx.font='700 40px Inter,sans-serif'; cscx.textAlign='center'; cscx.fillStyle='#fde68a';
+          cscx.shadowColor='#f59e0b'; cscx.shadowBlur=14;
+          cscx.fillText('HERITAGE CAFE', 256, 62);
+          cscx.font='600 22px Inter,sans-serif'; cscx.fillStyle='#fef3c7'; cscx.shadowBlur=4;
+          cscx.fillText('ŞEF: MENGLİ', 256, 100);
+          const cafeSign = new THREE.Mesh(
+            new THREE.BoxGeometry(3.4, 0.82, 0.12),
+            new THREE.MeshBasicMaterial({{map:new THREE.CanvasTexture(cafeSignC)}})
+          );
+          cafeSign.position.set(cafeX, 3.05, cafeZ - 1.65); scene.add(cafeSign);
+          [cafeX - 1.4, cafeX + 1.4].forEach(px=>{{
+            const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,1.2,8), brassM);
+            rod.position.set(px, 3.75, cafeZ - 1.65); scene.add(rod);
+          }});
+
+          // Chef Mengli (Şef: Mengli) standing behind the Heritage Cafe bar!
+          const chefG = new THREE.Group();
+          chefG.position.set(cafeX, 0, cafeZ - 0.35);
+          const chefCoatM = new THREE.MeshStandardMaterial({{color:0xf8fafc, roughness:0.5}});
+          const apronM    = new THREE.MeshStandardMaterial({{color:0x3f2e21, roughness:0.7}});
+          const chefSkinM = new THREE.MeshStandardMaterial({{color:0xf6d3b5, roughness:0.68}});
+          const chefHairM = new THREE.MeshStandardMaterial({{color:0x1e293b, roughness:0.75}});
+          [-0.10, 0.10].forEach(lx=>{{
+            const cl = new THREE.Mesh(new THREE.CylinderGeometry(0.072,0.056,0.78,10), blackSteelM);
+            cl.position.set(lx, 0.39, 0); chefG.add(cl);
+          }});
+          const cTorso = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.56, 0.22), chefCoatM);
+          cTorso.position.y = 1.10; cTorso.castShadow=true; chefG.add(cTorso);
+          const cApron = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.54, 0.24), apronM);
+          cApron.position.set(0, 0.80, 0.01); chefG.add(cApron);
+          const cArmL = new THREE.Group(); cArmL.position.set(-0.24, 1.34, 0);
+          const cSlL = new THREE.Mesh(new THREE.CylinderGeometry(0.056,0.046,0.44,10), chefCoatM); cSlL.position.y=-0.22; cArmL.add(cSlL);
+          const cHdL = new THREE.Mesh(new THREE.SphereGeometry(0.044,8,8), chefSkinM); cHdL.position.y=-0.46; cArmL.add(cHdL);
+          chefG.add(cArmL);
+          const cArmR = new THREE.Group(); cArmR.position.set(0.24, 1.34, 0);
+          const cSlR = new THREE.Mesh(new THREE.CylinderGeometry(0.056,0.046,0.44,10), chefCoatM); cSlR.position.y=-0.22; cArmR.add(cSlR);
+          const cHdR = new THREE.Mesh(new THREE.SphereGeometry(0.044,8,8), chefSkinM); cHdR.position.y=-0.46; cArmR.add(cHdR);
+          chefG.add(cArmR);
+          const cHead = new THREE.Mesh(new THREE.SphereGeometry(0.165,16,16), chefSkinM);
+          cHead.position.y = 1.61; cHead.castShadow=true; chefG.add(cHead);
+          const cHair = new THREE.Mesh(new THREE.SphereGeometry(0.172,14,10,0,Math.PI*2,0,Math.PI*0.5), chefHairM);
+          cHair.position.set(0,1.63,-0.01); chefG.add(cHair);
+          // Classic White Chef Hat (Toque)
+          const toqueBand = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.14, 16), chefCoatM);
+          toqueBand.position.y = 1.77; chefG.add(toqueBand);
+          const toquePuff = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 12), chefCoatM);
+          toquePuff.scale.set(1.05, 0.78, 1.05); toquePuff.position.y = 1.92; chefG.add(toquePuff);
+          scene.add(chefG);
+
+          const chefTag = document.createElement('div');
+          chefTag.className = 'etag head';
+          chefTag.innerHTML =
+            '<span style="width:7px;height:7px;border-radius:50%;background:#fbbf24;box-shadow:0 0 6px #fbbf24;"></span>' +
+            '<span>Heritage Cafe &bull; Şef: Mengli</span>' +
+            '<span class="eav" style="background:#92400e;">ME</span>';
+          lbls.appendChild(chefTag);
 
           // Frameless Glass Conference Room (Right-Back Corner)
           const confCarpet = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.04, 6.8), new THREE.MeshStandardMaterial({{color:0x8e9fae, roughness:0.95}}));
@@ -980,9 +1092,16 @@ if nav == "Virtual Office":
             }});
           }});
 
-          // Collaboration spots: Sireen's Central Hub & Glass Conference Room
+          // Register Chef Mengli in floating labels & animation loop
+          items.push({{
+            el:chefTag, g:chefG, chef:true, armL:cArmL, armR:cArmR,
+            v:new THREE.Vector3(cafeX, 2.25, cafeZ - 0.35)
+          }});
+
+          // Collaboration spots: Sireen's Central Hub, Heritage Cafe & Glass Conference Room
           const spots = [
             new THREE.Vector3(-1.4,0,0.6), new THREE.Vector3(1.8,0,0.6),
+            new THREE.Vector3(1.6,0,-6.2),
             new THREE.Vector3(8.8,0,-6.2), new THREE.Vector3(11.4,0,-6.2),
             new THREE.Vector3(0.2,0,2.2)
           ];
@@ -990,6 +1109,7 @@ if nav == "Virtual Office":
           const presets = {{
             full:     [[-14, 15.5, 21.5], [ 0.5, 0.6,  0.5]],
             exec:     [[ -4,  7.5,  8.0], [ 0.2, 0.9, -1.2]],
+            cafe:     [[-1.8, 6.2, -1.4], [ 1.6, 1.2, -8.6]],
             conf:     [[  3,  9.0,  2.5], [10.2, 0.8, -7.8]],
             intel:    [[-16,  9.5,  8.5], [-8.6, 0.8,  0.4]],
             creative: [[ 15,  9.5,  9.0], [ 8.3, 0.8,  0.2]],
@@ -1015,6 +1135,14 @@ if nav == "Virtual Office":
             const ts = (performance.now()-t0)*0.001;
             items.forEach((it, idx)=>{{
               if(!it.g) return;
+              if(it.chef){{
+                // Chef Mengli brewing & warmly greeting staff at Heritage Cafe
+                it.g.rotation.y = Math.sin(ts*0.65)*0.32;
+                it.armL.rotation.x = -0.55 + Math.sin(ts*2.2)*0.12;
+                it.armR.rotation.x = -0.65 + Math.cos(ts*2.6)*0.18;
+                it.v.set(it.g.position.x, 2.25, it.g.position.z);
+                return;
+              }}
               if(!it.head){{
                 // Most staff sit and work at dual-monitor desks; 2-3 rotate smoothly into huddles
                 const cyc = (ts + it.ph) % 24;
