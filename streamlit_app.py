@@ -14,7 +14,22 @@ import streamlit.components.v1 as components
 
 # Sync Streamlit Cloud secrets into os.environ before app.config loads settings
 try:
-    for _k in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_MODEL", "OPENAI_API_KEY", "OPENAI_MODEL", "APP_LOGIN_USERNAME", "APP_LOGIN_PASSWORD"):
+    for _k in (
+        "GEMINI_API_KEY",
+        "GOOGLE_API_KEY",
+        "GEMINI_MODEL",
+        "OPENAI_API_KEY",
+        "OPENAI_MODEL",
+        "APP_LOGIN_USERNAME",
+        "APP_LOGIN_PASSWORD",
+        "METRICOOL_API_TOKEN",
+        "METRICOOL_USER_ID",
+        "METRICOOL_BLOG_ID",
+        "ELEVENLABS_API_KEY",
+        "ELEVENLABS_VOICE_ID",
+        "APIFY_API_TOKEN",
+        "YOUTUBE_API_KEY",
+    ):
         if _k in st.secrets and not os.getenv(_k):
             os.environ[_k] = str(st.secrets[_k])
 except Exception:
@@ -80,6 +95,26 @@ detect_social_accounts_from_website = _social_audit_mod.detect_social_accounts_f
 generate_device_social_pack = _social_audit_mod.generate_device_social_pack
 get_daily_social_checks = _social_audit_mod.get_daily_social_checks
 run_social_media_audit = _social_audit_mod.run_social_media_audit
+
+_zeus_kb_mod = _load_service_module("zeus_product_kb")
+ZEUS_BRAND_KIT = _zeus_kb_mod.ZEUS_BRAND_KIT
+load_six_products_kb = _zeus_kb_mod.load_six_products_kb
+update_product_kb_entry = _zeus_kb_mod.update_product_kb_entry
+run_scientific_brand_qc = _zeus_kb_mod.run_scientific_brand_qc
+
+_strat_conv_mod = _load_service_module("strategy_and_conversion")
+DEFAULT_SCORING_WEIGHTS = _strat_conv_mod.DEFAULT_SCORING_WEIGHTS
+fetch_social_intelligence_report = _strat_conv_mod.fetch_social_intelligence_report
+generate_dual_objective_strategy = _strat_conv_mod.generate_dual_objective_strategy
+build_utm_link = _strat_conv_mod.build_utm_link
+record_sales_conversion_event = _strat_conv_mod.record_sales_conversion_event
+get_conversion_analytics = _strat_conv_mod.get_conversion_analytics
+
+_creative_studio_mod = _load_service_module("creative_video_studio")
+generate_carousel_pack = _creative_studio_mod.generate_carousel_pack
+generate_product_brochure = _creative_studio_mod.generate_product_brochure
+produce_zeus_video_package = _creative_studio_mod.produce_zeus_video_package
+list_studio_versions = _creative_studio_mod.list_studio_versions
 
 st.set_page_config(
     page_title="MARKETING HQ — Virtual AI Marketing Office",
@@ -248,6 +283,7 @@ with st.sidebar:
             "CEO Office",
             "Global Markets",
             "Social Media Expert",
+            "Social & Creative Studio",
             "Meetings",
             "Mission Control",
             "Approval Center",
@@ -1566,6 +1602,9 @@ elif nav == "Approval Center":
         with st.container(border=True):
             st.markdown(f"**{a['title']}** (`{a['action_type']}`) — Status: `{a['status']}`")
             st.write(a["summary"])
+            if a.get("payload_json"):
+                with st.expander("Inspect Asset Payload & Attribution Details"):
+                    st.json(a["payload_json"])
             for c in repo.list_approval_comments(a["id"]):
                 st.markdown(f"> **{c['sender_name']}:** {c['message']}")
             cmt = st.text_input("Comment / Ask AI", key=f"cmt_{a['id']}", placeholder="Ask the AI employee or add review notes...")
@@ -1580,6 +1619,422 @@ elif nav == "Approval Center":
                 if c2.button("Reject", key=f"rej_{a['id']}"):
                     repo.decide_approval(a["id"], "rejected", f"Sireen ({role})", review_notes=cmt)
                     st.rerun()
+
+elif nav == "Social & Creative Studio":
+    st.header("ZEUS Bioscience — AI Social Media Intelligence & Creative Studio")
+    st.caption(
+        "Dual-Objective Enterprise Engine: 1) Qualified Audience Growth (Embryologists, IVF Lab Directors, Clinics, Distributors) "
+        "• 2) B2B Sales Conversion (Demo Requests, Brochures, Distributor Inquiries & CRM Pipeline) — Strategy Before Production."
+    )
+    studio_cid = "comp_zeus" if active_cid == "global" else active_cid
+    products_kb = load_six_products_kb()
+    prod_label_map = {p["product_id"]: f"{p['name']} ({p['model_code']}) — KB v{p['version']}" for p in products_kb}
+
+    st_tabs = st.tabs(
+        [
+            "1. Social Intelligence",
+            "2. Strategy & Calendar",
+            "3. Carousel Studio",
+            "4. Brochure Studio",
+            "5. 8-Step Video & Remotion",
+            "6. 6-Product KB & 9-Point QC",
+            "7. Sales Conversion & CRM",
+        ]
+    )
+
+    # --- TAB 1: Social Media Intelligence ---
+    with st_tabs[0]:
+        st.subheader("Authorized Social Media Intelligence (Metricool + Verified Public Channels)")
+        intel_rep = run_async(fetch_social_intelligence_report())
+        mc_info = intel_rep["metricool"]
+        if mc_info["connected"]:
+            st.success(f"Metricool Live Feed Connected: {mc_info['note']}")
+            st.json(mc_info["data"])
+        else:
+            st.info(f"Metricool Status (`{mc_info['status']}`): {mc_info['note']}")
+
+        st.markdown("#### Verified Public Channel Baselines (Zero Fabricated Metrics)")
+        ch_rows = []
+        for ch_key, ch_val in intel_rep["verified_public_channels"].items():
+            ch_rows.append(
+                {
+                    "Platform": ch_val.get("platform", ch_key),
+                    "Handle / URL": ch_val.get("url", ""),
+                    "Status": ch_val.get("status", ""),
+                    "Observed Public Snapshot": ch_val.get("observed_public_metrics", ch_val.get("summary", "Verified public URL")),
+                }
+            )
+        st.dataframe(ch_rows, use_container_width=True)
+
+        c_tr, c_lim = st.columns(2)
+        with c_tr:
+            st.markdown("#### Evidence-Backed IVF & MedTech Benchmarks")
+            for tr in intel_rep["industry_trends_and_benchmarks"]:
+                with st.container(border=True):
+                    st.markdown(f"**{tr['topic']}** (`{tr['relevance']}`)")
+                    st.caption(tr["evidence"])
+        with c_lim:
+            st.markdown("#### Explicit Missing Data & API Limitations")
+            for gap in intel_rep["missing_data_and_api_limitations"]:
+                st.warning(gap)
+
+    # --- TAB 2: AI Marketing Strategy Engine & Content Calendar ---
+    with st_tabs[1]:
+        st.subheader("AI Marketing Strategy Engine (Research & Strategy Before Content Production)")
+        st.caption("Adjust multi-criteria opportunity scoring weights; Predicted KPIs are strictly separated from Actual historical results.")
+        sc_col1, sc_col2 = st.columns([1.2, 2.8])
+        with sc_col1:
+            strat_country = st.text_input("Target Country / Region", value="Algeria", key="st_country")
+            w_aud = st.slider("Audience Fit Weight", 0.0, 1.0, float(DEFAULT_SCORING_WEIGHTS["audience_fit"]), 0.05)
+            w_com = st.slider("Commercial Intent Weight", 0.0, 1.0, float(DEFAULT_SCORING_WEIGHTS["commercial_intent"]), 0.05)
+            w_sci = st.slider("Scientific Evidence Weight", 0.0, 1.0, float(DEFAULT_SCORING_WEIGHTS["scientific_evidence"]), 0.05)
+            w_reg = st.slider("Regulatory Safety Weight", 0.0, 1.0, float(DEFAULT_SCORING_WEIGHTS["regulatory_safety"]), 0.05)
+            w_fea = st.slider("Production Feasibility Weight", 0.0, 1.0, float(DEFAULT_SCORING_WEIGHTS["production_feasibility"]), 0.05)
+
+        strat_pack = generate_dual_objective_strategy(
+            target_country=strat_country,
+            custom_weights={
+                "audience_fit": w_aud,
+                "commercial_intent": w_com,
+                "scientific_evidence": w_sci,
+                "regulatory_safety": w_reg,
+                "production_feasibility": w_fea,
+            },
+        )
+        with sc_col2:
+            st.info(strat_pack["note_predicted_vs_actual"])
+            for idx_r, rec in enumerate(strat_pack["recommendations"]):
+                with st.container(border=True):
+                    st.markdown(
+                        f"**[{rec['horizon']} • {rec['campaign_objective']}] {rec['product']}** — "
+                        f"Opportunity Score: **`{rec['opportunity_score']}/100`**"
+                    )
+                    st.markdown(
+                        f"- **Target Audience & Country:** {rec['target_audience']} ({rec['target_country']})\n"
+                        f"- **Platform & Format:** {rec['recommended_platform']} — `{rec['recommended_format']}`\n"
+                        f"- **Scientific / Commercial Rationale:** {rec['rationale']}\n"
+                        f"- **3-Second Hook:** *\"{rec['hook']}\"*\n"
+                        f"- **Key Message:** {rec['key_message']}\n"
+                        f"- **Call to Action:** {rec['call_to_action']}\n"
+                        f"- **Expected KPI:** `{rec['expected_kpi_predicted']}`\n"
+                        f"- **Evidence & Confidence:** {rec['evidence_and_confidence']}"
+                    )
+                    if st.button(f"Queue on Content Calendar (Pending Approval)", key=f"cal_q_{idx_r}") and has_perm(role, "missions:create"):
+                        repo.create_calendar_item(
+                            company_id=studio_cid,
+                            platform=rec["recommended_platform"],
+                            title=f"[{rec['horizon']}] {rec['product']} ({rec['target_country']})",
+                            body=f"Hook: {rec['hook']}\nMessage: {rec['key_message']}\nCTA: {rec['call_to_action']}",
+                            scheduled_date="2026-12-15",
+                            created_by_agent="emp_isabella",
+                            compliance_status="pending_scientific_review",
+                        )
+                        st.success("Added to Content Calendar with status `pending_approval` (never auto-published).")
+
+        st.markdown("#### Workspace Content Calendar (`pending_approval` Gate Active)")
+        cal_items = repo.list_calendar_items(studio_cid)
+        if cal_items:
+            st.dataframe(cal_items, use_container_width=True)
+        else:
+            st.caption("No scheduled calendar items yet. Queue any strategy card above to populate the calendar.")
+
+    # --- TAB 3: Creative & Carousel Studio ---
+    with st_tabs[2]:
+        st.subheader("LinkedIn & Instagram Carousel Studio (Multi-Slide PNGs + Print PDF)")
+        cc1, cc2, cc3 = st.columns(3)
+        c_prod = cc1.selectbox("ZEUS Product", list(prod_label_map.keys()), format_func=lambda k: prod_label_map[k], key="car_prod")
+        c_plat = cc2.selectbox("Platform", ["LinkedIn", "Instagram"], key="car_plat")
+        c_obj = cc3.selectbox("Primary Objective", ["Audience Growth", "Sales Conversion"], key="car_obj")
+        cc4, cc5, cc6 = st.columns(3)
+        c_ctry = cc4.text_input("Target Country", "Algeria", key="car_ctry")
+        c_lang = cc5.selectbox("Language & Regulatory Disclaimer", ["EN", "TR", "FR", "AR"], key="car_lang")
+        c_rev = cc6.text_input("Version / Revision Note", "Initial clinical B2B carousel draft", key="car_rev")
+
+        if st.button("Generate 4-Slide Brand-Kit Carousel + Run 9-Point QC", key="btn_gen_car") and has_perm(role, "missions:create"):
+            st.session_state["last_carousel_pack"] = generate_carousel_pack(
+                repo=repo,
+                company_id=studio_cid,
+                product_id=c_prod,
+                platform=c_plat,
+                objective=c_obj,
+                target_country=c_ctry,
+                language=c_lang,
+                asset_group_id=st.session_state.get("last_carousel_group_id"),
+                revision_note=c_rev,
+            )
+            st.session_state["last_carousel_group_id"] = st.session_state["last_carousel_pack"]["asset_group_id"]
+
+        car_res = st.session_state.get("last_carousel_pack")
+        if car_res:
+            qc_c = car_res["qc_report"]
+            st.success(
+                f"Generated **{car_res['product']}** Carousel (`v{car_res['version']['version_number']}`) • "
+                f"QC Status: **`{qc_c['overall_status']}` ({qc_c['qc_score']}/100)** • "
+                f"Queued in CEO Approval Center (`{car_res['approval_request']['id']}`)"
+            )
+            slide_cols = st.columns(4)
+            for s_idx, p_path in enumerate(car_res["png_paths"]):
+                if Path(p_path).exists():
+                    slide_cols[s_idx % 4].image(p_path, caption=f"Slide {s_idx + 1}", use_container_width=True)
+            dl1, dl2 = st.columns(2)
+            if Path(car_res["pdf_path"]).exists():
+                dl1.download_button(
+                    "Download Multi-Page Carousel PDF",
+                    data=Path(car_res["pdf_path"]).read_bytes(),
+                    file_name=Path(car_res["pdf_path"]).name,
+                    mime="application/pdf",
+                    key="dl_car_pdf",
+                )
+            if car_res["png_paths"] and Path(car_res["png_paths"][0]).exists():
+                dl2.download_button(
+                    "Download Cover Slide PNG (1080x1080)",
+                    data=Path(car_res["png_paths"][0]).read_bytes(),
+                    file_name=Path(car_res["png_paths"][0]).name,
+                    mime="image/png",
+                    key="dl_car_png1",
+                )
+
+    # --- TAB 4: Brochure & Exhibition Poster Studio ---
+    with st_tabs[3]:
+        st.subheader("Print-Ready A4 Product Brochure & Exhibition Poster Studio")
+        bc1, bc2, bc3, bc4 = st.columns(4)
+        b_prod = bc1.selectbox("ZEUS Product", list(prod_label_map.keys()), format_func=lambda k: prod_label_map[k], key="bro_prod")
+        b_fmt = bc2.selectbox("Document Format", ["Product Brochure (A4)", "Exhibition Poster (ESHRE / MEFS)", "Scientific Infographic Sheet"], key="bro_fmt")
+        b_ctry = bc3.text_input("Target Market", "Algeria", key="bro_ctry")
+        b_lang = bc4.selectbox("Language", ["EN", "TR", "FR", "AR"], key="bro_lang")
+
+        if st.button("Render 300-DPI PDF + PNG + Editable HTML Brochure", key="btn_gen_bro") and has_perm(role, "missions:create"):
+            st.session_state["last_brochure_pack"] = generate_product_brochure(
+                repo=repo,
+                company_id=studio_cid,
+                product_id=b_prod,
+                doc_format=b_fmt,
+                target_country=b_ctry,
+                language=b_lang,
+            )
+
+        bro_res = st.session_state.get("last_brochure_pack")
+        if bro_res:
+            qc_b = bro_res["qc_report"]
+            st.success(
+                f"Brochure Ready • QC: **`{qc_b['overall_status']}` ({qc_b['qc_score']}/100)** • "
+                f"Queued in CEO Approval Center (`{bro_res['approval_request']['id']}`)"
+            )
+            b_prev_col, b_dl_col = st.columns([1.4, 1.6])
+            if Path(bro_res["png_path"]).exists():
+                b_prev_col.image(bro_res["png_path"], caption=bro_res["product"], use_container_width=True)
+            with b_dl_col:
+                st.markdown(f"**Tracked QR/Portal Attribution URL:** `{bro_res['utm_url']}`")
+                if Path(bro_res["pdf_path"]).exists():
+                    st.download_button(
+                        "Download Print-Ready 300-DPI PDF",
+                        data=Path(bro_res["pdf_path"]).read_bytes(),
+                        file_name=Path(bro_res["pdf_path"]).name,
+                        mime="application/pdf",
+                        key="dl_bro_pdf",
+                    )
+                if Path(bro_res["html_path"]).exists():
+                    st.download_button(
+                        "Download Editable HTML Layout",
+                        data=Path(bro_res["html_path"]).read_bytes(),
+                        file_name=Path(bro_res["html_path"]).name,
+                        mime="text/html",
+                        key="dl_bro_html",
+                    )
+
+    # --- TAB 5: 8-Step Video & Remotion Studio ---
+    with st_tabs[4]:
+        st.subheader("8-Step AI Video Production & Editable Remotion Studio (`9:16`, `1:1`, `16:9` MP4)")
+        vc1, vc2, vc3, vc4 = st.columns(4)
+        v_prod = vc1.selectbox("ZEUS Product", list(prod_label_map.keys()), format_func=lambda k: prod_label_map[k], key="vid_prod")
+        v_ar = vc2.selectbox("Aspect Ratio", ["9:16", "16:9", "1:1"], key="vid_ar")
+        v_obj = vc3.selectbox("Objective", ["Audience Growth", "Sales Conversion"], key="vid_obj")
+        v_lang = vc4.selectbox("Voiceover & Disclaimer Language", ["EN", "TR", "FR", "AR"], key="vid_lang")
+        vc5, vc6 = st.columns([1, 2])
+        v_ctry = vc5.text_input("Target Country", "Algeria", key="vid_ctry")
+        v_hook = vc6.text_input(
+            "Custom 3-Second Hook (optional)",
+            "8:30 AM. 6 oocyte pickups on the bench. How do you guarantee zero chain-of-custody errors?",
+            key="vid_hook",
+        )
+
+        if st.button("Run 8-Step Pipeline & Compose Downloadable H.264 MP4", key="btn_gen_vid") and has_perm(role, "missions:create"):
+            with st.spinner("Composing screenplay, 4-scene storyboard, SRT subtitles, Remotion TSX, 9-point QC & H.264 MP4..."):
+                st.session_state["last_video_pack"] = run_async(
+                    produce_zeus_video_package(
+                        repo=repo,
+                        company_id=studio_cid,
+                        product_id=v_prod,
+                        aspect_ratio=v_ar,
+                        objective=v_obj,
+                        target_country=v_ctry,
+                        language=v_lang,
+                        custom_hook=v_hook,
+                        render_mp4=True,
+                    )
+                )
+
+        vid_res = st.session_state.get("last_video_pack")
+        if vid_res:
+            qc_v = vid_res["qc_report"]
+            st.success(
+                f"8-Step Video Package Complete (`{vid_res['brief']['aspect_ratio']}`) • "
+                f"QC: **`{qc_v['overall_status']}` ({qc_v['qc_score']}/100)** • "
+                f"CEO Approval ID: `{vid_res['approval_request']['id']}`"
+            )
+            vp_left, vp_right = st.columns([1.2, 1.8])
+            with vp_left:
+                if vid_res["mp4_path"] and Path(vid_res["mp4_path"]).exists():
+                    st.video(vid_res["mp4_path"])
+                    st.download_button(
+                        f"Download Composed MP4 ({vid_res['brief']['aspect_ratio']})",
+                        data=Path(vid_res["mp4_path"]).read_bytes(),
+                        file_name=Path(vid_res["mp4_path"]).name,
+                        mime="video/mp4",
+                        key="dl_vid_mp4",
+                    )
+                if Path(vid_res["srt_path"]).exists():
+                    st.download_button(
+                        "Download Subtitles (.srt)",
+                        data=Path(vid_res["srt_path"]).read_bytes(),
+                        file_name=Path(vid_res["srt_path"]).name,
+                        mime="text/plain",
+                        key="dl_vid_srt",
+                    )
+                if Path(vid_res["remotion_tsx_path"]).exists():
+                    st.download_button(
+                        "Download Editable Remotion (ZeusProductVideo.tsx)",
+                        data=Path(vid_res["remotion_tsx_path"]).read_bytes(),
+                        file_name="ZeusProductVideo.tsx",
+                        mime="text/plain",
+                        key="dl_vid_tsx",
+                    )
+            with vp_right:
+                st.markdown("#### Scene-by-Scene Storyboard, Camera Angles & Visual Prompts")
+                st.dataframe(vid_res["scenes"], use_container_width=True)
+                st.caption(f"Voiceover Engine Status: {vid_res['voiceover']}")
+
+    # --- TAB 6: 6-Product Scientific KB, Brand Kit, 9-Point QC & Versions ---
+    with st_tabs[5]:
+        st.subheader("Isolated Version-Controlled 6-Product ZEUS Knowledge Base")
+        st.caption("Exact real ZEUS device appearance preserved. Products awaiting official datasheets are locked against invented specs.")
+        for p_item in products_kb:
+            with st.expander(f"{p_item['name']} ({p_item['model_code']}) — v{p_item['version']} [{p_item['verification_status']}]"):
+                st.markdown("**Target Users:** " + ", ".join(p_item["target_users"]))
+                st.markdown("**Verified Technical Specifications:**")
+                for sp in p_item["verified_specifications"]:
+                    st.markdown(f"- {sp}")
+                st.markdown("**Quality & Regulatory Records:**")
+                for rg in p_item["quality_and_regulatory"]:
+                    st.markdown(f"- {rg}")
+                if p_item.get("missing_or_pending_docs"):
+                    st.warning("Pending Official Uploads (Zero Invented Specs): " + ", ".join(p_item["missing_or_pending_docs"]))
+
+        if has_perm(role, "kb:write"):
+            with st.form("kb_ver_update_form"):
+                st.markdown("#### Append Verified Specification / Regulatory Reference (Auto-Bumps SemVer)")
+                u_pid = st.selectbox("Product", list(prod_label_map.keys()), format_func=lambda k: prod_label_map[k])
+                u_spec = st.text_input("Verified Specification Line (from official IFU/Datasheet)")
+                u_reg = st.text_input("Regulatory / Clinical Study Citation")
+                u_photo = st.text_input("Approved Real Device Photograph Path (optional)")
+                if st.form_submit_button("Commit Versioned KB Update"):
+                    updated = update_product_kb_entry(u_pid, u_spec, u_reg, u_photo, editor=f"Sireen ({role})")
+                    st.success(f"Updated {updated['name']} to v{updated['version']}!")
+                    st.rerun()
+
+        qc_col, bk_col = st.columns(2)
+        with qc_col:
+            st.markdown("#### Automated 9-Point Scientific, Brand, EU MDR & TİTCK QC")
+            q_pid = st.selectbox("Product Context", list(prod_label_map.keys()), format_func=lambda k: prod_label_map[k], key="qc_pid")
+            q_txt = st.text_area(
+                "Draft Copy / Script to Inspect",
+                "ZEUS Bioscience Piezo Pulse Stimulator (ZPS 26) — ISO 13485:2016 & MEA >= 80% verified laboratory workflow. "
+                "For Healthcare Professionals Only / Sadece Sağlık Meslek Mensuplarına Yöneliktir.",
+                height=110,
+            )
+            q_ai = st.checkbox("Contains AI-Generated Conceptual Background Illustration", value=False)
+            if st.button("Run 9-Point Quality Control"):
+                qc_out = run_scientific_brand_qc(q_txt, product_id=q_pid, has_ai_illustration=q_ai)
+                st.markdown(f"**Overall Status:** `{qc_out['overall_status']}` — **Score:** `{qc_out['qc_score']}/100`")
+                st.dataframe(qc_out["checks"], use_container_width=True)
+        with bk_col:
+            st.markdown("#### Centralized ZEUS Brand Kit & Device Identity Rules")
+            st.json(ZEUS_BRAND_KIT)
+
+        st.markdown("#### Studio Content Version History & Side-by-Side Audit Trail")
+        vers = list_studio_versions()
+        if vers:
+            st.dataframe(
+                [
+                    {
+                        "Version": f"v{v['version_number']}",
+                        "Asset Group": v["asset_group_id"],
+                        "Type": v["asset_type"],
+                        "Title": v["title"],
+                        "QC": f"{v['qc_status']} ({v['qc_score']}/100)",
+                        "Approval ID": v["approval_id"],
+                        "Revision Note": v["revision_note"],
+                        "Created": v["created_at"],
+                    }
+                    for v in vers
+                ],
+                use_container_width=True,
+            )
+
+    # --- TAB 7: Sales Conversion & CRM Attribution ---
+    with st_tabs[6]:
+        st.subheader("Sales Conversion Intelligence & CRM Attribution")
+        conv_stats = get_conversion_analytics(repo, studio_cid)
+        st.caption(conv_stats["data_integrity_label"])
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Total CRM Leads", conv_stats["total_crm_leads"])
+        m2.metric("High-Fit / SQL Leads", conv_stats["qualified_sql_or_high_fit_leads"])
+        m3.metric("Recorded UTM Conversions", conv_stats["recorded_utm_conversions"])
+        m4.metric("Verified Historical ERP Revenue", f"${conv_stats['verified_historical_erp_revenue_usd']:,.0f}")
+
+        utm_c, log_c = st.columns(2)
+        with utm_c:
+            st.markdown("#### Campaign UTM Attribution Link Builder")
+            u_base = st.text_input("Destination HCP Landing Page", "https://zeusbioscience.com/")
+            u_src = st.selectbox("utm_source", ["linkedin", "instagram", "youtube", "facebook", "brochure_qr"])
+            u_med = st.selectbox("utm_medium", ["carousel", "video_9x16", "video_16x9", "first_comment_hcp", "print_pdf"])
+            u_cmp = st.text_input("utm_campaign", "zps26_distributor_q1")
+            u_cnt = st.text_input("utm_content", "lyophilized_1yr_hook")
+            st.code(build_utm_link(u_base, u_src, u_med, u_cmp, u_cnt))
+
+        with log_c:
+            st.markdown("#### Record Inquiry / Demo / Distributor Conversion → Sync to CRM")
+            with st.form("conv_log_form"):
+                ev_type = st.selectbox(
+                    "Conversion Event Type",
+                    ["demo_request", "distributor_application", "product_inquiry", "brochure_download", "website_inquiry"],
+                )
+                ev_acc = st.text_input("Clinic / Distributor Organization Name", "Algiers ART & Fertility Center")
+                ev_cnt = st.text_input("Contact Person", "Dr. Karim Benali")
+                ev_role = st.text_input("Role", "IVF Laboratory Director")
+                ev_ctry = st.text_input("Country", "Algeria")
+                ev_prod = st.selectbox("Attributed ZEUS Product", list(prod_label_map.keys()), format_func=lambda k: prod_label_map[k])
+                ev_val = st.number_input("Estimated Opportunity Value (USD)", min_value=0.0, value=18500.0, step=500.0)
+                if st.form_submit_button("Log Conversion & Create CRM Lead") and has_perm(role, "missions:create"):
+                    logged = record_sales_conversion_event(
+                        repo=repo,
+                        company_id=studio_cid,
+                        event_type=ev_type,
+                        account_name=ev_acc,
+                        contact_name=ev_cnt,
+                        contact_role=ev_role,
+                        country=ev_ctry,
+                        product_id=ev_prod,
+                        utm_source=u_src,
+                        utm_campaign=u_cmp,
+                        estimated_deal_usd=ev_val,
+                    )
+                    st.success(f"Synced to CRM Lead `{logged['crm_lead']['id']}` (Stage: `{logged['crm_lead']['stage'].upper()}`)!")
+                    st.rerun()
+
+        if conv_stats["recent_events"]:
+            st.markdown("#### Attributed Social-to-CRM Conversion Ledger")
+            st.dataframe(conv_stats["recent_events"], use_container_width=True)
 
 elif nav == "CRM & Leads":
     st.header("CRM & Lead Pipeline")

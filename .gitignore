@@ -8,9 +8,13 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
-# Runtime SQLite database
+# Runtime SQLite database & dynamic Studio exports
 data/*.db
 data/*.db-journal
+data/studio_exports/
+data/zeus_bioscience/product_kb_versions.json
+data/zeus_bioscience/studio_content_versions.json
+data/zeus_bioscience/conversion_attribution.json
 
 # Large local media files (exceeds GitHub 100MB limit)
 DVD_082931_0.mpg

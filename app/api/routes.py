@@ -665,3 +665,225 @@ async def post_marketing_analysis_report(
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
+
+# --- ZEUS Social Media Intelligence & Creative Studio Endpoints ---
+
+
+class ProductKBUpdateRequest(BaseModel):
+    product_id: str
+    new_specification: str = ""
+    new_regulatory_doc: str = ""
+    approved_photo_path: str = ""
+    editor: str = "Sireen"
+
+
+class StudioQCRequest(BaseModel):
+    content_text: str
+    product_id: str
+    has_ai_illustration: bool = False
+    aspect_ratio: str = "16:9"
+
+
+class StudioStrategyRequest(BaseModel):
+    target_country: str = "Algeria"
+    custom_weights: dict[str, float] | None = None
+
+
+class StudioCarouselRequest(BaseModel):
+    company_id: str = "comp_zeus"
+    product_id: str = "zeus_piezo_pulse"
+    platform: str = "LinkedIn"
+    objective: str = "Audience Growth"
+    target_country: str = "Algeria"
+    language: str = "EN"
+    asset_group_id: str | None = None
+    revision_note: str = "Initial draft"
+
+
+class StudioBrochureRequest(BaseModel):
+    company_id: str = "comp_zeus"
+    product_id: str = "zeus_piezo_pulse"
+    doc_format: str = "Product Brochure (A4)"
+    target_country: str = "Algeria"
+    language: str = "EN"
+
+
+class StudioVideoRequest(BaseModel):
+    company_id: str = "comp_zeus"
+    product_id: str = "zeus_piezo_pulse"
+    aspect_ratio: str = "9:16"
+    objective: str = "Audience Growth"
+    target_country: str = "Algeria"
+    language: str = "EN"
+    custom_hook: str = ""
+    render_mp4: bool = True
+
+
+class ConversionEventRequest(BaseModel):
+    company_id: str = "comp_zeus"
+    event_type: str = "demo_request"
+    account_name: str
+    contact_name: str = ""
+    contact_role: str = "IVF Laboratory Director"
+    country: str = "Algeria"
+    product_id: str = "zeus_piezo_pulse"
+    utm_source: str = "linkedin"
+    utm_campaign: str = "zps26_launch"
+    estimated_deal_usd: float = 0.0
+    notes: str = ""
+
+
+@router.get("/studio/products-kb")
+def get_studio_products_kb(actor=Depends(require_permission("kb:read"))) -> dict[str, Any]:
+    from app.services.zeus_product_kb import ZEUS_BRAND_KIT, load_six_products_kb
+
+    return {"brand_kit": ZEUS_BRAND_KIT, "products": load_six_products_kb()}
+
+
+@router.post("/studio/products-kb/update")
+def post_studio_products_kb_update(
+    body: ProductKBUpdateRequest, actor=Depends(require_permission("kb:write"))
+) -> dict[str, Any]:
+    from app.services.zeus_product_kb import update_product_kb_entry
+
+    try:
+        return update_product_kb_entry(
+            product_id=body.product_id,
+            new_specification=body.new_specification,
+            new_regulatory_doc=body.new_regulatory_doc,
+            approved_photo_path=body.approved_photo_path,
+            editor=body.editor,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/studio/qc")
+def post_studio_qc(
+    body: StudioQCRequest, actor=Depends(require_permission("missions:read"))
+) -> dict[str, Any]:
+    from app.services.zeus_product_kb import run_scientific_brand_qc
+
+    return run_scientific_brand_qc(
+        content_text=body.content_text,
+        product_id=body.product_id,
+        has_ai_illustration=body.has_ai_illustration,
+        aspect_ratio=body.aspect_ratio,
+    )
+
+
+@router.get("/studio/social-intelligence")
+async def get_studio_social_intelligence(
+    actor=Depends(require_permission("missions:read")),
+) -> dict[str, Any]:
+    from app.services.strategy_and_conversion import fetch_social_intelligence_report
+
+    return await fetch_social_intelligence_report()
+
+
+@router.post("/studio/strategy")
+def post_studio_strategy(
+    body: StudioStrategyRequest, actor=Depends(require_permission("missions:read"))
+) -> dict[str, Any]:
+    from app.services.strategy_and_conversion import generate_dual_objective_strategy
+
+    return generate_dual_objective_strategy(
+        target_country=body.target_country,
+        custom_weights=body.custom_weights,
+    )
+
+
+@router.post("/studio/carousel")
+def post_studio_carousel(
+    body: StudioCarouselRequest, actor=Depends(require_permission("missions:create"))
+) -> dict[str, Any]:
+    from app.services.creative_video_studio import generate_carousel_pack
+
+    return generate_carousel_pack(
+        repo=repo,
+        company_id=body.company_id,
+        product_id=body.product_id,
+        platform=body.platform,
+        objective=body.objective,
+        target_country=body.target_country,
+        language=body.language,
+        asset_group_id=body.asset_group_id,
+        revision_note=body.revision_note,
+    )
+
+
+@router.post("/studio/brochure")
+def post_studio_brochure(
+    body: StudioBrochureRequest, actor=Depends(require_permission("missions:create"))
+) -> dict[str, Any]:
+    from app.services.creative_video_studio import generate_product_brochure
+
+    return generate_product_brochure(
+        repo=repo,
+        company_id=body.company_id,
+        product_id=body.product_id,
+        doc_format=body.doc_format,
+        target_country=body.target_country,
+        language=body.language,
+    )
+
+
+@router.post("/studio/video")
+async def post_studio_video(
+    body: StudioVideoRequest, actor=Depends(require_permission("missions:create"))
+) -> dict[str, Any]:
+    from app.services.creative_video_studio import produce_zeus_video_package
+
+    return await produce_zeus_video_package(
+        repo=repo,
+        company_id=body.company_id,
+        product_id=body.product_id,
+        aspect_ratio=body.aspect_ratio,
+        objective=body.objective,
+        target_country=body.target_country,
+        language=body.language,
+        custom_hook=body.custom_hook,
+        render_mp4=body.render_mp4,
+    )
+
+
+@router.get("/studio/versions")
+def get_studio_versions(
+    asset_group_id: str | None = None, actor=Depends(require_permission("missions:read"))
+) -> list[dict[str, Any]]:
+    from app.services.creative_video_studio import list_studio_versions
+
+    return list_studio_versions(asset_group_id=asset_group_id)
+
+
+@router.post("/studio/conversions")
+def post_studio_conversion(
+    body: ConversionEventRequest, actor=Depends(require_permission("missions:create"))
+) -> dict[str, Any]:
+    from app.services.strategy_and_conversion import record_sales_conversion_event
+
+    return record_sales_conversion_event(
+        repo=repo,
+        company_id=body.company_id,
+        event_type=body.event_type,
+        account_name=body.account_name,
+        contact_name=body.contact_name,
+        contact_role=body.contact_role,
+        country=body.country,
+        product_id=body.product_id,
+        utm_source=body.utm_source,
+        utm_campaign=body.utm_campaign,
+        estimated_deal_usd=body.estimated_deal_usd,
+        notes=body.notes,
+    )
+
+
+@router.get("/studio/conversions")
+def get_studio_conversions(
+    company_id: str = "comp_zeus", actor=Depends(require_permission("missions:read"))
+) -> dict[str, Any]:
+    from app.services.strategy_and_conversion import get_conversion_analytics
+
+    return get_conversion_analytics(repo=repo, company_id=company_id)
+
+

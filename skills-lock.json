@@ -1,5 +1,19 @@
 {
   "skills": {
+    "ab-testing": {
+      "commit": "e3c5fbbd53ff1d45fd9e868025a78f23064383e3",
+      "computedHash": "5addf9dc803dc8ec77a86d6397c7a90eec486f85e5c182291e6988f6eb7da552",
+      "skillPath": "skills/ab-testing/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "ad-creative": {
+      "commit": "e3c5fbbd53ff1d45fd9e868025a78f23064383e3",
+      "computedHash": "3b50a590ee2a2343de2de7ba3cc218522f2eeba62de5f881c70c15437466145d",
+      "skillPath": "skills/ad-creative/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
     "ads-incrementality-check": {
       "commit": "bd5aaedab44368d76326d98d488697158b886679",
       "computedHash": "f53f5de62751e817849513229b653a7f31b932c00df5975101c41b32662c3697",
@@ -28,11 +42,25 @@
       "source": "boringmarketer/boring-marketing-skills",
       "sourceType": "github"
     },
+    "brand-asset": {
+      "commit": "e9714d8decbc9a76eaab3bd85866117b8010e9bc",
+      "computedHash": "5e9339bb13c63546d34bd9e086bd44f960a23a11351828c49ad30d465e18e633",
+      "skillPath": "skills/creative/brand-asset/SKILL.md",
+      "source": "sanky369/vibe-building-skills",
+      "sourceType": "github"
+    },
     "brand-voice": {
       "commit": "bd5aaedab44368d76326d98d488697158b886679",
       "computedHash": "ca1d5d4bc6f67ff63deb8de6e2d422884dbba801af30d157c9c2c60664483c29",
       "skillPath": "skills/brand-voice/SKILL.md",
       "source": "boringmarketer/boring-marketing-skills",
+      "sourceType": "github"
+    },
+    "brandkit": {
+      "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
+      "computedHash": "f1db92e99b2c038fb9df1aa8c2307764c9d012185b8c9e19fcd026a187459d20",
+      "skillPath": "skills/brandkit/SKILL.md",
+      "source": "Leonxlnx/imagegen-skills",
       "sourceType": "github"
     },
     "competitive-intel": {
@@ -54,6 +82,13 @@
       "computedHash": "9c8aa30e6307afb017d5c95e85c153ab5a99a53268f9b0acdc097c3a974f656e",
       "skillPath": "skills/creative/SKILL.md",
       "source": "boringmarketer/boring-marketing-skills",
+      "sourceType": "github"
+    },
+    "creative-strategist": {
+      "commit": "e9714d8decbc9a76eaab3bd85866117b8010e9bc",
+      "computedHash": "237197e46f9f4e7fafe1479e1afa06bfa6744be629a637737bf66a97fdd1b14f",
+      "skillPath": "skills/creative/creative-strategist/SKILL.md",
+      "source": "sanky369/vibe-building-skills",
       "sourceType": "github"
     },
     "direct-response-copy": {
@@ -140,6 +175,13 @@
       "source": "boringmarketer/boring-marketing-skills",
       "sourceType": "github"
     },
+    "marketing-design": {
+      "commit": "a11c8a58aad0dcb90a8b4cf5cdcc79e3b2e847aa",
+      "computedHash": "e77891a971d27c7c85ab206c5d1b17067f9b93ea043334ed394735956307a347",
+      "skillPath": "skills/marketing-design/SKILL.md",
+      "source": "vanducng/skills",
+      "sourceType": "github"
+    },
     "meta-ads": {
       "commit": "bd5aaedab44368d76326d98d488697158b886679",
       "computedHash": "9c93d5139def1d1294d49312596362beca93e02cf1a36f2b55d46f1c9b1aeb84",
@@ -203,6 +245,13 @@
       "source": "boringmarketer/boring-marketing-skills",
       "sourceType": "github"
     },
+    "product-photography": {
+      "commit": "e9714d8decbc9a76eaab3bd85866117b8010e9bc",
+      "computedHash": "f3de621ac6a33a3091c0e1d127cc7ab45000eb8275f094f1ff8175df195853e4",
+      "skillPath": "skills/creative/product-photography/SKILL.md",
+      "source": "sanky369/vibe-building-skills",
+      "sourceType": "github"
+    },
     "programmatic-seo": {
       "commit": "bd5aaedab44368d76326d98d488697158b886679",
       "computedHash": "993f24d36453e82963ae4c19b40ac5b4e580ea19a5eeb02f82afb9731f280b72",
@@ -217,11 +266,74 @@
       "source": "elevenlabs/skills",
       "sourceType": "github"
     },
+    "remotion-best-practices": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "computedHash": "f4dfae9c1b7d3ae4af86983b706fbbeb539e9b771927d86daf0541d55186135e",
+      "skillPath": "skills/remotion-best-practices/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
+    },
+    "remotion-captions": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "computedHash": "a688cbf375a867987906cf3c93383bd1a40e500573a8dc7fc8a219527418260e",
+      "skillPath": "skills/remotion-captions/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
+    },
+    "remotion-create": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "computedHash": "5745b817779398925339164e8ad8094087efbaa1f04045c9ac02940fe52e9d16",
+      "skillPath": "skills/remotion-create/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
+    },
+    "remotion-interactivity": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "computedHash": "b8a2ae109c87db04a4d1f4715c4b233f4cdceb7ed542dd32841a9fa904abde61",
+      "skillPath": "skills/remotion-interactivity/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
+    },
+    "remotion-markup": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "computedHash": "7a2c2fae9a8ede7c5d0bc8bc7ebd52190e7ccfb4e1e3c3e2a053abddb05e788e",
+      "skillPath": "skills/remotion-markup/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
+    },
+    "remotion-render": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "computedHash": "5b2b927c920d6f9574d16ffce53a1d0df85b8882ac8486974ceb4e055cae5620",
+      "skillPath": "skills/remotion-render/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
+    },
+    "retrieving-developer-knowledge": {
+      "commit": "f609ec0c2fb5332640df89cf4f38ba74701da9d4",
+      "computedHash": "130d137cbead1ad770672289ad36e033ddf71889f8284aa6a1497033fcf0bb16",
+      "skillPath": "skills/developers/retrieving-developer-knowledge/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    },
+    "reverse-engineer-marketing": {
+      "commit": "e3c5fbbd53ff1d45fd9e868025a78f23064383e3",
+      "computedHash": "1437cbb1f1563a0a81fb2495d093b9a631d3409c18efd961d61debc366a3ef41",
+      "skillPath": "skills/reverse-engineer-marketing/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
     "reviews": {
       "commit": "bd5aaedab44368d76326d98d488697158b886679",
       "computedHash": "5e80b01aadba863c544b60d1a2cebd89fe9b351071a643344601f3ebf966252f",
       "skillPath": "skills/reviews/SKILL.md",
       "source": "boringmarketer/boring-marketing-skills",
+      "sourceType": "github"
+    },
+    "schema": {
+      "commit": "e3c5fbbd53ff1d45fd9e868025a78f23064383e3",
+      "computedHash": "f8704ea70fc7d7ff985b9d902e52bac2d455baa6678b803b4306c8afb99997b1",
+      "skillPath": "skills/schema/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
       "sourceType": "github"
     },
     "seo-content": {
@@ -250,6 +362,13 @@
       "computedHash": "d124b5a20e919e5d901bb9e947164fc44707e762f5565bd674d688295276cc39",
       "skillPath": "skills/site-audit/SKILL.md",
       "source": "boringmarketer/boring-marketing-skills",
+      "sourceType": "github"
+    },
+    "social": {
+      "commit": "e3c5fbbd53ff1d45fd9e868025a78f23064383e3",
+      "computedHash": "cb6811b5175dc906d3601f02a90c5c7d6f63a0234e43c7a7e473f9794d8e9e55",
+      "skillPath": "skills/social/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
       "sourceType": "github"
     },
     "social-content": {
@@ -306,6 +425,13 @@
       "computedHash": "bc6a5e6d702317f781d0159096432c5f9e4b2870c8f63d9eda062d661c346204",
       "skillPath": ".agents/skills/update-skills-from-changelog/SKILL.md",
       "source": "elevenlabs/skills",
+      "sourceType": "github"
+    },
+    "video": {
+      "commit": "e3c5fbbd53ff1d45fd9e868025a78f23064383e3",
+      "computedHash": "76445cee7d4c53d0a64a24967e6e6d4835a8626c785ac5b34cb8d1d79a88eaf3",
+      "skillPath": "skills/video/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
       "sourceType": "github"
     },
     "voice-changer": {

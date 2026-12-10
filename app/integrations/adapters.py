@@ -146,9 +146,52 @@ INTEGRATION_REGISTRY: list[IntegrationSpec] = [
         official_docs="https://docs.n8n.io/api/",
         mcp_supported=True,
     ),
+    IntegrationSpec(
+        id="metricool",
+        name="Metricool MCP & Social Analytics API",
+        category="Social Media Intelligence",
+        auth_type="API Token + Blog/User ID (MCP)",
+        env_vars=("METRICOOL_API_TOKEN", "METRICOOL_USER_ID", "METRICOOL_BLOG_ID"),
+        official_docs="https://help.metricool.com/how-to-connect-metricools-mcp-eqp9h",
+        mcp_supported=True,
+    ),
+    IntegrationSpec(
+        id="gemini_media",
+        name="Google Gemini API (Text, Imagen / Nano Banana & Veo)",
+        category="AI Strategy, Image & Video Generation",
+        auth_type="API Key (Server-Side)",
+        env_vars=("GEMINI_API_KEY",),
+        official_docs="https://ai.google.dev/",
+        mcp_supported=True,
+    ),
+    IntegrationSpec(
+        id="youtube_analytics",
+        name="YouTube Data & Analytics API",
+        category="Video Retention & Channel Analytics",
+        auth_type="OAuth 2.0 / API Key",
+        env_vars=("YOUTUBE_API_KEY",),
+        official_docs="https://developers.google.com/youtube/analytics",
+    ),
+    IntegrationSpec(
+        id="elevenlabs",
+        name="ElevenLabs Voice AI & Dubbing API",
+        category="Multilingual Voiceover & Audio",
+        auth_type="API Key (Server-Side)",
+        env_vars=("ELEVENLABS_API_KEY",),
+        official_docs="https://elevenlabs.io/docs/",
+    ),
+    IntegrationSpec(
+        id="apify",
+        name="Apify Competitor & Industry Research",
+        category="Authorized Public Web & Competitor Signals",
+        auth_type="API Token (Server-Side)",
+        env_vars=("APIFY_API_TOKEN",),
+        official_docs="https://docs.apify.com/",
+        mcp_supported=True,
+    ),
 ]
 
 
 def get_all_integration_statuses() -> list[dict[str, object]]:
-    """Evaluate and return honest runtime status for all 11 external adapters."""
+    """Evaluate and return honest runtime status for all 16 external adapters."""
     return [spec.evaluate_status() for spec in INTEGRATION_REGISTRY]
