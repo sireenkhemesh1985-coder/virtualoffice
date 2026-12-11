@@ -728,7 +728,7 @@ if nav == "Virtual Office":
           const recX = -11.4, recZ = -9.1;
           const recTop = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.08, 0.96), oakTopM);
           recTop.position.set(recX, 0.76, recZ); recTop.castShadow=true; recTop.receiveShadow=true; scene.add(recTop);
-          const recModesty = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.72, 0.08), walnutM);
+          const recModesty = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.72, 0.08), new THREE.MeshStandardMaterial({{color:0x5c3a21, roughness:0.52}}));
           recModesty.position.set(recX, 0.38, recZ + 0.42); recModesty.castShadow=true; scene.add(recModesty);
           [[-1.12,-0.38],[1.12,-0.38]].forEach(([lx,lz])=>{{
             const rl = new THREE.Mesh(new THREE.BoxGeometry(0.06,0.74,0.06), blackSteelM);
