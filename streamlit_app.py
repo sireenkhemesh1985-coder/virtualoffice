@@ -1005,18 +1005,61 @@ if nav == "Virtual Office":
             }}
             scene.add(pg);
           }}
-          // Strategic lush plants at pod ends & architectural corners
+          // Strategic lush plants at pod ends & architectural corners (removed bottom-left plant for Full Camera Studio)
           [
             [-8.4,-10.8,1.15],[-13.8,-3.2,1.25],[-3.6,-2.5,1.05],[3.4,-1.0,1.15],
             [6.6,-5.6,1.05],[13.8,-1.8,1.15],[-13.5,6.6,1.2],[-0.5,6.8,1.05],
-            [14.2,8.8,1.2],[-13.8,10.2,1.1]
+            [14.2,8.8,1.2]
           ].forEach(([px,pz,s])=>addTerracottaPlant(px,pz,s));
 
-          // Studio Video Camera on Tripod (Left side between the 2 bottom-left plants)
+          // Full Video & Content Studio (Bottom-Left: Backdrop, Studio Chair, Key/Fill Softbox Lights & Camera in the middle)
+          const stX = -12.7, stZ = 9.6;
+          const stRug = new THREE.Mesh(
+            new THREE.BoxGeometry(4.0, 0.04, 3.4),
+            new THREE.MeshStandardMaterial({{color:0x1e293b, roughness:0.9}})
+          );
+          stRug.position.set(stX, 0.02, stZ); stRug.receiveShadow=true; scene.add(stRug);
+          // Studio Backdrop Stand & Seamless Screen (along left side)
+          [-1.35, 1.35].forEach(bz=>{{
+            const bPole = new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.04,2.55,10), blackSteelM);
+            bPole.position.set(stX - 1.75, 1.28, stZ + bz); scene.add(bPole);
+          }});
+          const bBar = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,2.85,10), blackSteelM);
+          bBar.rotation.x = Math.PI/2; bBar.position.set(stX - 1.75, 2.52, stZ); scene.add(bBar);
+          const bScreen = new THREE.Mesh(
+            new THREE.BoxGeometry(0.06, 2.35, 2.6),
+            new THREE.MeshStandardMaterial({{color:0x0f2942, roughness:0.85}})
+          );
+          bScreen.position.set(stX - 1.72, 1.25, stZ); bScreen.castShadow=true; scene.add(bScreen);
+          // Studio Presenter / Director Chair in front of Backdrop
+          const stChair = new THREE.Group(); stChair.position.set(stX - 1.05, 0, stZ); stChair.rotation.y = Math.PI/2;
+          const stCBase = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.22,0.44,12), blackSteelM);
+          stCBase.position.y = 0.22; stChair.add(stCBase);
+          const stCSeat = new THREE.Mesh(new THREE.BoxGeometry(0.56,0.09,0.52), new THREE.MeshStandardMaterial({{color:0x0f172a, roughness:0.6}}));
+          stCSeat.position.y = 0.48; stCSeat.castShadow=true; stChair.add(stCSeat);
+          const stCBack = new THREE.Mesh(new THREE.BoxGeometry(0.54,0.56,0.08), new THREE.MeshStandardMaterial({{color:0x0f172a, roughness:0.6}}));
+          stCBack.position.set(0, 0.78, -0.23); stCBack.castShadow=true; stChair.add(stCBack);
+          [-0.29,0.29].forEach(ax=>{{
+            const stAr = new THREE.Mesh(new THREE.BoxGeometry(0.05,0.05,0.36), blackSteelM);
+            stAr.position.set(ax, 0.65, -0.02); stChair.add(stAr);
+          }});
+          scene.add(stChair);
+          // 2 Studio Softbox Lights on Stands (Key + Fill lights angled toward Studio Chair)
+          [[stX + 0.35, stZ - 1.25, -0.65], [stX + 0.35, stZ + 1.25, -2.45]].forEach(([lx, lz, lrot])=>{{
+            const lg = new THREE.Group(); lg.position.set(lx, 0, lz); lg.rotation.y = lrot;
+            const lStand = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.045,1.95,10), blackSteelM);
+            lStand.position.y = 0.98; lg.add(lStand);
+            const lBox = new THREE.Mesh(new THREE.BoxGeometry(0.46,0.36,0.28), blackSteelM);
+            lBox.position.set(0, 1.98, 0); lBox.rotation.x = 0.22; lg.add(lBox);
+            const lDiff = new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.32), new THREE.MeshBasicMaterial({{color:0xfef9c3}}));
+            lDiff.position.set(0, 1.95, 0.145); lDiff.rotation.x = 0.22; lg.add(lDiff);
+            scene.add(lg);
+          }});
+          // Cinema / Studio Camera on Tripod in the middle of the Studio (aimed at Studio Chair)
           const camG = new THREE.Group();
-          camG.position.set(-13.7, 0, 8.4);
-          camG.rotation.y = 0.82;
-          [[0,0.42],[ -0.36,-0.22],[0.36,-0.22]].forEach(([tx,tz])=>{{
+          camG.position.set(stX + 0.55, 0, stZ);
+          camG.rotation.y = -Math.PI/2;
+          [[0,0.42],[-0.36,-0.22],[0.36,-0.22]].forEach(([tx,tz])=>{{
             const tLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.022,1.38,8), blackSteelM);
             tLeg.position.set(tx*0.5, 0.66, tz*0.5);
             tLeg.rotation.z = -tx*0.42; tLeg.rotation.x = tz*0.42;
@@ -1036,15 +1079,61 @@ if nav == "Virtual Office":
           camRec.position.set(0.14, 1.64, 0.24); camG.add(camRec);
           scene.add(camG);
 
-          // CEO Prof. Dr. Volkan Baltacı at bottom-center (open space, no desks)
-          const ceoX = 0.2, ceoZ = 9.4;
+          const studioTag = document.createElement('div');
+          studioTag.className = 'etag';
+          studioTag.innerHTML =
+            '<span style="width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444;"></span>' +
+            '<span>Video Studio &bull; Cam &amp; Lights</span>' +
+            '<span class="eav" style="background:#dc2626;">VS</span>';
+          lbls.appendChild(studioTag);
+
+          // CEO Prof. Dr. Volkan Baltacı seated at a Big Executive Desk at bottom-center
+          const ceoX = 0.4, ceoZ = 9.2;
+          const ceoDeskTop = new THREE.Mesh(
+            new THREE.BoxGeometry(3.6, 0.10, 1.35),
+            new THREE.MeshStandardMaterial({{color:0x5c3a21, roughness:0.38}})
+          );
+          ceoDeskTop.position.set(ceoX, 0.78, ceoZ); ceoDeskTop.castShadow=true; ceoDeskTop.receiveShadow=true; scene.add(ceoDeskTop);
+          const ceoDeskFront = new THREE.Mesh(
+            new THREE.BoxGeometry(3.4, 0.72, 0.10),
+            new THREE.MeshStandardMaterial({{color:0x3f2e21, roughness:0.55}})
+          );
+          ceoDeskFront.position.set(ceoX, 0.38, ceoZ - 0.58); ceoDeskFront.castShadow=true; scene.add(ceoDeskFront);
+          const ceoDeskTrim = new THREE.Mesh(
+            new THREE.BoxGeometry(3.62, 0.04, 1.37),
+            brassM
+          );
+          ceoDeskTrim.position.set(ceoX, 0.73, ceoZ); scene.add(ceoDeskTrim);
+          [[-1.65,0.52],[1.65,0.52],[-1.65,-0.52],[1.65,-0.52]].forEach(([lx,lz])=>{{
+            const cLeg = new THREE.Mesh(new THREE.BoxGeometry(0.08,0.74,0.08), blackSteelM);
+            cLeg.position.set(ceoX+lx, 0.37, ceoZ+lz); cLeg.castShadow=true; scene.add(cLeg);
+          }});
+          // Ultrawide CEO Monitor + Brass Executive Lamp
+          const ceoMonSt = new THREE.Mesh(new THREE.BoxGeometry(0.14,0.26,0.12), blackSteelM);
+          ceoMonSt.position.set(ceoX, 0.94, ceoZ - 0.34); scene.add(ceoMonSt);
+          const ceoMon = new THREE.Mesh(new THREE.BoxGeometry(1.55,0.56,0.05), blackSteelM);
+          ceoMon.position.set(ceoX, 1.18, ceoZ - 0.32); ceoMon.castShadow=true; scene.add(ceoMon);
+          const ceoScr = new THREE.Mesh(new THREE.PlaneGeometry(1.46,0.48), screenMatA);
+          ceoScr.position.set(ceoX, 1.18, ceoZ - 0.29); scene.add(ceoScr);
+          const ceoLamp = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.06,0.28,12), brassM);
+          ceoLamp.position.set(ceoX + 1.35, 0.96, ceoZ - 0.25); scene.add(ceoLamp);
+          // Executive Leather Swivel Chair behind CEO Desk
+          const ceoChair = new THREE.Group(); ceoChair.position.set(ceoX, 0, ceoZ + 0.84); ceoChair.rotation.y = Math.PI;
+          const ccStem = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.22,0.44,12), blackSteelM);
+          ccStem.position.y = 0.22; ceoChair.add(ccStem);
+          const ccSeat = new THREE.Mesh(new THREE.BoxGeometry(0.66,0.10,0.58), leatherM);
+          ccSeat.position.y = 0.48; ccSeat.castShadow=true; ceoChair.add(ccSeat);
+          const ccBack = new THREE.Mesh(new THREE.BoxGeometry(0.62,0.78,0.10), leatherM);
+          ccBack.position.set(0, 0.88, -0.26); ccBack.castShadow=true; ceoChair.add(ccBack);
+          scene.add(ceoChair);
+
           const ceoHalo = new THREE.Mesh(
-            new THREE.TorusGeometry(1.18, 0.04, 12, 48),
+            new THREE.TorusGeometry(1.22, 0.04, 12, 48),
             new THREE.MeshBasicMaterial({{color:0xfbbf24, transparent:true, opacity:0.88}})
           );
-          ceoHalo.rotation.x = Math.PI/2; ceoHalo.position.set(ceoX, 0.035, ceoZ); scene.add(ceoHalo);
+          ceoHalo.rotation.x = Math.PI/2; ceoHalo.position.set(ceoX, 0.035, ceoZ + 0.84); scene.add(ceoHalo);
           const ceoG = new THREE.Group();
-          ceoG.position.set(ceoX, 0, ceoZ);
+          ceoG.position.set(ceoX, -0.28, ceoZ + 0.84);
           ceoG.rotation.y = Math.PI;
           const ceoSuitM = new THREE.MeshStandardMaterial({{color:0x172554, roughness:0.55}});
           const ceoPantM = new THREE.MeshStandardMaterial({{color:0x0f172a, roughness:0.7}});
@@ -1052,8 +1141,10 @@ if nav == "Virtual Office":
           const ceoHairM = new THREE.MeshStandardMaterial({{color:0x334155, roughness:0.7}});
           const ceoTieM  = new THREE.MeshStandardMaterial({{color:0xd4af37, roughness:0.35, metalness:0.4}});
           [-0.105, 0.105].forEach(lx=>{{
-            const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.074,0.056,0.82,12), ceoPantM);
-            leg.position.set(lx, 0.41, 0); leg.castShadow=true; ceoG.add(leg);
+            const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.074,0.062,0.42,10), ceoPantM);
+            thigh.rotation.x = -1.42; thigh.position.set(lx, 0.66, -0.20); ceoG.add(thigh);
+            const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.060,0.048,0.40,10), ceoPantM);
+            shin.position.set(lx, 0.44, -0.38); ceoG.add(shin);
           }});
           const ceoTorso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.58, 0.22), ceoSuitM);
           ceoTorso.position.y = 1.13; ceoTorso.castShadow=true; ceoG.add(ceoTorso);
@@ -1250,7 +1341,11 @@ if nav == "Virtual Office":
           }});
           items.push({{
             el:ceoTag, g:ceoG, ceo:true, armL:ceoArmL, armR:ceoArmR, halo:ceoHalo,
-            v:new THREE.Vector3(ceoX, 2.18, ceoZ)
+            v:new THREE.Vector3(ceoX, 2.05, ceoZ + 0.84)
+          }});
+          items.push({{
+            el:studioTag, g:camG, studio:true, rec:camRec,
+            v:new THREE.Vector3(stX - 0.2, 2.35, stZ)
           }});
 
           // Collaboration spots: Sireen's Central Hub, Heritage Cafe & Glass Conference Room
@@ -1307,13 +1402,19 @@ if nav == "Virtual Office":
                 it.v.set(it.g.position.x, 2.05, it.g.position.z);
                 return;
               }}
+              if(it.studio){{
+                // Studio Camera REC tally blink
+                if(it.rec) it.rec.visible = Math.floor(ts*2.0)%2===0;
+                it.v.set(stX - 0.2, 2.35, stZ);
+                return;
+              }}
               if(it.ceo){{
-                // CEO Prof. Dr. Volkan Baltacı overseeing HQ from bottom-center
-                it.g.rotation.y = Math.PI + Math.sin(ts*0.4)*0.24;
-                it.armL.rotation.x = -0.14 + Math.sin(ts*1.4)*0.06;
-                it.armR.rotation.x = -0.28 + Math.cos(ts*1.6)*0.12;
+                // CEO Prof. Dr. Volkan Baltacı seated at Big Executive Desk overlooking HQ
+                it.g.rotation.y = Math.PI + Math.sin(ts*0.4)*0.18;
+                it.armL.rotation.x = -0.76;
+                it.armR.rotation.x = -0.72 + Math.cos(ts*2.0)*0.08;
                 if(it.halo) it.halo.material.opacity = 0.65 + Math.sin(ts*2.5)*0.22;
-                it.v.set(it.g.position.x, 2.18, it.g.position.z);
+                it.v.set(it.g.position.x, 2.05, it.g.position.z);
                 return;
               }}
               if(!it.head){{
