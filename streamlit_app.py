@@ -724,6 +724,68 @@ if nav == "Virtual Office":
           const cred = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.85, 0.65), new THREE.MeshStandardMaterial({{color:0x3f2e21, roughness:0.6}}));
           cred.position.set(-11.4, 0.42, -11.2); cred.castShadow=true; scene.add(cred);
 
+          // Reception Desk & Secretary in front of ZEUS BIOSCIENCE Sign (answering phone calls)
+          const recX = -11.4, recZ = -9.1;
+          const recTop = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.08, 0.96), oakTopM);
+          recTop.position.set(recX, 0.76, recZ); recTop.castShadow=true; recTop.receiveShadow=true; scene.add(recTop);
+          const recModesty = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.72, 0.08), walnutM);
+          recModesty.position.set(recX, 0.38, recZ + 0.42); recModesty.castShadow=true; scene.add(recModesty);
+          [[-1.12,-0.38],[1.12,-0.38]].forEach(([lx,lz])=>{{
+            const rl = new THREE.Mesh(new THREE.BoxGeometry(0.06,0.74,0.06), blackSteelM);
+            rl.position.set(recX+lx, 0.37, recZ+lz); scene.add(rl);
+          }});
+          // Reception monitor, keyboard & office desk phone with active call LED
+          const recMonStand = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.14), blackSteelM);
+          recMonStand.position.set(recX + 0.35, 0.90, recZ + 0.12); scene.add(recMonStand);
+          const recMon = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.44, 0.04), blackSteelM);
+          recMon.position.set(recX + 0.35, 1.12, recZ + 0.14); scene.add(recMon);
+          const recPhoneBase = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.20), blackSteelM);
+          recPhoneBase.position.set(recX - 0.55, 0.83, recZ - 0.05); scene.add(recPhoneBase);
+          const recCallLed = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), new THREE.MeshBasicMaterial({{color:0x22c55e}}));
+          recCallLed.position.set(recX - 0.50, 0.87, recZ - 0.10); scene.add(recCallLed);
+
+          // Secretary figure seated behind Reception Desk answering phone calls
+          const secG = new THREE.Group();
+          secG.position.set(recX, -0.28, recZ - 0.68);
+          const secSuitM = new THREE.MeshStandardMaterial({{color:0x0f766e, roughness:0.6}});
+          const secSkinM = new THREE.MeshStandardMaterial({{color:0xf6d3b5, roughness:0.68}});
+          const secHairM = new THREE.MeshStandardMaterial({{color:0x3b2314, roughness:0.75}});
+          const secShirtM = new THREE.MeshStandardMaterial({{color:0xf8fafc, roughness:0.55}});
+          [-0.09, 0.09].forEach(lx=>{{
+            const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.066,0.052,0.44,10), new THREE.MeshStandardMaterial({{color:0x1e293b}}));
+            sl.position.set(lx, 0.65, 0.22); sl.rotation.x = -1.42; secG.add(sl);
+          }});
+          const secTorso = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.54, 0.20), secSuitM);
+          secTorso.position.y = 1.12; secTorso.castShadow=true; secG.add(secTorso);
+          const secShirt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.32, 0.214), secShirtM);
+          secShirt.position.set(0, 1.19, 0.005); secG.add(secShirt);
+          const secArmL = new THREE.Group(); secArmL.position.set(-0.22, 1.35, 0);
+          const secSlL = new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.044,0.44,10), secSuitM); secSlL.position.y=-0.22; secArmL.add(secSlL);
+          const secHdL = new THREE.Mesh(new THREE.SphereGeometry(0.042,8,8), secSkinM); secHdL.position.y=-0.46; secArmL.add(secHdL);
+          secArmL.rotation.x = -0.82; secG.add(secArmL);
+          const secArmR = new THREE.Group(); secArmR.position.set(0.22, 1.35, 0);
+          const secSlR = new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.044,0.44,10), secSuitM); secSlR.position.y=-0.22; secArmR.add(secSlR);
+          const secHdR = new THREE.Mesh(new THREE.SphereGeometry(0.042,8,8), secSkinM); secHdR.position.y=-0.46; secArmR.add(secHdR);
+          // Telephone handset held to ear
+          const handset = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.20, 0.05), blackSteelM);
+          handset.position.set(-0.04, -0.44, 0.05); handset.rotation.z = 0.25; secArmR.add(handset);
+          secArmR.rotation.x = -2.05; secArmR.rotation.z = -0.28; secG.add(secArmR);
+          const secHead = new THREE.Mesh(new THREE.SphereGeometry(0.165,16,16), secSkinM);
+          secHead.position.y = 1.62; secHead.castShadow=true; secG.add(secHead);
+          const secHair = new THREE.Mesh(new THREE.SphereGeometry(0.174,14,10,0,Math.PI*2,0,Math.PI*0.56), secHairM);
+          secHair.position.set(0,1.65,-0.015); secG.add(secHair);
+          const secBun = new THREE.Mesh(new THREE.SphereGeometry(0.13,12,12), secHairM);
+          secBun.scale.set(1.05,1.25,0.8); secBun.position.set(0,1.54,-0.13); secG.add(secBun);
+          scene.add(secG);
+
+          const secTag = document.createElement('div');
+          secTag.className = 'etag';
+          secTag.innerHTML =
+            '<span style="width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;"></span>' +
+            '<span>Reception &bull; Phone Calls</span>' +
+            '<span class="eav" style="background:#0f766e;">SC</span>';
+          lbls.appendChild(secTag);
+
           // Back wall center-right: Panoramic Floor-to-Ceiling Windows with Dark Mullions
           const winBack = new THREE.Mesh(new THREE.BoxGeometry(23.2, 4.2, 0.18), winGlass);
           winBack.position.set(3.9, 2.1, -11.9); scene.add(winBack);
@@ -950,6 +1012,77 @@ if nav == "Virtual Office":
             [14.2,8.8,1.2],[-13.8,10.2,1.1]
           ].forEach(([px,pz,s])=>addTerracottaPlant(px,pz,s));
 
+          // Studio Video Camera on Tripod (Left side between the 2 bottom-left plants)
+          const camG = new THREE.Group();
+          camG.position.set(-13.7, 0, 8.4);
+          camG.rotation.y = 0.82;
+          [[0,0.42],[ -0.36,-0.22],[0.36,-0.22]].forEach(([tx,tz])=>{{
+            const tLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.022,1.38,8), blackSteelM);
+            tLeg.position.set(tx*0.5, 0.66, tz*0.5);
+            tLeg.rotation.z = -tx*0.42; tLeg.rotation.x = tz*0.42;
+            tLeg.castShadow=true; camG.add(tLeg);
+          }});
+          const camHead = new THREE.Mesh(new THREE.CylinderGeometry(0.10,0.10,0.14,12), blackSteelM);
+          camHead.position.y = 1.32; camG.add(camHead);
+          const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.32,0.28,0.48), new THREE.MeshStandardMaterial({{color:0x111827, roughness:0.35, metalness:0.4}}));
+          camBody.position.set(0, 1.50, 0.02); camBody.castShadow=true; camG.add(camBody);
+          const camLens = new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.095,0.28,16), blackSteelM);
+          camLens.rotation.x = Math.PI/2; camLens.position.set(0, 1.50, 0.36); camG.add(camLens);
+          const camMatte = new THREE.Mesh(new THREE.BoxGeometry(0.28,0.22,0.12), blackSteelM);
+          camMatte.position.set(0, 1.50, 0.50); camG.add(camMatte);
+          const camHandle = new THREE.Mesh(new THREE.BoxGeometry(0.06,0.06,0.34), blackSteelM);
+          camHandle.position.set(0, 1.70, 0.02); camG.add(camHandle);
+          const camRec = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), new THREE.MeshBasicMaterial({{color:0xef4444}}));
+          camRec.position.set(0.14, 1.64, 0.24); camG.add(camRec);
+          scene.add(camG);
+
+          // CEO Prof. Dr. Volkan Baltacı at bottom-center (open space, no desks)
+          const ceoX = 0.2, ceoZ = 9.4;
+          const ceoHalo = new THREE.Mesh(
+            new THREE.TorusGeometry(1.18, 0.04, 12, 48),
+            new THREE.MeshBasicMaterial({{color:0xfbbf24, transparent:true, opacity:0.88}})
+          );
+          ceoHalo.rotation.x = Math.PI/2; ceoHalo.position.set(ceoX, 0.035, ceoZ); scene.add(ceoHalo);
+          const ceoG = new THREE.Group();
+          ceoG.position.set(ceoX, 0, ceoZ);
+          ceoG.rotation.y = Math.PI;
+          const ceoSuitM = new THREE.MeshStandardMaterial({{color:0x172554, roughness:0.55}});
+          const ceoPantM = new THREE.MeshStandardMaterial({{color:0x0f172a, roughness:0.7}});
+          const ceoSkinM = new THREE.MeshStandardMaterial({{color:0xf6d3b5, roughness:0.68}});
+          const ceoHairM = new THREE.MeshStandardMaterial({{color:0x334155, roughness:0.7}});
+          const ceoTieM  = new THREE.MeshStandardMaterial({{color:0xd4af37, roughness:0.35, metalness:0.4}});
+          [-0.105, 0.105].forEach(lx=>{{
+            const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.074,0.056,0.82,12), ceoPantM);
+            leg.position.set(lx, 0.41, 0); leg.castShadow=true; ceoG.add(leg);
+          }});
+          const ceoTorso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.58, 0.22), ceoSuitM);
+          ceoTorso.position.y = 1.13; ceoTorso.castShadow=true; ceoG.add(ceoTorso);
+          const ceoShirt = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.232), new THREE.MeshStandardMaterial({{color:0xf8fafc}}));
+          ceoShirt.position.set(0, 1.21, 0.005); ceoG.add(ceoShirt);
+          const ceoTie = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.28, 0.02), ceoTieM);
+          ceoTie.position.set(0, 1.15, 0.125); ceoG.add(ceoTie);
+          const ceoArmL = new THREE.Group(); ceoArmL.position.set(-0.26, 1.37, 0);
+          const ceoSlL = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.05,0.46,10), ceoSuitM); ceoSlL.position.y=-0.23; ceoArmL.add(ceoSlL);
+          const ceoHdL = new THREE.Mesh(new THREE.SphereGeometry(0.045,10,10), ceoSkinM); ceoHdL.position.y=-0.48; ceoArmL.add(ceoHdL);
+          ceoG.add(ceoArmL);
+          const ceoArmR = new THREE.Group(); ceoArmR.position.set(0.26, 1.37, 0);
+          const ceoSlR = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.05,0.46,10), ceoSuitM); ceoSlR.position.y=-0.23; ceoArmR.add(ceoSlR);
+          const ceoHdR = new THREE.Mesh(new THREE.SphereGeometry(0.045,10,10), ceoSkinM); ceoHdR.position.y=-0.48; ceoArmR.add(ceoHdR);
+          ceoG.add(ceoArmR);
+          const ceoNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.068,0.11,12), ceoSkinM); ceoNeck.position.y=1.45; ceoG.add(ceoNeck);
+          const ceoHead = new THREE.Mesh(new THREE.SphereGeometry(0.175,18,18), ceoSkinM); ceoHead.position.y=1.64; ceoHead.castShadow=true; ceoG.add(ceoHead);
+          const ceoHair = new THREE.Mesh(new THREE.SphereGeometry(0.182,16,12,0,Math.PI*2,0,Math.PI*0.54), ceoHairM);
+          ceoHair.position.set(0,1.67,-0.015); ceoG.add(ceoHair);
+          scene.add(ceoG);
+
+          const ceoTag = document.createElement('div');
+          ceoTag.className = 'etag head';
+          ceoTag.innerHTML =
+            '<span style="width:7px;height:7px;border-radius:50%;background:#fbbf24;box-shadow:0 0 6px #fbbf24;"></span>' +
+            '<span>CEO &bull; Prof. Dr. Volkan Baltacı</span>' +
+            '<span class="eav" style="background:#172554;">VB</span>';
+          lbls.appendChild(ceoTag);
+
           // Helper: Modern Dual-Monitor Workstation + 3-Drawer Black Pedestal
           function addWorkstation(gx, gz, isHead){{
             const wW = isHead ? 2.8 : 2.35;
@@ -1106,10 +1239,18 @@ if nav == "Virtual Office":
             }});
           }});
 
-          // Register Chef Mengli in floating labels & animation loop
+          // Register Chef Mengli, Reception Secretary & CEO Prof. Dr. Volkan Baltacı in floating labels & animation loop
           items.push({{
             el:chefTag, g:chefG, chef:true, armL:cArmL, armR:cArmR,
             v:new THREE.Vector3(cafeX, 2.25, cafeZ - 0.35)
+          }});
+          items.push({{
+            el:secTag, g:secG, secretary:true, armL:secArmL, armR:secArmR, led:recCallLed,
+            v:new THREE.Vector3(recX, 2.05, recZ - 0.68)
+          }});
+          items.push({{
+            el:ceoTag, g:ceoG, ceo:true, armL:ceoArmL, armR:ceoArmR, halo:ceoHalo,
+            v:new THREE.Vector3(ceoX, 2.18, ceoZ)
           }});
 
           // Collaboration spots: Sireen's Central Hub, Heritage Cafe & Glass Conference Room
@@ -1155,6 +1296,24 @@ if nav == "Virtual Office":
                 it.armL.rotation.x = -0.55 + Math.sin(ts*2.2)*0.12;
                 it.armR.rotation.x = -0.65 + Math.cos(ts*2.6)*0.18;
                 it.v.set(it.g.position.x, 2.25, it.g.position.z);
+                return;
+              }}
+              if(it.secretary){{
+                // Secretary seated at Reception Desk answering incoming phone calls
+                it.g.rotation.y = Math.sin(ts*0.8)*0.16;
+                it.armL.rotation.x = -0.82 + Math.sin(ts*5.0)*0.06;
+                it.armR.rotation.x = -2.05 + Math.sin(ts*2.4)*0.05;
+                if(it.led) it.led.visible = Math.floor(ts*2.5)%2===0;
+                it.v.set(it.g.position.x, 2.05, it.g.position.z);
+                return;
+              }}
+              if(it.ceo){{
+                // CEO Prof. Dr. Volkan Baltacı overseeing HQ from bottom-center
+                it.g.rotation.y = Math.PI + Math.sin(ts*0.4)*0.24;
+                it.armL.rotation.x = -0.14 + Math.sin(ts*1.4)*0.06;
+                it.armR.rotation.x = -0.28 + Math.cos(ts*1.6)*0.12;
+                if(it.halo) it.halo.material.opacity = 0.65 + Math.sin(ts*2.5)*0.22;
+                it.v.set(it.g.position.x, 2.18, it.g.position.z);
                 return;
               }}
               if(!it.head){{
